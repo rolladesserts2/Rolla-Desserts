@@ -1,0 +1,13 @@
+# Normalise text files to LF on every platform so the working tree matches
+# the repository and diffs stay stable.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,430 @@
+/* ==========================================================================
+   ROLLA DESSERTS — Layout
+   Page shells, shared header, primary navigation, hero, and footer.
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-gutter);
+}
+
+/* --------------------------------------------------------------------------
+   Site header
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  background-color: var(--color-canvas);
+  background-color: color-mix(in srgb, var(--color-canvas) 86%, transparent);
+  border-block-end: 1px solid transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .site-header {
+    backdrop-filter: blur(14px);
+  }
+}
+
+.site-header.is-scrolled {
+  background-color: color-mix(in srgb, var(--color-canvas) 96%, transparent);
+  border-block-end-color: var(--color-line);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--header-height);
+}
+
+.brand {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-inline-end: auto;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.brand__wordmark {
+  display: grid;
+  gap: 0.18em;
+  font-family: var(--font-latin);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.brand__name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.brand__descriptor {
+  color: var(--color-ink-muted);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+}
+
+.header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   Primary navigation
+   -------------------------------------------------------------------------- */
+
+.site-nav {
+  display: flex;
+  align-items: center;
+}
+
+.site-nav__list {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--space-2), 1.6vw, var(--space-5));
+}
+
+.site-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.site-nav__link:hover,
+.site-nav__link[aria-current="page"] {
+  color: var(--color-ink);
+}
+
+.site-nav__link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+}
+
+.site-nav__link.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.site-nav__badge {
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-subtle);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   Navigation toggle — only rendered as interactive when JavaScript is present
+   -------------------------------------------------------------------------- */
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.nav-toggle:hover {
+  border-color: var(--color-line-strong);
+  background-color: var(--color-surface-muted);
+}
+
+.nav-toggle__box {
+  display: grid;
+  gap: 5px;
+  width: 1.125rem;
+}
+
+.nav-toggle__line {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle__line:first-child {
+  transform: translateY(3.25px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle__line:last-child {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+
+/* --------------------------------------------------------------------------
+   Mobile navigation
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 47.99em) {
+  html.js .site-nav {
+    position: fixed;
+    inset-block-start: var(--header-height);
+    inset-inline: 0;
+    z-index: 1;
+    display: block;
+    max-height: calc(100dvh - var(--header-height));
+    padding: var(--space-4) var(--container-gutter) var(--space-8);
+    overflow-y: auto;
+    border-block-end: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-md);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    pointer-events: none;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  html.js .site-nav.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  html.js .site-nav__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  html.js .site-nav__link {
+    justify-content: space-between;
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--color-line);
+    font-size: var(--text-lg);
+  }
+
+  html.js .site-nav__link[aria-current="page"]::after {
+    display: none;
+  }
+
+  html.js .site-nav__list > li:last-child .site-nav__link {
+    border-block-end: 0;
+  }
+
+  html.js .nav-toggle {
+    display: inline-flex;
+  }
+
+  /* No-JavaScript fallback: keep the navigation visible and wrap it. */
+  html:not(.js) .site-header__inner {
+    flex-wrap: wrap;
+    padding-block: var(--space-2);
+  }
+
+  html:not(.js) .site-nav {
+    order: 3;
+    width: 100%;
+  }
+
+  html:not(.js) .site-nav__list {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Hero
+   -------------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - var(--header-height));
+  padding-block: var(--section-space);
+  overflow: clip;
+  border-block-end: 1px solid var(--color-line);
+}
+
+.hero__decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(55% 60% at 12% 8%, rgb(106 79 56 / 0.11), transparent 70%),
+    radial-gradient(45% 55% at 92% 32%, rgb(106 79 56 / 0.06), transparent 72%),
+    repeating-linear-gradient(
+      90deg,
+      rgb(32 27 23 / 0.032) 0 1px,
+      transparent 1px 7.5rem
+    );
+  pointer-events: none;
+}
+
+.hero__decor::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 10%;
+  inset-inline-end: -12%;
+  width: min(58vw, 36rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+}
+
+.hero__title {
+  display: grid;
+  gap: 0.04em;
+  font-family: var(--font-latin);
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+}
+
+.hero__title-line {
+  display: block;
+}
+
+.hero__title-line--soft {
+  color: var(--color-ink-muted);
+  font-size: 0.68em;
+  font-weight: 300;
+  letter-spacing: 0.005em;
+  line-height: 1.08;
+}
+
+.hero__lead {
+  max-width: 34rem;
+  color: var(--color-ink-muted);
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+  padding-block: var(--space-7);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+}
+
+.site-footer__brand {
+  font-family: var(--font-latin);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.site-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  color: var(--color-ink-subtle);
+  font-size: var(--text-xs);
+}
+
+/* --------------------------------------------------------------------------
+   Error page
+   -------------------------------------------------------------------------- */
+
+.error-page {
+  display: grid;
+  align-content: center;
+  min-height: calc(100svh - var(--header-height));
+  padding-block: var(--section-space);
+}
+
+.error-page__inner {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: 44rem;
+}
+
+.error-page__code {
+  color: var(--color-ink-faint);
+  font-family: var(--font-latin);
+  font-size: clamp(5rem, 22vw, 14rem);
+  font-weight: 600;
+  line-height: 0.75;
+  letter-spacing: -0.08em;
+}
+
+.error-page__title {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+}
+
+.error-page__lead {
+  max-width: 32rem;
+  color: var(--color-ink-muted);
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+}
+
+.error-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+@media (min-width: 48em) {
+  .site-header__inner {
+    gap: var(--space-5);
+  }
+}

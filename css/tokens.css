@@ -1,0 +1,109 @@
+/* ==========================================================================
+   ROLLA DESSERTS — Design tokens
+   --------------------------------------------------------------------------
+   PROVISIONAL VALUES
+   Every colour, font, spacing, radius, shadow and motion value in this file
+   is a neutral placeholder. They are NOT the final ROLLA brand identity.
+   Replace them only when the approved logo, palette and typography are
+   supplied. Search for "PROVISIONAL" before any production hand-off.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---------------------------------------------------------------------
+     Colour — PROVISIONAL neutral palette
+     Contrast notes: body text on canvas and on surface passes WCAG AA.
+     --------------------------------------------------------------------- */
+  --color-canvas: #f7f4ef;
+  --color-surface: #fffdfa;
+  --color-surface-muted: #eee7dd;
+  --color-ink: #201b17;
+  --color-ink-muted: #574e46;
+  --color-ink-subtle: #6d6359;
+  /* Large display numerals: >= 3:1 against the canvas. */
+  --color-ink-faint: #8f8478;
+  --color-line: #dcd3c7;
+  --color-line-strong: #b9aa99;
+  --color-accent: #6a4f38;
+  --color-accent-contrast: #fffdfa;
+  --color-focus: #0a5fb4;
+
+  /* ---------------------------------------------------------------------
+     Typography — PROVISIONAL system stacks only
+     No brand typeface has been supplied. No web font is downloaded.
+     --------------------------------------------------------------------- */
+  --font-latin: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-arabic: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Traditional Arabic",
+    Arial, sans-serif;
+  --font-body: var(--font-latin);
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.12rem + 0.55vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  --text-display: clamp(3.25rem, 12vw, 9rem);
+
+  --leading-tight: 1.15;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  /* ---------------------------------------------------------------------
+     Spacing scale (4px base)
+     --------------------------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+
+  --container-max: 76rem;
+  --container-gutter: clamp(1rem, 4vw, 3rem);
+  --section-space: clamp(4rem, 9vw, 8rem);
+  --header-height: 4.5rem;
+
+  /* ---------------------------------------------------------------------
+     Shape and depth — PROVISIONAL
+     --------------------------------------------------------------------- */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(32 27 23 / 0.06);
+  --shadow-md: 0 12px 32px -20px rgb(32 27 23 / 0.35);
+
+  /* ---------------------------------------------------------------------
+     Motion
+     --------------------------------------------------------------------- */
+  --duration-fast: 150ms;
+  --duration-medium: 320ms;
+  --duration-slow: 600ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---------------------------------------------------------------------
+     Layers
+     --------------------------------------------------------------------- */
+  --z-base: 0;
+  --z-header: 100;
+  --z-skip-link: 200;
+}
+
+/*
+  Breakpoints are used directly in media queries because CSS custom properties
+  cannot be used inside media conditions:
+    small   30em  (480px)
+    medium  48em  (768px) — primary navigation breakpoint
+    large   64em  (1024px)
+    wide    80em  (1280px)
+*/

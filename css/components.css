@@ -1,0 +1,188 @@
+/* ==========================================================================
+   ROLLA DESSERTS — Shared components
+   Buttons, language switch, eyebrow, and the Phase 1 status panel.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.button:hover {
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+  transform: translateY(-1px);
+}
+
+.button:active {
+  transform: translateY(0);
+}
+
+.button--ghost {
+  border-color: var(--color-line-strong);
+  background-color: transparent;
+  color: var(--color-ink);
+}
+
+.button--ghost:hover {
+  border-color: var(--color-ink);
+  background-color: var(--color-surface-muted);
+  color: var(--color-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Language switch
+   -------------------------------------------------------------------------- */
+
+.lang-switch {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+}
+
+.lang-switch__button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-ink-muted);
+  font-family: var(--font-latin);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.lang-switch__button:hover {
+  color: var(--color-ink);
+}
+
+.lang-switch__button[aria-pressed="true"] {
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+/* --------------------------------------------------------------------------
+   Eyebrow / status label
+   -------------------------------------------------------------------------- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-ink-subtle);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+}
+
+.eyebrow__dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  box-shadow: 0 0 0 0.25rem rgb(106 79 56 / 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   Phase 1 status panel
+   This component documents the foundation state. It is intentionally
+   temporary and is not part of the final storefront content.
+   -------------------------------------------------------------------------- */
+
+.status-panel {
+  width: 100%;
+  max-width: 52rem;
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  background-color: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+
+.status-panel__title {
+  color: var(--color-ink-subtle);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.status-list {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-4);
+}
+
+.status-list__item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.status-list__index {
+  flex-shrink: 0;
+  color: var(--color-accent);
+  font-family: var(--font-latin);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+@media (min-width: 48em) {
+  .status-panel {
+    padding: var(--space-6);
+  }
+
+  .status-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .status-list__item {
+    padding-inline: var(--space-4);
+    border-inline-start: 1px solid var(--color-line);
+  }
+
+  .status-list__item:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .status-list__item:last-child {
+    padding-inline-end: 0;
+  }
+}

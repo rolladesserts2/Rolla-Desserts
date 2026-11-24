@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta
+      name="description"
+      content="البنية الأساسية لموقع ROLLA DESSERTS. سيُضاف المحتوى النهائي بعد اعتماد الهوية البصرية وأصول العلامة التجارية."
+      data-i18n-content="meta.home.description"
+    />
+    <meta name="theme-color" content="#f7f4ef" />
+    <title data-i18n="meta.home.title">ROLLA DESSERTS — المرحلة الأولى</title>
+
+    <!-- Placeholder icon: no brand asset has been supplied yet. -->
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/rtl.css" />
+    <script src="js/boot.js"></script>
+  </head>
+  <body data-page="home">
+    <a class="skip-link" href="#main" data-i18n="common.skipToContent">تخطي إلى المحتوى</a>
+
+    <header class="site-header" data-site-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="index.html" aria-label="ROLLA DESSERTS">
+          <span class="brand__wordmark" lang="en" dir="ltr" aria-hidden="true">
+            <span class="brand__name">ROLLA</span>
+            <span class="brand__descriptor">DESSERTS</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" id="site-nav" aria-labelledby="site-nav-title" data-site-nav>
+          <h2 class="visually-hidden" id="site-nav-title" data-i18n="nav.primary">التنقل الرئيسي</h2>
+          <ul class="site-nav__list">
+            <li>
+              <a class="site-nav__link" href="index.html" aria-current="page" data-i18n="nav.home">
+                الرئيسية
+              </a>
+            </li>
+            <li>
+              <span class="site-nav__link is-disabled">
+                <span data-i18n="nav.menu">القائمة</span>
+                <span class="site-nav__badge" data-i18n="common.soon">قريباً</span>
+              </span>
+            </li>
+            <li>
+              <span class="site-nav__link is-disabled">
+                <span data-i18n="nav.contact">تواصل معنا</span>
+                <span class="site-nav__badge" data-i18n="common.soon">قريباً</span>
+              </span>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <div
+            class="lang-switch"
+            role="group"
+            aria-label="اختيار اللغة"
+            data-i18n-aria-label="common.language"
+          >
+            <button
+              class="lang-switch__button"
+              type="button"
+              data-locale="ar"
+              lang="ar"
+              aria-label="العربية (AR)"
+              title="العربية"
+              aria-pressed="true"
+            >
+              AR
+            </button>
+            <button
+              class="lang-switch__button"
+              type="button"
+              data-locale="en"
+              lang="en"
+              aria-label="English (EN)"
+              title="English"
+              aria-pressed="false"
+            >
+              EN
+            </button>
+          </div>
+        </div>
+
+        <button
+          class="nav-toggle"
+          type="button"
+          data-nav-toggle
+          aria-controls="site-nav"
+          aria-expanded="false"
+          aria-label="فتح قائمة التنقل"
+          data-i18n-aria-label="nav.openMenu"
+        >
+          <span class="nav-toggle__box" aria-hidden="true">
+            <span class="nav-toggle__line"></span>
+            <span class="nav-toggle__line"></span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__decor" aria-hidden="true"></div>
+
+        <div class="container hero__inner">
+          <p class="eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            <span data-i18n="home.eyebrow">المرحلة الأولى</span>
+          </p>
+
+          <h1 class="hero__title" id="hero-title" lang="en" dir="ltr">
+            <span class="hero__title-line">ROLLA</span>
+            <span class="hero__title-line hero__title-line--soft">DESSERTS</span>
+          </h1>
+
+          <p class="hero__lead" data-i18n="home.lead">
+            تم تجهيز الهيكل الأساسي للموقع. سيُضاف المحتوى النهائي بعد اعتماد الهوية البصرية
+            وأصول العلامة التجارية.
+          </p>
+
+          <section class="status-panel" aria-labelledby="status-title">
+            <h2 class="status-panel__title" id="status-title" data-i18n="home.status.title">
+              ما تم تجهيزه في هذه المرحلة
+            </h2>
+            <ul class="status-list">
+              <li class="status-list__item">
+                <span class="status-list__index" aria-hidden="true">01</span>
+                <span class="status-list__text" data-i18n="home.status.structure">
+                  هيكل مشترك للرأس والتذييل والتنقل
+                </span>
+              </li>
+              <li class="status-list__item">
+                <span class="status-list__index" aria-hidden="true">02</span>
+                <span class="status-list__text" data-i18n="home.status.bilingual">
+                  دعم العربية والإنجليزية مع تبديل اتجاه الصفحة
+                </span>
+              </li>
+              <li class="status-list__item">
+                <span class="status-list__index" aria-hidden="true">03</span>
+                <span class="status-list__text" data-i18n="home.status.responsive">
+                  أساس متجاوب يراعي الوصولية وتقليل الحركة
+                </span>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p class="site-footer__brand" lang="en" dir="ltr">ROLLA DESSERTS</p>
+        <div class="site-footer__meta">
+          <p data-i18n="footer.note">نسخة التأسيس — المرحلة الأولى</p>
+          <p>
+            © <span data-year>2026</span>
+            <span lang="en" dir="ltr">ROLLA DESSERTS</span>.
+            <span data-i18n="footer.rights">جميع الحقوق محفوظة.</span>
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <noscript>
+      <p class="noscript-note">
+        لتغيير اللغة يلزم تفعيل JavaScript. Language switching requires JavaScript.
+      </p>
+    </noscript>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

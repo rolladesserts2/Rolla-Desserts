@@ -1,0 +1,11 @@
+{
+  "name": "rolla-desserts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ROLLA DESSERTS website — Phase 1 foundation (HTML, CSS, Vanilla JavaScript).",
+  "scripts": {
+    "start": "node tools/dev-server.js",
+    "test": "node --test \"tests/unit/**/*.test.js\""
+  }
+}

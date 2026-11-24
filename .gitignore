@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------------------
+# ROLLA DESSERTS — Git ignore rules
+# Keep credentials, local tooling state, and operating-system files out of Git.
+# ---------------------------------------------------------------------------
+
+# Operating system
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Logs and temporary files
+*.log
+.cache/
+tmp/
+.tmp/
+
+# Environment and secret material — never commit any of these
+.env
+.env.*
+*.pem
+*serviceAccount*.json
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Dependencies (no runtime dependencies exist in Phase 1)
+node_modules/
+
+# Test and coverage output
+coverage/
+test-results/

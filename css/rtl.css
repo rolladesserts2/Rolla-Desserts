@@ -1,0 +1,52 @@
+/* ==========================================================================
+   ROLLA DESSERTS — RTL and Arabic typography
+   Layout uses CSS logical properties, so only genuine exceptions live here.
+   ========================================================================== */
+
+html[lang="ar"] {
+  --font-body: var(--font-arabic);
+}
+
+html[lang="ar"] body {
+  line-height: 1.75;
+}
+
+/*
+  Latin brand lockups keep their intended letter order in both directions.
+  They are text placeholders, not the final logo.
+*/
+html[dir="rtl"] .brand__wordmark,
+html[dir="rtl"] .hero__title,
+html[dir="rtl"] .site-footer__brand {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Keep the AR / EN control in a predictable order. */
+html[dir="rtl"] .lang-switch {
+  direction: ltr;
+}
+
+/* Letter-spacing is harmful for connected Arabic script. */
+html[lang="ar"] .eyebrow,
+html[lang="ar"] .status-panel__title,
+html[lang="ar"] .site-nav__badge {
+  letter-spacing: 0;
+}
+
+html[lang="ar"] .eyebrow {
+  text-transform: none;
+}
+
+html[lang="ar"] .hero__lead {
+  line-height: 1.9;
+}
+
+html[lang="ar"] .error-page__lead {
+  line-height: 1.9;
+}
+
+html[dir="rtl"] .hero__decor::after {
+  inset-inline-end: auto;
+  inset-inline-start: -12%;
+}
