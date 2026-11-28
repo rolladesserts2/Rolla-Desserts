@@ -730,6 +730,11 @@ export function mountProducts(container, ctx = {}) {
             <input class="admin-input" name="featuredBadgeAr" value="${esc(featuredBadgeAr)}" dir="rtl" />
           </label>
         </div>
+        <label class="admin-field">
+          <span class="admin-field__label">${esc(t('admin.catalog.availableQuantity'))}</span>
+          <input class="admin-input" name="availableQuantity" type="number" min="0" step="1" value="${esc(dish?.availableQuantity ?? '')}" />
+          <span class="admin-field__hint">${esc(t('admin.catalog.availableQuantityHint'))}</span>
+        </label>
         <label class="admin-field"><span class="admin-field__label">${esc(t('admin.catalog.featuredOrder'))}</span><input class="admin-input" name="featuredOrder" type="number" min="0" step="1" value="${esc(dish?.featuredOrder ?? 0)}" /><span class="admin-field__hint">${esc(t('admin.catalog.featuredOrderHint'))}</span></label>
         <p class="admin-alert admin-alert--error" data-product-error role="alert" hidden></p>
       </form>`;
@@ -834,11 +839,21 @@ export function mountProducts(container, ctx = {}) {
       const category = String(data.get('category') || '').trim();
       const imagePath = String(data.get('imagePath') || '').trim();
       const featuredOrder = Number(data.get('featuredOrder'));
+      const availableQuantityValue = String(data.get('availableQuantity') || '').trim();
+      const availableQuantity = availableQuantityValue === '' ? null : Number(availableQuantityValue);
       const error = form.querySelector('[data-product-error]');
 
       if (!nameEn || !nameAr || !category || !Number.isFinite(price) || price < 0) {
         if (error) {
           error.textContent = t('admin.catalog.validationRequired');
+          error.hidden = false;
+        }
+        return;
+      }
+      if (availableQuantity !== null
+        && (!Number.isInteger(availableQuantity) || availableQuantity < 0)) {
+        if (error) {
+          error.textContent = t('admin.catalog.validationAvailableQuantity');
           error.hidden = false;
         }
         return;
@@ -876,6 +891,7 @@ export function mountProducts(container, ctx = {}) {
         featured: data.has('featured'),
         featuredOrder: data.has('featured') ? featuredOrder : 0,
         featuredBadge: { en: badgeEn, ar: badgeAr },
+        availableQuantity,
       };
 
       if (!productFitsFirestoreDocument(editing ? dish : null, payload, editing ? dish.id : null)) {

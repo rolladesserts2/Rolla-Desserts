@@ -2,18 +2,36 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { selectAvailableNowProducts } from '../../js/core/available-products.js';
+import { normalizePublicProduct } from '../../js/core/public-product.js';
 
 test('Available Now contains only explicitly flagged, visible products', () => {
   const selected = selectAvailableNowProducts([
     { id: 'listed', availableNow: true, visible: true },
+    { id: 'unlimited', availableNow: true, visible: true, availableQuantity: null },
+    { id: 'in-stock', availableNow: true, visible: true, availableQuantity: 3 },
+    { id: 'zero-stock', availableNow: true, visible: true, availableQuantity: 0 },
+    { id: 'invalid-stock', availableNow: true, visible: true, availableQuantity: 'unknown' },
     { id: 'hidden', availableNow: true, visible: false },
     { id: 'not-listed', availableNow: false, visible: true },
     { id: 'legacy', visible: true },
   ]);
 
-  assert.deepEqual(selected.map((product) => product.id), ['listed']);
+  assert.deepEqual(selected.map((product) => product.id), ['listed', 'unlimited', 'in-stock']);
 });
 
 test('Available Now selector handles an absent catalog', () => {
   assert.deepEqual(selectAvailableNowProducts(null), []);
+});
+
+test('Firestore product normalization preserves Available Now and treats omitted quantity as unlimited', () => {
+  const product = normalizePublicProduct({
+    id: 'legacy',
+    availableNow: true,
+    visible: true,
+    name: { en: 'Legacy product', ar: 'منتج قديم' },
+  });
+
+  assert.equal(product.availableNow, true);
+  assert.equal(product.availableQuantity, null);
+  assert.deepEqual(selectAvailableNowProducts([product]), [product]);
 });

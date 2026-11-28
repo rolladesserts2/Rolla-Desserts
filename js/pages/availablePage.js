@@ -1,7 +1,7 @@
 /**
  * ROLLA DESSERTS — Available Now page controller.
  *
- * Shows only products with available: true, with search, filter, sort, and product modal.
+ * Shows visible products flagged for Available Now with search, sort, and product modal.
  */
 
 import {
