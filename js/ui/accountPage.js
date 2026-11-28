@@ -134,8 +134,7 @@ async function loadOrders(user) {
 }
 
 function fillProfile(profile) {
-  const username = profile?.username || '';
-  usernameField.value = username;
+  usernameField.value = profile?.username || '';
   fullNameInput.value = profile?.fullName || '';
   phoneInput.value = profile?.phone || '';
   addressInput.value = profile?.address || '';
@@ -143,22 +142,29 @@ function fillProfile(profile) {
 }
 
 let currentUid = null;
+let profileLoad = 0;
 
 watchAuth(async (user) => {
+  const loadId = ++profileLoad;
   if (!user) {
     signedInEl.hidden = true;
     signedOutEl.hidden = false;
     if (ownerNavLink) ownerNavLink.hidden = true;
     currentUid = null;
+    fillProfile(null);
     return;
   }
 
   currentUid = user.uid;
   signedOutEl.hidden = true;
   signedInEl.hidden = false;
+  profileError.classList.remove('is-visible');
+  profileMsg.classList.remove('is-visible');
+  fillProfile(null);
 
   try {
     const profile = await getUserProfile(user.uid);
+    if (loadId !== profileLoad || currentUid !== user.uid) return;
     if (profile) {
       fillProfile(profile);
     } else {
@@ -167,6 +173,7 @@ watchAuth(async (user) => {
       profileError.classList.add('is-visible');
     }
   } catch {
+    if (loadId !== profileLoad || currentUid !== user.uid) return;
     profileError.textContent = t('common.error', lang);
     profileError.classList.add('is-visible');
   }
@@ -190,6 +197,7 @@ profileForm.addEventListener('submit', async (event) => {
   profileMsg.classList.remove('is-visible');
 
   const payload = {
+    username: usernameField.value.trim(),
     fullName: fullNameInput.value.trim(),
     phone: phoneInput.value.trim(),
     address: addressInput.value.trim(),

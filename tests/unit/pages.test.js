@@ -76,7 +76,7 @@ for (const page of pages) {
 
   test(`${page.file} loads the menu data before the homepage controller`, () => {
     const dataIndex = html.indexOf('<script src="js/rolla-data.js"></script>');
-    const appIndex = html.indexOf('<script src="js/rolla.js"></script>');
+    const appIndex = html.indexOf('<script type="module" src="js/rolla.js"></script>');
 
     assert.ok(dataIndex > -1, 'js/rolla-data.js is missing');
     assert.ok(appIndex > -1, 'js/rolla.js is missing');
@@ -95,10 +95,10 @@ for (const page of pages) {
   });
 
   test(`${page.file} contains every required section`, () => {
-    for (const id of ['home', 'menu', 'order']) {
+    for (const id of ['home', 'featured', 'order']) {
       assert.match(html, new RegExp(`id="${id}"`), `missing section #${id}`);
     }
-    for (const id of ['splash', 'menuTabs', 'menuBody', 'specialStage', 'dishModal', 'cartBadge', 'navToggle', 'mobileNav', 'ownerEditButton']) {
+    for (const id of ['splash', 'featuredGrid', 'specialStage', 'dishModal', 'cartBadge', 'navToggle', 'mobileNav', 'ownerEditButton']) {
       assert.match(html, new RegExp(`id="${id}"`), `missing element #${id}`);
     }
   });
