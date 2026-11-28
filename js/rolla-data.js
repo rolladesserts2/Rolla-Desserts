@@ -740,7 +740,7 @@ window.ROLLA_DATA = (function () {
       navOrder: "Contact",
       cart: "Cart",
       language: "العربية",
-      heroBadge: "🍥 Hand-rolled desserts · Cairo",
+      heroBadge: "🍥 Hand-rolled desserts · Alexandria, Egypt",
       heroTitle1: "Sweet Rolls &",
       heroTitle2: "Crafted Cravings",
       heroLead:
@@ -774,7 +774,7 @@ window.ROLLA_DATA = (function () {
       photo2: "Photo 2",
       toastAdded: "added to your cart",
       footerTagline:
-        "Hand-rolled desserts and crafted cravings, prepared to order in Cairo.",
+        "Hand-rolled desserts and crafted cravings, prepared to order in Alexandria, Egypt.",
       follow: "Follow & Connect",
       contact: "Contact",
       hotline: "Manager",
@@ -795,7 +795,7 @@ window.ROLLA_DATA = (function () {
       navOrder: "تواصل",
       cart: "السلة",
       language: "English",
-      heroBadge: "🍥 رولات محضّرة يدويًا · القاهرة",
+      heroBadge: "🍥 رولات محضّرة يدويًا · الإسكندرية، مصر",
       heroTitle1: "رول حلو",
       heroTitle2: "ولحظات لا تُنسى",
       heroLead:
@@ -828,7 +828,7 @@ window.ROLLA_DATA = (function () {
       photo1: "صورة 1",
       photo2: "صورة 2",
       toastAdded: "أُضيف إلى سلتك",
-      footerTagline: "رولات وحلويات محضّرة يدويًا، تُحضّر عند الطلب في القاهرة.",
+      footerTagline: "رولات وحلويات محضّرة يدويًا، تُحضّر عند الطلب في الإسكندرية، مصر.",
       follow: "تابعنا وتواصل",
       contact: "تواصل",
       hotline: "المدير",
