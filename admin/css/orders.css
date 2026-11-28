@@ -1,0 +1,430 @@
+.admin-nav__count {
+  min-width: 1.35rem;
+  padding: 0.1rem 0.38rem;
+  border-radius: 999px;
+  background: var(--a-gold);
+  color: #17120a;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.admin-nav__count[hidden] {
+  display: none;
+}
+
+.admin-orders__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: flex-end;
+  gap: 0.7rem;
+}
+
+.admin-orders__toolbar .admin-field {
+  min-width: 9.5rem;
+  margin: 0;
+}
+
+.admin-orders__count {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--a-line);
+  border-radius: 0.55rem;
+  color: var(--a-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-orders__section {
+  margin-top: 1.2rem;
+}
+
+.admin-orders__table-wrap {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-surface);
+}
+
+.admin-orders__table {
+  min-width: 68rem;
+}
+
+.admin-orders__table td {
+  vertical-align: middle;
+}
+
+.admin-orders__total {
+  color: var(--a-gold);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.admin-orders__payment {
+  display: block;
+  max-width: 12rem;
+  color: var(--a-muted);
+  font-size: 0.72rem;
+}
+
+.admin-orders__time {
+  color: var(--a-muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.admin-orders__status {
+  min-width: 9rem;
+  padding: 0.45rem 1.8rem 0.45rem 0.65rem;
+  font-size: 0.72rem;
+}
+
+.admin-orders__loading {
+  display: flex;
+  min-height: 12rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  color: var(--a-muted);
+  font-size: 0.82rem;
+}
+
+.admin-order-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.6rem;
+  padding: 0.18rem 0.55rem;
+  border: 1px solid var(--a-line);
+  border-radius: 999px;
+  background: var(--a-bg-soft);
+  color: var(--a-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-order-status--new {
+  border-color: rgb(229 177 92 / 0.34);
+  background: rgb(229 177 92 / 0.1);
+  color: var(--a-gold);
+}
+
+.admin-order-status--confirmed,
+.admin-order-status--preparing,
+.admin-order-status--out-for-delivery {
+  border-color: rgb(115 169 214 / 0.3);
+  background: rgb(115 169 214 / 0.1);
+  color: #a4cbed;
+}
+
+.admin-order-status--delivered {
+  border-color: rgb(92 181 131 / 0.32);
+  background: rgb(92 181 131 / 0.1);
+  color: #91d6ad;
+}
+
+.admin-order-status--cancelled {
+  border-color: rgb(214 103 103 / 0.32);
+  background: rgb(214 103 103 / 0.1);
+  color: #e69b9b;
+}
+
+.admin-modal--drawer {
+  place-items: stretch end;
+  padding: 0;
+}
+
+.admin-modal--drawer .admin-modal__card {
+  width: min(42rem, 100vw);
+  max-width: none;
+  height: 100%;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+
+.admin-modal--drawer .admin-modal__body {
+  padding: 0;
+}
+
+.admin-order-detail {
+  padding: 1rem 1.25rem 1.5rem;
+}
+
+.admin-order-detail__receipt-head {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.6rem 0 1.1rem;
+  border-bottom: 1px dashed var(--a-line-strong);
+  color: var(--a-muted);
+  font-size: 0.73rem;
+  text-align: center;
+}
+
+.admin-order-detail__brand {
+  color: var(--a-text);
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.admin-order-detail__brand span {
+  color: var(--a-gold);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+}
+
+.admin-order-detail__reference {
+  color: var(--a-gold);
+  font-weight: 800;
+}
+
+.admin-order-detail__section {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--a-line);
+}
+
+.admin-order-detail__section:last-child {
+  border-bottom: 0;
+}
+
+.admin-order-detail__section h3 {
+  margin: 0 0 0.75rem;
+  color: var(--a-text);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.admin-order-detail__status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.admin-order-detail__status-row > div {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.admin-order-detail__label,
+.admin-order-detail__facts dt {
+  color: var(--a-subtle);
+  font-size: 0.67rem;
+  font-weight: 700;
+}
+
+.admin-order-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.admin-order-detail__facts > div {
+  min-width: 0;
+}
+
+.admin-order-detail__facts dt {
+  margin-bottom: 0.2rem;
+}
+
+.admin-order-detail__facts dd {
+  margin: 0;
+  color: var(--a-text);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-order-detail__items-wrap {
+  overflow-x: auto;
+}
+
+.admin-order-detail__items {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.73rem;
+}
+
+.admin-order-detail__items th,
+.admin-order-detail__items td {
+  padding: 0.55rem 0.35rem;
+  border-bottom: 1px solid var(--a-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.admin-order-detail__items th {
+  color: var(--a-subtle);
+  font-size: 0.64rem;
+}
+
+.admin-order-detail__items td:not(:first-child),
+.admin-order-detail__items th:not(:first-child) {
+  white-space: nowrap;
+}
+
+.admin-order-detail__totals {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.8rem 0 0;
+  color: var(--a-muted);
+  font-size: 0.76rem;
+}
+
+.admin-order-detail__totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-order-detail__totals dt,
+.admin-order-detail__totals dd {
+  margin: 0;
+}
+
+.admin-order-detail__grand-total {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--a-line-strong);
+  color: var(--a-text);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.admin-order-detail__grand-total dd {
+  color: var(--a-gold);
+}
+
+.admin-order-detail__muted {
+  color: var(--a-muted);
+  font-size: 0.75rem;
+}
+
+.admin-order-history {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-order-history__item {
+  display: grid;
+  grid-template-columns: 0.65rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.admin-order-history__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: 0.25rem;
+  border: 2px solid var(--a-gold);
+  border-radius: 50%;
+}
+
+.admin-order-history__body {
+  display: grid;
+  gap: 0.18rem;
+  color: var(--a-muted);
+  font-size: 0.7rem;
+}
+
+.admin-order-history__body strong {
+  color: var(--a-text);
+  font-size: 0.75rem;
+}
+
+.admin-modal--drawer .admin-modal__foot {
+  justify-content: flex-start;
+}
+
+@media (max-width: 48em) {
+  .admin-orders__intro {
+    align-items: flex-start;
+  }
+
+  .admin-orders__toolbar {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .admin-orders__toolbar .admin-field {
+    flex: 1 1 9rem;
+  }
+
+  .admin-order-detail__facts {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-modal--drawer .admin-modal__card {
+    width: 100vw;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body > * {
+    display: none !important;
+  }
+
+  body > .admin-modal--drawer {
+    display: block !important;
+    position: static;
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+    color: #111;
+    backdrop-filter: none;
+  }
+
+  .admin-modal--drawer .admin-modal__card {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .admin-modal--drawer .admin-modal__head,
+  .admin-modal--drawer .admin-modal__foot,
+  .admin-modal--drawer [data-dialog-close],
+  .admin-order-detail__status-row,
+  .admin-order-history__dot {
+    display: none !important;
+  }
+
+  .admin-order-detail,
+  .admin-order-detail__section,
+  .admin-order-detail__receipt-head,
+  .admin-order-detail__facts dd,
+  .admin-order-detail__items th,
+  .admin-order-detail__items td,
+  .admin-order-detail__totals,
+  .admin-order-detail__grand-total,
+  .admin-order-history__body,
+  .admin-order-history__body strong {
+    border-color: #ccc;
+    color: #111;
+  }
+
+  .admin-order-detail__brand,
+  .admin-order-detail__reference,
+  .admin-order-detail__grand-total dd {
+    color: #111;
+  }
+
+  .admin-order-detail__items-wrap {
+    overflow: visible;
+  }
+}

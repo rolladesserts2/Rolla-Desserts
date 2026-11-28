@@ -9,6 +9,7 @@ layers. The public website is untouched.
 admin/
 ├─ index.html              shell, access gates, icon sprite
 ├─ css/admin.css           dashboard styling (scoped to .admin-body)
+├─ css/orders.css          live orders list, drawer and receipt styles
 └─ js/
    ├─ admin-app.js         boot, auth states, hash router
    ├─ auth-guard.js        trusted owner check + sign-in/out
@@ -18,7 +19,9 @@ admin/
    │  └─ ui.js             escaping, states, toast, accessible dialog
    └─ modules/
       ├─ registry.js       the twelve modules and their status
-      └─ overview.js       Module 01 · Overview
+      ├─ overview.js       Module 01 · Overview
+      ├─ orders.js         Module 04 · live orders and status workflow
+      └─ order-utils.js    order filters, references and status mapping
 ```
 
 ## Running locally
@@ -56,8 +59,9 @@ is requested and no password is ever stored by the dashboard.
 
 ## Data sources
 
-Everything on the dashboard is read from Firestore at request time. There is no
-sample, demo or placeholder data anywhere in this module.
+Dashboard data comes from Firestore; the Orders screen and its sidebar badge
+use realtime listeners. There is no sample, demo or placeholder data anywhere
+in this module.
 
 | Figure | Source |
 | --- | --- |
@@ -87,7 +91,7 @@ pages then read and edit those same Firestore collections used by the storefront
 | 01 | Overview | Implemented in stage (b) |
 | 02 | Products | Implemented |
 | 03 | Categories | Implemented |
-| 04 | Orders | Later stage |
+| 04 | Orders | Implemented |
 | 05 | Order Requests & Approval | Later stage |
 | 06 | Customers | Later stage |
 | 07 | Contact Messages | Later stage |
@@ -131,7 +135,7 @@ These require the owner's approval and are **not** changed by the dashboard:
 ## Safety notes
 
 - All Firestore text is escaped before it is inserted into markup.
-- The order details dialog is read-only in this stage; status changes arrive
-  with Module 04 after approval.
+- Order statuses are updated by active owners only; changes record the
+  authenticated owner and timestamp in the order's status history.
 - `admin/` loads no bundler, no framework and no Tailwind CDN. It uses the
   shared CSS layers plus its own stylesheet.

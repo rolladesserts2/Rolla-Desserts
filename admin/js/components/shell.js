@@ -13,7 +13,7 @@ import { esc, icon } from './ui.js';
 const MOBILE_QUERY = '(max-width: 64em)';
 
 /** Modules whose screen offers the topbar search field. */
-const SEARCH_MODULES = new Set(['overview', 'products', 'categories']);
+const SEARCH_MODULES = new Set(['overview', 'products', 'categories', 'orders']);
 
 function initialsOf(name) {
   const parts = String(name || '')
@@ -53,6 +53,7 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
   let drawerOpen = false;
   let currentRoute = 'overview';
   let unread = 0;
+  let newOrders = 0;
 
   /* ---------------------------------------------------------------- nav */
 
@@ -65,6 +66,11 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
           module.ready
             ? ''
             : `<span class="admin-nav__soon" data-i18n="admin.comingSoon">${esc(t('admin.comingSoon'))}</span>`
+        }
+        ${
+          module.id === 'orders'
+            ? `<span class="admin-nav__count" data-orders-new-count hidden></span>`
+            : ''
         }
       </a>`,
   ).join('');
@@ -234,12 +240,28 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
     }
   }
 
+  function setNewOrders(count) {
+    const link = nav.querySelector('[data-route="orders"]');
+    const badge = link?.querySelector('[data-orders-new-count]');
+    newOrders = Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0;
+    if (!badge || !link) return;
+    badge.hidden = newOrders === 0;
+    badge.textContent = formatNumber(newOrders);
+    link.setAttribute(
+      'aria-label',
+      newOrders > 0
+        ? `${t('admin.orders')} — ${t('admin.newOrdersBadge', { count: formatNumber(newOrders) })}`
+        : t('admin.orders'),
+    );
+  }
+
   function refreshLabels() {
     const module = findModule(currentRoute) || findModule('overview');
     crumb.textContent = t(module.i18n);
     pageTitle.textContent = t(module.i18n);
     menuToggle.setAttribute('aria-label', drawerOpen ? t('admin.closeMenu') : t('admin.openMenu'));
     setUnread(unread);
+    setNewOrders(newOrders);
   }
 
   function setSearchValue(value) {
@@ -250,6 +272,7 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
     setRoute,
     setIdentity,
     setUnread,
+    setNewOrders,
     refreshLabels,
     setSearchValue,
     closeDrawer,

@@ -71,12 +71,19 @@ let dialogCount = 0;
  * Open an accessible modal. `bodyHtml` and `footerHtml` must be built with
  * escaped values by the caller. Returns a close function.
  */
-export function openDialog({ title, subtitle = '', bodyHtml, footerHtml = '', onClose }) {
+export function openDialog({
+  title,
+  subtitle = '',
+  bodyHtml,
+  footerHtml = '',
+  className = '',
+  onClose,
+}) {
   const previousFocus = document.activeElement;
   const titleId = `admin-dialog-title-${(dialogCount += 1)}`;
 
   const overlay = document.createElement('div');
-  overlay.className = 'admin-modal';
+  overlay.className = `admin-modal${className ? ` ${className}` : ''}`;
   overlay.innerHTML = `
     <div class="admin-modal__card" role="dialog" aria-modal="true" aria-labelledby="${titleId}">
       <div class="admin-modal__head">

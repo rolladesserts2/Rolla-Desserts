@@ -1,8 +1,8 @@
 /**
  * ROLLA DESSERTS — admin dashboard entry point.
  *
- * Admin shell, trusted auth guard, Overview, Products and Categories modules.
- * Remaining modules are marked "Soon" and render an honest placeholder.
+ * Admin shell, trusted auth guard, and the Overview, Products, Categories and
+ * Orders modules. Remaining modules render an honest "coming soon" placeholder.
  */
 
 import { getUserProfile, isOwnerAccount } from '../../js/store/auth.js';
@@ -19,7 +19,15 @@ import { initShell } from './components/shell.js';
 import { esc, icon, showToast } from './components/ui.js';
 import { mountOverview } from './modules/overview.js';
 import { mountCategories, mountProducts } from './modules/catalog.js';
+import { mountOrders } from './modules/orders.js';
 import { DEFAULT_MODULE, findModule } from './modules/registry.js';
+import {
+  collection,
+  onSnapshot,
+  query,
+  where,
+} from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
+import { db } from '../../js/store/firebase.js';
 
 const els = {
   boot: document.getElementById('adminBoot'),
@@ -49,6 +57,9 @@ let signingIn = false;
 let currentRoute = DEFAULT_MODULE;
 let searchQuery = '';
 let signedInUser = null;
+let signedInProfile = null;
+let unsubscribeOrderBadge = null;
+let orderBadgeErrorReported = false;
 let canImportCatalogue = false;
 
 /* --------------------------------------------------------------- gates */
@@ -128,6 +139,7 @@ const MODULE_MOUNTS = {
   overview: mountOverview,
   products: mountProducts,
   categories: mountCategories,
+  orders: mountOrders,
 };
 
 function renderRoute(routeId, { moveFocus = false } = {}) {
@@ -149,7 +161,10 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
     activeController = mount(els.view, {
       getQuery: () => searchQuery,
       canImportCatalogue,
+      user: signedInUser,
+      profile: signedInProfile,
       onUnread: (count) => shell.setUnread(count),
+      onNewCount: (count) => shell.setNewOrders(count),
       onClearSearch: () => {
         searchQuery = '';
         shell.setSearchValue('');
@@ -166,6 +181,31 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
     // of leaving focus on a link inside the closed mobile drawer.
     document.getElementById('adminMain')?.focus({ preventScroll: true });
   }
+}
+
+function watchNewOrderCount() {
+  unsubscribeOrderBadge?.();
+  unsubscribeOrderBadge = null;
+  orderBadgeErrorReported = false;
+  const pendingOrders = query(
+    collection(db, 'orders'),
+    where('status', 'in', ['pending', 'new']),
+  );
+  unsubscribeOrderBadge = onSnapshot(
+    pendingOrders,
+    (snapshot) => {
+      orderBadgeErrorReported = false;
+      shell.setNewOrders(snapshot.size);
+    },
+    (error) => {
+      shell.setNewOrders(0);
+      if (!orderBadgeErrorReported) {
+        const code = error?.code ? ` (${error.code})` : '';
+        showToast(`${t('admin.ordersErrorText')}${code}`, 'error');
+        orderBadgeErrorReported = true;
+      }
+    },
+  );
 }
 
 /* --------------------------------------------------------- auth states */
@@ -186,7 +226,9 @@ async function handleAuthorized(user) {
     // A profile read can fail while rules are undeployed; the auth identity
     // is still enough to show who is signed in.
   }
+  signedInProfile = profile;
   shell.setIdentity(user, profile);
+  watchNewOrderCount();
 
   if (!wasVisible) {
     renderRoute(routeFromHash());
@@ -194,8 +236,11 @@ async function handleAuthorized(user) {
 }
 
 function handleSignedOut() {
+  unsubscribeOrderBadge?.();
+  unsubscribeOrderBadge = null;
   authorized = false;
   signedInUser = null;
+  signedInProfile = null;
   canImportCatalogue = false;
   activeController?.destroy?.();
   activeController = null;
@@ -206,7 +251,10 @@ function handleSignedOut() {
 }
 
 function handleDenied(user) {
+  unsubscribeOrderBadge?.();
+  unsubscribeOrderBadge = null;
   authorized = false;
+  signedInProfile = null;
   canImportCatalogue = false;
   signedInUser = user;
   activeController?.destroy?.();
@@ -217,7 +265,10 @@ function handleDenied(user) {
 }
 
 function handleError() {
+  unsubscribeOrderBadge?.();
+  unsubscribeOrderBadge = null;
   authorized = false;
+  signedInProfile = null;
   canImportCatalogue = false;
   activeController?.destroy?.();
   activeController = null;
