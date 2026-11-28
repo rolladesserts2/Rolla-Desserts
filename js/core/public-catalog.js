@@ -7,7 +7,7 @@ function localized(value) {
   return { en: String(value || ''), ar: String(value || '') };
 }
 
-function normalizePublicCategory(raw) {
+export function normalizePublicCategory(raw) {
   return {
     ...raw,
     id: String(raw.id || ''),
@@ -17,7 +17,8 @@ function normalizePublicCategory(raw) {
   };
 }
 
-export function normalizePublicCatalog(products, categories) {
+export function normalizePublicCatalog(products, categories, options = {}) {
+  const includeHiddenCategoryProducts = options.includeHiddenCategoryProducts === true;
   const allCategories = categories
     .map(normalizePublicCategory)
     .sort((a, b) => {
@@ -30,7 +31,7 @@ export function normalizePublicCatalog(products, categories) {
     categories: allCategories.filter((category) => category.visible !== false),
     dishes: products
       .map(normalizePublicProduct)
-      .filter((product) => !hiddenCategoryIds.has(product.category)),
+      .filter((product) => includeHiddenCategoryProducts || !hiddenCategoryIds.has(product.category)),
     error: null,
   };
 }
