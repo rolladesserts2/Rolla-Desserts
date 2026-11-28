@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
 import { mapBundledCatalog, planCatalogImport } from '../../admin/js/data/bundled-catalog.js';
+import { buildFeaturedProductFields, normalizeAdminProduct } from '../../admin/js/data/product.js';
 
 const bundled = {
   categories: [
@@ -73,4 +74,41 @@ test('the checked-in bundled catalogue maps every category and product to stable
   assert.equal(new Set(mapped.products.map((record) => record.id)).size, mapped.products.length);
   assert.ok(mapped.products.every(({ data }) =>
     data.name.en && data.name.ar && data.categoryId && data.imagePath && Number.isFinite(data.price)));
+});
+
+test('bundled products do not migrate default featured flags, order, or empty badge values', () => {
+  const context = { window: {} };
+  runInNewContext(readFileSync(new URL('../../js/rolla-data.js', import.meta.url), 'utf8'), context);
+  const mapped = mapBundledCatalog(context.window.ROLLA_DATA);
+  const crepe = mapped.products.find(({ data }) => data.sku === 'CRP-006');
+
+  assert.ok(crepe);
+  assert.equal(Object.hasOwn(crepe.data, 'featured'), false);
+  assert.equal(Object.hasOwn(crepe.data, 'featuredOrder'), false);
+  assert.equal(Object.hasOwn(crepe.data, 'featuredBadge'), false);
+});
+
+test('admin product form defaults only missing featured to false and leaves absent badge/order blank', () => {
+  const normalized = normalizeAdminProduct({
+    id: 'banana-caramel-crepe',
+    sku: 'CRP-006',
+    name: { en: 'Banana Caramel Crepe', ar: 'كريب موز كراميل' },
+  });
+
+  assert.equal(normalized.featured, false);
+  assert.equal(normalized.featuredOrder, null);
+  assert.equal(normalized.featuredBadge, undefined);
+});
+
+test('unchecked Featured is written as false and empty badge/order values stay empty', () => {
+  assert.deepEqual(buildFeaturedProductFields({
+    featured: false,
+    featuredOrder: '',
+    badgeEn: '',
+    badgeAr: '',
+  }), {
+    featured: false,
+    featuredOrder: null,
+    featuredBadge: { en: '', ar: '' },
+  });
 });

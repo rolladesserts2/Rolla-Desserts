@@ -740,7 +740,7 @@ const en = {
       categoryReordered: 'Category order updated.',
       categoryShown: 'Category is visible again.',
       categoryHiddenToast: 'Category hidden from the storefront.',
-      saveError: 'The product could not be saved.',
+      saveError: 'The product was not saved. Check your connection and Firestore permissions, then try again.',
       saved: 'Product updated.',
       created: 'Product created.',
       deleteConfirmText: 'Delete “{name}”? This removes only this product from the catalogue.',

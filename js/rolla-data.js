@@ -74,8 +74,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "ROLL-001"
     },
     {
@@ -95,8 +93,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "ROLL-002"
     },
     {
@@ -116,8 +112,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "ROLL-003"
     },
     {
@@ -137,8 +131,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "ROLL-004"
     },
     {
@@ -158,8 +150,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "ROLL-005"
     },
     {
@@ -179,8 +169,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "ROLL-006"
     },
 
@@ -202,8 +190,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "PAN-001"
     },
     {
@@ -223,8 +209,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "PAN-002"
     },
     {
@@ -244,8 +228,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "PAN-003"
     },
     {
@@ -265,8 +247,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "PAN-004"
     },
     {
@@ -286,8 +266,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "PAN-005"
     },
     {
@@ -307,8 +285,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "PAN-006"
     },
 
@@ -330,8 +306,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "CRP-001"
     },
     {
@@ -351,8 +325,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "CRP-002"
     },
     {
@@ -372,8 +344,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "CRP-003"
     },
     {
@@ -393,8 +363,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "CRP-004"
     },
     {
@@ -414,8 +382,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "CRP-005"
     },
     {
@@ -435,8 +401,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "CRP-006"
     },
 
@@ -458,8 +422,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "WAF-001"
     },
     {
@@ -479,8 +441,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "WAF-002"
     },
     {
@@ -500,8 +460,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "WAF-003"
     },
     {
@@ -521,8 +479,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "WAF-004"
     },
     {
@@ -542,8 +498,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "WAF-005"
     },
     {
@@ -563,8 +517,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "WAF-006"
     },
 
@@ -586,8 +538,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "SHK-001"
     },
     {
@@ -607,8 +557,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "SHK-002"
     },
     {
@@ -628,8 +576,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "SHK-003"
     },
     {
@@ -649,8 +595,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "SHK-004"
     },
     {
@@ -670,8 +614,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "DRK-001"
     },
     {
@@ -691,8 +633,6 @@ window.ROLLA_DATA = (function () {
       },
       available: true,
       visible: true,
-      featured: false,
-      featuredOrder: 0,
       sku: "DRK-002"
     }
   ];

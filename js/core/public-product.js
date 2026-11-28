@@ -23,6 +23,6 @@ export function normalizePublicProduct(raw) {
     availableNow: raw.availableNow === true,
     availableQuantity: raw.availableQuantity ?? null,
     visible: raw.visible !== false && raw.published !== false,
-    featured: raw.featured === true,
+    featured: typeof raw.featured === 'boolean' ? raw.featured : undefined,
   };
 }

@@ -40,6 +40,20 @@ export function mapBundledCatalog(data) {
       ar: String(dish.desc?.ar || ''),
     };
     const category = String(dish.category || '');
+    const featuredData = {};
+    if (dish.featured === true) {
+      featuredData.featured = true;
+      if (Number.isInteger(dish.featuredOrder) && dish.featuredOrder >= 0) {
+        featuredData.featuredOrder = dish.featuredOrder;
+      }
+    }
+    if (dish.featuredBadge && typeof dish.featuredBadge === 'object') {
+      const badge = {
+        en: String(dish.featuredBadge.en || ''),
+        ar: String(dish.featuredBadge.ar || ''),
+      };
+      if (badge.en || badge.ar) featuredData.featuredBadge = badge;
+    }
     return {
       id,
       data: {
@@ -63,8 +77,7 @@ export function mapBundledCatalog(data) {
         inStock: dish.available !== false,
         visible: dish.visible !== false,
         published: dish.visible !== false,
-        featured: dish.featured === true,
-        featuredOrder: Number.isFinite(dish.featuredOrder) ? dish.featuredOrder : 0,
+        ...featuredData,
         sortOrder,
         sku: String(dish.sku || ''),
       },
