@@ -33,6 +33,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { auth, db } from './firebase.js';
+import { normalizeUserProfile, userProfileWriteData } from '../core/user-profile.js';
 
 const USERNAME_DOMAIN = 'users.rolla-desserts.app';
 const USERNAME_PATTERN = /^[a-z0-9][a-z0-9._-]{2,23}$/;
@@ -140,7 +141,7 @@ export function currentUser() {
 export async function getUserProfile(uid) {
   if (!uid) return null;
   const snap = await getDoc(doc(db, 'users', uid));
-  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+  return snap.exists() ? { id: snap.id, ...normalizeUserProfile(snap.data()) } : null;
 }
 
 export async function saveUserProfile(uid, data) {
@@ -148,10 +149,7 @@ export async function saveUserProfile(uid, data) {
   await setDoc(
     doc(db, 'users', uid),
     {
-      fullName: String(data.fullName || '').trim(),
-      phone: String(data.phone || '').trim(),
-      address: String(data.address || '').trim(),
-      landmark: String(data.landmark || '').trim(),
+      ...userProfileWriteData(data),
       updatedAt: serverTimestamp(),
     },
     { merge: true },
