@@ -34,6 +34,18 @@ test('only the English and Arabic home pages include the intro overlay', () => {
   }
 });
 
+test('home intro title and slogan use the localized Rolla Desserts branding', () => {
+  const english = readFileSync(join(root, 'index.html'), 'utf8');
+  const arabic = readFileSync(join(root, 'ar.html'), 'utf8');
+
+  assert.match(english, /Rolla <span class="text-gradient">Desserts<\/span>/);
+  assert.match(arabic, /رولا <span class="text-gradient">ديزرتس<\/span>/);
+  assert.doesNotMatch(english.match(/<div class="splash-title">[\s\S]*?<\/div>/)?.[0] || '', /&/);
+  assert.doesNotMatch(arabic.match(/<div class="splash-title">[\s\S]*?<\/div>/)?.[0] || '', /&/);
+  assert.equal(english.split('Because Every Celebration Deserves Something Sweet').length - 1, 3);
+  assert.equal(arabic.split('لأن كل احتفال يستحق شيئًا حلوًا').length - 1, 3);
+});
+
 test('menu loads its content controller without splash handling', () => {
   const html = readFileSync(join(root, 'menu.html'), 'utf8');
   const controller = readFileSync(join(root, 'js/pages/menuPage.js'), 'utf8');
