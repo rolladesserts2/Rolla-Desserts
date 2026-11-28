@@ -6,6 +6,7 @@
  * safely as an empty catalog.
  */
 
+import { onSnapshot } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 import { getCollection, productsRef, categoriesRef } from '../core/firestore.js';
 
 function localized(value, fallbackEn = '', fallbackAr = '') {
@@ -45,28 +46,79 @@ export function normalizePublicCategory(raw) {
   };
 }
 
+function normalizePublicCatalog(products, categories) {
+  const allCategories = categories
+    .map(normalizePublicCategory)
+    .sort((a, b) => {
+      const orderA = Number.isFinite(a.sortOrder) ? a.sortOrder : Number.MAX_SAFE_INTEGER;
+      const orderB = Number.isFinite(b.sortOrder) ? b.sortOrder : Number.MAX_SAFE_INTEGER;
+      return orderA - orderB || a.id.localeCompare(b.id);
+    });
+  const hiddenCategoryIds = new Set(allCategories.filter((category) => category.visible === false).map((category) => category.id));
+  return {
+    categories: allCategories.filter((category) => category.visible !== false),
+    dishes: products
+      .map(normalizePublicProduct)
+      .filter((product) => !hiddenCategoryIds.has(product.category)),
+    error: null,
+  };
+}
+
 export async function loadPublicCatalog() {
   try {
     const [products, categories] = await Promise.all([
       getCollection(productsRef),
       getCollection(categoriesRef),
     ]);
-    const allCategories = categories
-      .map(normalizePublicCategory)
-      .sort((a, b) => {
-        const orderA = Number.isFinite(a.sortOrder) ? a.sortOrder : Number.MAX_SAFE_INTEGER;
-        const orderB = Number.isFinite(b.sortOrder) ? b.sortOrder : Number.MAX_SAFE_INTEGER;
-        return orderA - orderB || a.id.localeCompare(b.id);
-      });
-    const hiddenCategoryIds = new Set(allCategories.filter((category) => category.visible === false).map((category) => category.id));
-    return {
-      categories: allCategories.filter((category) => category.visible !== false),
-      dishes: products
-        .map(normalizePublicProduct)
-        .filter((product) => !hiddenCategoryIds.has(product.category)),
-      error: null,
-    };
+    return normalizePublicCatalog(products, categories);
   } catch (error) {
     return { categories: [], dishes: [], error };
   }
+}
+
+export function subscribePublicCatalog(onChange, onError) {
+  let latestProducts = [];
+  let latestCategories = [];
+  let hasProducts = false;
+  let hasCategories = false;
+  let stopped = false;
+  const unsubscribers = [];
+
+  function stop() {
+    if (stopped) return;
+    stopped = true;
+    unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }
+
+  function publish() {
+    if (stopped || !hasProducts || !hasCategories) return;
+    onChange(normalizePublicCatalog(latestProducts, latestCategories));
+  }
+
+  function fail(error) {
+    if (stopped) return;
+    stop();
+    if (typeof onError === 'function') onError(error);
+  }
+
+  unsubscribers.push(onSnapshot(
+    productsRef,
+    (snapshot) => {
+      latestProducts = snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+      hasProducts = true;
+      publish();
+    },
+    fail,
+  ));
+  unsubscribers.push(onSnapshot(
+    categoriesRef,
+    (snapshot) => {
+      latestCategories = snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+      hasCategories = true;
+      publish();
+    },
+    fail,
+  ));
+
+  return stop;
 }

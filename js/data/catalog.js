@@ -1,9 +1,11 @@
 /**
  * ROLLA DESSERTS — Shared product catalog API.
  *
- * Single source of truth for product/category data across all pages.
- * Reads from window.ROLLA_DATA (bundled defaults) + Firestore storeSettings/site (published).
+ * Shared product/category API. Public pages replace bundled defaults with
+ * the live Firestore catalog before rendering products.
  */
+
+import { selectFeaturedProducts } from '../core/featured-products.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
@@ -63,15 +65,8 @@ function getAvailableProducts() {
 
 function getFeaturedProducts() {
   const base = getBaseData();
-  const featuredIds = base.featuredProductIds || [];
-  if (!featuredIds.length) {
-    return getAllProducts()
-      .filter((p) => p.featured === true)
-      .sort((a, b) => (a.featuredOrder || 0) - (b.featuredOrder || 0));
-  }
-  return featuredIds
-    .map((id) => getProduct(id))
-    .filter(Boolean);
+  const fallbackIds = (base.heroSlides || []).map((slide) => slide.dishId);
+  return selectFeaturedProducts(getAllProducts(), fallbackIds);
 }
 
 function getProduct(id) {
