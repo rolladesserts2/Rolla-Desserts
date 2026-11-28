@@ -99,6 +99,7 @@ function normalizeAdminProduct(product) {
     price: Number(product.price || 0),
     available: product.available !== false && product.inStock !== false,
     visible: product.visible !== false && product.published !== false,
+    availableNow: product.availableNow === true,
     featured: product.featured === true,
     featuredOrder: Number.isInteger(Number(product.featuredOrder)) && Number(product.featuredOrder) >= 0
       ? Number(product.featuredOrder)
@@ -496,6 +497,11 @@ export function mountProducts(container, ctx = {}) {
               }">${esc(isAvailable(dish) ? t('admin.catalog.available') : t('admin.catalog.unavailable'))}</span>
             </td>
             <td>
+              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-available-now="${esc(dish.id)}">
+                ${esc(dish.availableNow ? t('admin.catalog.removeFromAvailableNow') : t('admin.catalog.makeAvailable'))}
+              </button>
+            </td>
+            <td>
               ${
                 featured
                   ? `<span class="admin-badge admin-badge--accepted">${icon('i-star')}${esc(
@@ -550,6 +556,7 @@ export function mountProducts(container, ctx = {}) {
                         <th scope="col">${esc(t('admin.catalog.tablePrice'))}</th>
                         <th scope="col">${esc(t('admin.catalog.tableVisibility'))}</th>
                         <th scope="col">${esc(t('admin.catalog.tableAvailability'))}</th>
+                        <th scope="col">${esc(t('admin.catalog.availableNow'))}</th>
                         <th scope="col">${esc(t('admin.featured'))}</th>
                         <th scope="col" class="admin-table__action">${esc(t('admin.tableAction'))}</th>
                       </tr>
@@ -987,6 +994,22 @@ export function mountProducts(container, ctx = {}) {
     });
   }
 
+  async function toggleAvailableNow(id, button) {
+    const dish = dishById(store.state.content, id);
+    if (!dish || button.disabled) return;
+    button.disabled = true;
+
+    try {
+      const availableNow = dish.availableNow !== true;
+      await updateDocument(productsRef, dish.id, { availableNow });
+      showToast(t(availableNow ? 'admin.catalog.availableNowEnabled' : 'admin.catalog.availableNowDisabled'));
+      await store.load();
+    } catch (error) {
+      showToast(`${t('admin.catalog.availableNowSaveError')}${error?.code ? ` (${error.code})` : ''}`, 'error');
+      button.disabled = false;
+    }
+  }
+
   /* ------------------------------------------------------------- events */
 
   container.addEventListener(
@@ -1045,6 +1068,12 @@ export function mountProducts(container, ctx = {}) {
       if (editButton) {
         const dish = dishById(store.state.content, editButton.dataset.dishEdit);
         if (dish) openProductEditor(dish);
+        return;
+      }
+
+      const availableNowButton = event.target.closest('[data-available-now]');
+      if (availableNowButton) {
+        toggleAvailableNow(availableNowButton.dataset.availableNow, availableNowButton);
         return;
       }
 

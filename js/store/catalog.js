@@ -31,6 +31,7 @@ export function normalizePublicProduct(raw) {
       || raw.imagePath || raw.imageUrl || raw.img || '',
     img2: raw.imagePath2 || raw.imageUrl2 || raw.img2 || '',
     available: raw.available !== false && raw.inStock !== false,
+    availableNow: raw.availableNow === true,
     visible: raw.visible !== false && raw.published !== false,
     featured: raw.featured === true,
   };
