@@ -46,6 +46,20 @@ test('home intro title and slogan use the localized Rolla Desserts branding', ()
   assert.equal(arabic.split('لأن كل احتفال يستحق شيئًا حلوًا').length - 1, 3);
 });
 
+test('the supplied logo appears on light cards in the intro and footer, not the header', () => {
+  const logoPath = join(root, 'assets', 'brand', 'rolla-logo.jpg');
+  const english = readFileSync(join(root, 'index.html'), 'utf8');
+  const arabic = readFileSync(join(root, 'ar.html'), 'utf8');
+
+  assert.ok(readFileSync(logoPath).length > 0);
+  for (const html of [english, arabic]) {
+    assert.equal(html.split('src="assets/brand/rolla-logo.jpg"').length - 1, 2);
+    assert.match(html, /bg-white[^"]*">[\s\S]*?src="assets\/brand\/rolla-logo\.jpg"/);
+    const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] || '';
+    assert.doesNotMatch(header, /assets\/brand\/rolla-logo\.jpg/);
+  }
+});
+
 test('menu loads its content controller without splash handling', () => {
   const html = readFileSync(join(root, 'menu.html'), 'utf8');
   const controller = readFileSync(join(root, 'js/pages/menuPage.js'), 'utf8');
