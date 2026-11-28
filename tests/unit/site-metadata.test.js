@@ -33,6 +33,8 @@ test('every HTML page links root-absolute favicon assets', () => {
       '/assets/brand/favicon-16x16.png',
       '/assets/brand/favicon-32x32.png',
       '/assets/brand/apple-touch-icon.png',
+      '/assets/brand/android-chrome-192x192.png',
+      '/assets/brand/android-chrome-512x512.png',
     ]) {
       assert.ok(html.includes(`href="${asset}"`), `${page} is missing ${asset}`);
     }
