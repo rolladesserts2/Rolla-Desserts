@@ -8,9 +8,10 @@ service cloud.firestore {
 
     function activeOwner() {
       return signedIn()
-        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
-        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner'
-        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true;
+        && (request.auth.token.owner == true
+          || (exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+            && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner'
+            && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true));
     }
 
     function isOwner() {
@@ -169,7 +170,8 @@ service cloud.firestore {
           'product.created', 'product.edited', 'product.deleted',
           'order.statusChanged', 'settings.saved',
           'gallery.created', 'gallery.edited', 'gallery.visibilityChanged',
-          'gallery.reordered', 'gallery.deleted'
+          'gallery.reordered', 'gallery.deleted',
+          'review.approved', 'review.rejected'
         ]
         && data.targetId is string
         && data.targetId.size() <= 120
@@ -249,15 +251,15 @@ service cloud.firestore {
     match /reviews/{reviewId} {
       allow get, list: if isOwner() || resource.data.status == 'approved';
       allow create: if validReview(request.resource.data);
-      allow update: if isOwner()
+      allow update: if activeOwner()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'reviewedBy', 'reviewedAt', 'updatedAt'
         ])
-        && request.resource.data.status in ['approved', 'hidden']
+        && request.resource.data.status in ['approved', 'rejected']
         && request.resource.data.reviewedBy == request.auth.uid
         && request.resource.data.reviewedAt is timestamp
         && request.resource.data.updatedAt is timestamp;
-      allow delete: if isOwner();
+      allow delete: if false;
     }
   }
 }

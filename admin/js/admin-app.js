@@ -184,6 +184,7 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
     activeController = mount(els.view, {
       getQuery: () => searchQuery,
       canImportCatalogue,
+      canModerateReviews: canImportCatalogue,
       user: signedInUser,
       profile: signedInProfile,
       onUnread: (count) => shell.setUnread(count),

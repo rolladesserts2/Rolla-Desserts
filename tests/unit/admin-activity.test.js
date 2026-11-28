@@ -28,6 +28,8 @@ test('activity filters cover the requested product, order, settings and gallery 
     'gallery.visibilityChanged',
     'gallery.reordered',
     'gallery.deleted',
+    'review.approved',
+    'review.rejected',
   ]) {
     assert.ok(values.includes(required));
   }

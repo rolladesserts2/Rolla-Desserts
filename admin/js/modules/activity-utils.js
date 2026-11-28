@@ -9,6 +9,8 @@ export const ACTIVITY_TYPES = Object.freeze([
   { value: 'gallery.visibilityChanged', label: 'galleryVisibilityChanged' },
   { value: 'gallery.reordered', label: 'galleryReordered' },
   { value: 'gallery.deleted', label: 'galleryDeleted' },
+  { value: 'review.approved', label: 'reviewApproved' },
+  { value: 'review.rejected', label: 'reviewRejected' },
 ]);
 
 export function filterActivityEntries(entries, type = 'all') {
