@@ -155,6 +155,7 @@
   var progress = $("#specialProgress");
   var slides = [];
   var dots = [];
+  var carouselProducts = [];
   var current = 0;
   var autoTimer = null;
   var AUTO_MS = 5200;
@@ -167,21 +168,22 @@
     slides = [];
     dots = [];
 
-    data.heroSlides.forEach(function (slide, index) {
-      var dish = dishById(slide.dishId);
-      if (!dish) return;
+    carouselProducts.forEach(function (dish, index) {
+      var sourceSlide = data.heroSlides.find(function (slide) { return slide.dishId === dish.id; });
+      var tag = sourceSlide ? sourceSlide.tag : { en: "Chef's Special", ar: "اختيار الشيف" };
+      var description = dish.desc;
 
       var el = document.createElement("article");
       el.className = "special-slide" + (index === 0 ? " is-active" : "");
       el.setAttribute("aria-hidden", index === 0 ? "false" : "true");
       el.innerHTML =
-        '<img src="' + esc(dish.img) + '" alt="' + esc(dish.name[lang]) + '"' +
+        '<img src="' + esc(dish.img) + '" alt="' + esc(dish.name[lang] || dish.name.en) + '"' +
         (index === 0 ? "" : ' loading="lazy"') + " />" +
         '<div class="special-shade"></div>' +
         '<div class="special-copy">' +
-          '<span class="special-tag">' + esc(slide.tag[lang]) + "</span>" +
-          '<h3 class="special-name">' + esc(dish.name[lang]) + "</h3>" +
-          '<p class="special-desc">' + esc(slide.desc[lang]) + "</p>" +
+          '<span class="special-tag">' + esc(tag[lang] || tag.en) + "</span>" +
+          '<h3 class="special-name">' + esc(dish.name[lang] || dish.name.en) + "</h3>" +
+          '<p class="special-desc">' + esc(description?.[lang] || description?.en || "") + "</p>" +
           '<span class="special-price">' + esc(money(dish.price)) + "</span>" +
         "</div>";
       stage.appendChild(el);
@@ -230,39 +232,47 @@
 
   function restartAuto() {
     if (autoTimer) window.clearTimeout(autoTimer);
+    if (!slides.length) return;
     autoTimer = window.setTimeout(function tick() {
       nextSlide();
       autoTimer = window.setTimeout(tick, AUTO_MS);
     }, AUTO_MS);
   }
 
-  buildCarousel();
-  if (slides.length) {
-    showSlide(0);
+  function refreshCarousel() {
+    if (autoTimer) window.clearTimeout(autoTimer);
+    buildCarousel();
+    if (slides.length) {
+      showSlide(0);
+      restartAuto();
+    } else if (progress) {
+      progress.classList.remove("is-running");
+    }
+  }
+
+  var prevBtn = $("#specialPrev");
+  var nextBtn = $("#specialNext");
+  if (prevBtn) prevBtn.addEventListener("click", function () {
+    showSlide(current - 1);
     restartAuto();
+  });
+  if (nextBtn) nextBtn.addEventListener("click", function () {
+    showSlide(current + 1);
+    restartAuto();
+  });
 
-    var prevBtn = $("#specialPrev");
-    var nextBtn = $("#specialNext");
-    if (prevBtn) prevBtn.addEventListener("click", function () {
-      showSlide(current - 1);
-      restartAuto();
+  var specialCard = $(".special-card");
+  if (specialCard) {
+    specialCard.addEventListener("mouseenter", function () {
+      if (autoTimer) window.clearTimeout(autoTimer);
+      if (progress) progress.classList.remove("is-running");
     });
-    if (nextBtn) nextBtn.addEventListener("click", function () {
-      showSlide(current + 1);
-      restartAuto();
-    });
-
-    var specialCard = $(".special-card");
-    if (specialCard) {
-      specialCard.addEventListener("mouseenter", function () {
-        if (autoTimer) window.clearTimeout(autoTimer);
-        if (progress) progress.classList.remove("is-running");
-      });
-      specialCard.addEventListener("mouseleave", function () {
+    specialCard.addEventListener("mouseleave", function () {
+      if (slides.length) {
         restartProgress();
         restartAuto();
-      });
-    }
+      }
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -640,6 +650,7 @@
         return dish && dish.visible !== false;
       });
     }
+    carouselProducts = Array.isArray(content.featuredProducts) ? content.featuredProducts : [];
     if (Array.isArray(content.heroSlides) && content.heroSlides.length) {
       data.heroSlides = content.heroSlides;
     }
@@ -652,31 +663,21 @@
       ui = data.ui[lang];
     }
 
-    if (stage) {
-      buildCarousel();
-      if (slides.length) {
-        showSlide(0);
-        restartAuto();
-      }
-    }
+    if (stage) refreshCarousel();
     buildMenu();
     observeReveals();
   }
 
-  try {
-    import("./store/catalog.js")
-      .then(function (mod) { return mod.loadPublicCatalog(); })
-      .then(function (catalog) {
-        applyContent({
-          categories: catalog.categories,
-          dishes: catalog.dishes,
-          heroSlides: data.heroSlides,
-          ui: data.ui,
-          featuredProductIds: catalog.dishes.filter(function (dish) { return dish.featured; }).map(function (dish) { return dish.id; }),
-        });
-      })
-      .catch(function () { /* keep the bundled defaults; never fabricate a Firestore fallback */ });
-  } catch (err) { /* dynamic import unsupported — defaults remain */ }
+  window.addEventListener("rolla:catalog-updated", function (event) {
+    var catalog = event.detail || {};
+    applyContent({
+      categories: catalog.categories || [],
+      dishes: catalog.dishes || [],
+      featuredProducts: catalog.featuredProducts || [],
+      heroSlides: data.heroSlides,
+      ui: data.ui,
+    });
+  });
 
   /* ------------------------------------------------------------------------
      Footer year

@@ -100,6 +100,9 @@ function normalizeAdminProduct(product) {
     available: product.available !== false && product.inStock !== false,
     visible: product.visible !== false && product.published !== false,
     featured: product.featured === true,
+    featuredOrder: Number.isInteger(Number(product.featuredOrder)) && Number(product.featuredOrder) >= 0
+      ? Number(product.featuredOrder)
+      : 0,
   };
 }
 
@@ -258,6 +261,9 @@ export function mountProducts(container, ctx = {}) {
         break;
       case 'priceDesc':
         sorted.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+        break;
+      case 'featured':
+        sorted.sort((a, b) => (a.featuredOrder || 0) - (b.featuredOrder || 0));
         break;
       case 'newest':
         sorted.sort((a, b) => (b.featuredOrder || 0) - (a.featuredOrder || 0));
@@ -493,7 +499,7 @@ export function mountProducts(container, ctx = {}) {
               ${
                 featured
                   ? `<span class="admin-badge admin-badge--accepted">${icon('i-star')}${esc(
-                      t('admin.featured'),
+                      `${t('admin.featured')} · ${dish.featuredOrder || 0}`,
                     )}</span>`
                   : '<span class="admin-table__muted">—</span>'
               }
@@ -684,7 +690,7 @@ export function mountProducts(container, ctx = {}) {
           <div class="admin-field admin-product-form__wide">
             <span class="admin-field__label">${esc(t('admin.catalog.imageUploadLabel'))}</span>
             <div class="admin-image-upload" data-image-drop role="group" aria-label="${esc(t('admin.catalog.imageDrop'))}">
-              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-image-upload>${esc(t('admin.catalog.uploadImage'))}</button>
+              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-image-upload>${esc(t(editing ? 'admin.catalog.replaceImage' : 'admin.catalog.uploadImage'))}</button>
               <span>${esc(t('admin.catalog.imageDrop'))}</span>
               <input class="admin-image-upload__input" type="file" accept="image/*" data-image-file tabindex="-1" aria-hidden="true" />
             </div>
@@ -705,6 +711,7 @@ export function mountProducts(container, ctx = {}) {
           <label class="admin-check"><input type="checkbox" name="visible"${isVisible(dish || {}) ? ' checked' : ''} /> ${esc(t('admin.catalog.visible'))}</label>
           <label class="admin-check"><input type="checkbox" name="featured"${dish?.featured === true ? ' checked' : ''} /> ${esc(t('admin.featured'))}</label>
         </div>
+        <label class="admin-field"><span class="admin-field__label">${esc(t('admin.catalog.featuredOrder'))}</span><input class="admin-input" name="featuredOrder" type="number" min="0" step="1" value="${esc(dish?.featuredOrder ?? 0)}" /><span class="admin-field__hint">${esc(t('admin.catalog.featuredOrderHint'))}</span></label>
         <p class="admin-alert admin-alert--error" data-product-error role="alert" hidden></p>
       </form>`;
 
@@ -805,6 +812,7 @@ export function mountProducts(container, ctx = {}) {
       const price = Number(data.get('price'));
       const category = String(data.get('category') || '').trim();
       const imagePath = String(data.get('imagePath') || '').trim();
+      const featuredOrder = Number(data.get('featuredOrder'));
       const error = form.querySelector('[data-product-error]');
 
       if (!nameEn || !nameAr || !category || !Number.isFinite(price) || price < 0) {
@@ -817,6 +825,13 @@ export function mountProducts(container, ctx = {}) {
       if (!validImagePath(imagePath)) {
         if (error) {
           error.textContent = t('admin.catalog.validationImage');
+          error.hidden = false;
+        }
+        return;
+      }
+      if (data.has('featured') && (!Number.isInteger(featuredOrder) || featuredOrder < 0)) {
+        if (error) {
+          error.textContent = t('admin.catalog.validationFeaturedOrder');
           error.hidden = false;
         }
         return;
@@ -838,7 +853,7 @@ export function mountProducts(container, ctx = {}) {
         visible: data.has('visible'),
         published: data.has('visible'),
         featured: data.has('featured'),
-        featuredOrder: data.has('featured') ? (dish?.featuredOrder || 0) : 0,
+        featuredOrder: data.has('featured') ? featuredOrder : 0,
       };
 
       if (!productFitsFirestoreDocument(editing ? dish : null, payload, editing ? dish.id : null)) {

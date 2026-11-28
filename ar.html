@@ -646,18 +646,7 @@
     <script type="module" src="js/ui/public-feedback.js"></script>
     <script type="module" src="js/store/owner-button.js"></script>
     <script type="module" src="js/ui/chef-work.js"></script>
-    <script type="module">
-      import { getFeaturedProducts } from './js/data/catalog.js';
-      import { renderDishCards } from './js/ui/render.js';
-
-      document.addEventListener('DOMContentLoaded', () => {
-        const grid = document.getElementById('featuredGrid');
-        if (grid) {
-          const products = getFeaturedProducts();
-          renderDishCards(products, grid);
-        }
-      });
-    </script>
+    <script type="module" src="js/ui/homepage-catalog.js"></script>
     <script type="module" src="js/ui/site-settings.js"></script>
   </body>
 </html>

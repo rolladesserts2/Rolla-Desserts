@@ -13,7 +13,7 @@ import {
   getUI,
   setFirestoreCatalog,
 } from '../data/catalog.js';
-import { loadPublicCatalog } from '../store/catalog.js';
+import { subscribePublicCatalog } from '../store/catalog.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
@@ -314,6 +314,7 @@ export function initAvailablePage() {
   state.lang = detectLang();
   state.ui = getUI(state.lang);
 
+  setFirestoreCatalog({ categories: [], dishes: [] });
   state.products = getAvailableProducts();
   state.categories = getCategories();
 
@@ -331,7 +332,15 @@ export function initAvailablePage() {
     });
   }
 
-  loadPublicCatalog().then(applyPublicCatalog).catch(() => {});
+  subscribePublicCatalog(
+    applyPublicCatalog,
+    () => {
+      const grid = $('#availableGrid');
+      if (grid) {
+        grid.innerHTML = `<p role="status">${state.lang === 'ar' ? 'تعذّر تحميل المنتجات المتاحة.' : 'Available products could not be loaded.'}</p>`;
+      }
+    },
+  );
 
   const badge = $('#cartBadge');
   if (badge) {

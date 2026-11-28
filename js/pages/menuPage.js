@@ -8,15 +8,13 @@
 import { initI18n, t, getLang } from '../store/i18n.js';
 import {
   getAllProducts,
-  getAvailableProducts,
-  getFeaturedProducts,
   getCategories,
   filterProducts,
   sortProducts,
   setFirestoreCatalog,
 } from '../data/catalog.js';
 import { subscribeToCart, addToCart } from '../store/cart.js';
-import { loadPublicCatalog } from '../store/catalog.js';
+import { subscribePublicCatalog } from '../store/catalog.js';
 import { renderDishCards } from '../ui/render.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
@@ -314,6 +312,7 @@ function handleSort() {
 }
 
 function init() {
+  setFirestoreCatalog({ categories: [], dishes: [] });
   products = getAllProducts();
   state.ui = ui[lang];
 
@@ -341,15 +340,17 @@ function init() {
     thumb.addEventListener('click', () => switchPhoto(i));
   });
 
-  loadPublicCatalog()
-    .then((catalog) => {
-      if (catalog.error) return;
+  subscribePublicCatalog(
+    (catalog) => {
       setFirestoreCatalog(catalog);
       products = getAllProducts();
       buildCategoryTabs();
       renderGrid();
-    })
-    .catch(() => {});
+    },
+    () => {
+      bodyWrap.innerHTML = `<p role="status">${lang === 'ar' ? 'تعذّر تحميل قائمة المنتجات.' : 'The product catalogue could not be loaded.'}</p>`;
+    },
+  );
 
   modal?.addEventListener('click', (e) => {
     if (e.target === modal || e.target.dataset.closeModal) closeModal();

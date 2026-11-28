@@ -330,8 +330,8 @@ Notes:
 - `storeSettings/site` is publicly readable so the storefront can render the
   published content; only owners can write it.
 - `products` and `categories` are publicly readable for the catalogue. Owners
-  may create/update products and categories under the candidate rules;
-  deletion is intentionally denied until a later approval.
+  may create/update/delete products and create/update categories under the
+  candidate rules; category deletion remains disabled.
 - Product image fields may use repository-managed paths or resized JPEG data
   URLs. The UI does not use Firebase Storage or any paid/third-party image
   service.

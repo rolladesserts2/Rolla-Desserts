@@ -91,6 +91,11 @@ The Products page can import the bundled catalogue into `categories` and
 `products` using stable document IDs. Existing records are skipped; only the
 verified owner account is shown the import action. The Products and Categories
 pages then read and edit those same Firestore collections used by the storefront.
+The public menu, availability page, homepage product grid and Chef's Special
+slider subscribe to those collections, so product edits, image replacements,
+featured-order changes and deletions appear without a page reload. Featured
+products are ordered by `featuredOrder`; when none are featured, the homepage
+uses the original hero items that still exist in Firestore.
 
 ## Module status
 
@@ -105,7 +110,7 @@ pages then read and edit those same Firestore collections used by the storefront
 | 07 | Contact Messages | Implemented |
 | 08 | Review Requests | Implemented |
 | 09 | Offers & Discounts | Later stage |
-| 10 | Portfolio / Gallery | Implemented |
+| 10 | Chef's Work | Implemented |
 | 11 | Store Settings | Implemented |
 | 12 | Activity Logs | Implemented |
 | 13 | Admin Management | Later stage |
