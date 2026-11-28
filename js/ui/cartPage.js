@@ -19,13 +19,13 @@ import {
 } from '../store/cart.js';
 import { watchAuth, getUserProfile } from '../store/auth.js';
 import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
-
-const WHATSAPP_NUMBER = '201286273755';
+import { internationalPhoneDigits, orderEligibility } from '../store/settings-utils.js';
+import { storeSettingsReady } from './site-settings.js';
 
 initI18n();
 
-const lang = getLang();
-const currency = lang === 'ar' ? 'ج.م' : 'EGP';
+let lang = getLang();
+let currency = lang === 'ar' ? 'ج.م' : 'EGP';
 
 const emptyEl = document.getElementById('cartEmpty');
 const flowEl = document.getElementById('cartFlow');
@@ -46,8 +46,11 @@ const signInNote = document.getElementById('signInNote');
 const useLocationBtn = document.getElementById('useLocationBtn');
 const locationStatus = document.getElementById('locationStatus');
 const removeLocationBtn = document.getElementById('removeLocationBtn');
+const storeOrderNotice = document.getElementById('storeOrderNotice');
 
 let submitting = false;
+let storeSettings = null;
+let policyReady = false;
 let lastOrder = null;
 let selectedLocation = null;
 let locating = false;
@@ -169,7 +172,26 @@ function escapeHtml(value) {
 function updateWhatsApp(details) {
   if (!whatsappLink) return;
   const message = buildWhatsAppMessage(details, lang);
-  whatsappLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  const number = internationalPhoneDigits(storeSettings?.business.whatsapp) || '201286273755';
+  whatsappLink.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
+function updateOrderPolicy() {
+  if (!storeOrderNotice || !placeBtn) return;
+  const policy = policyReady ? orderEligibility(storeSettings, cartSubtotal()) : null;
+  const closed = policy?.reason === 'closed';
+  const belowMinimum = policy?.reason === 'minimum';
+  const note = policyReady
+    ? storeSettings.delivery.areasNote[lang]
+    : '';
+  storeOrderNotice.hidden = !closed && !belowMinimum && !note;
+  storeOrderNotice.textContent = closed
+    ? t('cart.storeClosed')
+    : belowMinimum
+      ? t('cart.minimumOrder', { amount: money(policy.minimumOrder) })
+      : note;
+  placeBtn.disabled = submitting || !policyReady || closed || belowMinimum;
+  if (whatsappLink) whatsappLink.hidden = closed;
 }
 
 function render() {
@@ -235,6 +257,7 @@ function render() {
 
   renderReview(currentDetails());
   updateWhatsApp(currentDetails());
+  updateOrderPolicy();
 }
 
 // Keep a local snapshot updated by the subscription.
@@ -289,6 +312,11 @@ function validate(details) {
 async function placeOrder() {
   if (submitting) return;
   if (!subscribeToCartSnapshot.items.length) return;
+  await storeSettingsReady;
+  if (!policyReady || !orderEligibility(storeSettings, cartSubtotal()).allowed) {
+    updateOrderPolicy();
+    return;
+  }
 
   const details = currentDetails();
   const invalid = validate(details);
@@ -328,12 +356,13 @@ async function placeOrder() {
     label.textContent = original;
     placeBtn.disabled = false;
     submitting = false;
+    updateOrderPolicy();
     return;
   }
 
   label.textContent = original;
-  placeBtn.disabled = false;
   submitting = false;
+  updateOrderPolicy();
 }
 
 // Prefill genuinely available profile data when signed in.
@@ -372,3 +401,16 @@ watchAuth(async (user) => {
 
 // Keep the reference visible if the page is refreshed after success.
 if (lastOrder && referenceEl) referenceEl.textContent = lastOrder.reference;
+
+storeSettingsReady.then((settings) => {
+  storeSettings = settings;
+  policyReady = true;
+  render();
+});
+
+document.addEventListener('localechange', () => {
+  lang = getLang();
+  currency = lang === 'ar' ? 'ج.م' : 'EGP';
+  renderLocationState();
+  render();
+});

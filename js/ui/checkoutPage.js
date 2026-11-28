@@ -1,8 +1,17 @@
 import { getCart, getCartTotal } from '../core/cart.js';
+import { orderEligibility } from '../store/settings-utils.js';
+import { storeSettingsReady } from './site-settings.js';
+import { getLang, t } from '../store/i18n.js';
 
 export function initCheckoutPage() {
   const checkoutItems = document.getElementById('checkoutItems');
   const checkoutTotal = document.getElementById('checkoutTotal');
+  const form = document.getElementById('checkoutForm');
+  const placeOrderButton = document.getElementById('placeOrderBtn');
+  const policyNotice = document.getElementById('storeOrderNotice');
+  let settings = null;
+  let settingsReady = false;
+  if (placeOrderButton) placeOrderButton.disabled = true;
 
   function renderCheckoutSummary() {
     const cart = getCart();
@@ -20,9 +29,40 @@ export function initCheckoutPage() {
     `).join('');
 
     checkoutTotal.innerHTML = `${getCartTotal().toFixed(0)} <span class="currency">ج.م.</span>`;
+    renderOrderPolicy();
   }
 
+  function renderOrderPolicy() {
+    if (!settingsReady || !policyNotice || !placeOrderButton) return;
+    const policy = orderEligibility(settings, getCartTotal());
+    const closed = policy.reason === 'closed';
+    const belowMinimum = policy.reason === 'minimum';
+    const areasNote = settings.delivery.areasNote[getLang()];
+    policyNotice.hidden = !closed && !belowMinimum && !areasNote;
+    policyNotice.textContent = closed
+      ? t('cart.storeClosed')
+      : belowMinimum
+        ? t('cart.minimumOrder', {
+            amount: `${policy.minimumOrder} ${getLang() === 'ar' ? 'ج.م' : 'EGP'}`,
+          })
+        : areasNote;
+    placeOrderButton.disabled = closed || belowMinimum;
+  }
+
+  form?.addEventListener('submit', (event) => {
+    if (!settingsReady || !orderEligibility(settings, getCartTotal()).allowed) {
+      event.preventDefault();
+      renderOrderPolicy();
+    }
+  });
+  document.addEventListener('localechange', renderOrderPolicy);
+
   renderCheckoutSummary();
+  storeSettingsReady.then((loadedSettings) => {
+    settings = loadedSettings;
+    settingsReady = true;
+    renderOrderPolicy();
+  });
 }
 
 if (document.readyState === 'loading') {

@@ -15,8 +15,14 @@ document only describes what is missing.
 | `users/{uid}` | Customer profile: `username`, `fullName`, `phone`, `address`, `landmark` | the signed-in customer |
 | `orders/{orderId}` | Real order: `reference`, `status`, `userId`, `customer`, `items`, `subtotal`, `total`, `currency`, `paymentMethod`, `channel`, `locale`, `createdAt`, `updatedAt`; owner status changes add `updatedBy` and `statusHistory` | anyone may create a valid order; active owners read/list/update |
 | `adminUsers/{uid}` | Trusted owner assignment: `{ role: 'owner', active: true }` | Firebase console / trusted admin only |
-| `storeSettings/site` | Published website content | owners only |
+| `storeSettings/site` | Published website content and business settings | owners only |
 | `storeSettings/siteDraft` | Draft website content | owners only |
+
+The admin Settings module stores business, opening-hours, delivery and social
+values under the top-level `settings` field of the existing
+`storeSettings/site` document. It merges that field so the published `content`
+and its publish metadata remain intact. Public pages use the bundled hardcoded
+values when no corresponding saved setting exists.
 
 `products` and `categories` are the approved public catalogue collections for
 the implemented Products admin and storefront pages. No bundled catalogue
@@ -226,6 +232,48 @@ so explicitly.
 
 A WhatsApp hand-off is also offered, using the verified number
 `01286273755`, for customers who prefer that channel.
+
+Delivery fees are editable under the admin settings, but are not added to
+submitted orders until the deployed Firestore rules and order payload are
+updated together. The current rules require `total == subtotal` and reject
+unknown top-level fields. To enable fees, replace `validOrder` with this
+version, then update checkout to include `deliveryFee` and set
+`total = subtotal + deliveryFee`:
+
+```javascript
+function validOrder(data) {
+  return data.keys().hasOnly([
+      'reference', 'status', 'userId', 'customer', 'items', 'subtotal',
+      'deliveryFee', 'total', 'currency', 'paymentMethod', 'channel', 'locale',
+      'createdAt', 'updatedAt'
+    ])
+    && data.keys().hasAll([
+      'reference', 'status', 'userId', 'customer', 'items', 'subtotal',
+      'deliveryFee', 'total', 'currency', 'paymentMethod', 'channel', 'locale',
+      'createdAt', 'updatedAt'
+    ])
+    && data.reference is string
+    && data.reference.size() > 0
+    && data.reference.size() <= 40
+    && data.status == 'pending'
+    && (data.userId == null || (signedIn() && data.userId == request.auth.uid))
+    && validOrderCustomer(data.customer)
+    && data.items is list
+    && data.items.size() > 0
+    && data.subtotal is number
+    && data.subtotal >= 0
+    && data.deliveryFee is number
+    && data.deliveryFee >= 0
+    && data.total is number
+    && data.total == data.subtotal + data.deliveryFee
+    && data.currency == 'EGP'
+    && data.paymentMethod == 'confirm-with-team'
+    && data.channel == 'website'
+    && data.locale in ['ar', 'en']
+    && data.createdAt is timestamp
+    && data.updatedAt is timestamp;
+}
+```
 
 ## 6. Image uploads
 

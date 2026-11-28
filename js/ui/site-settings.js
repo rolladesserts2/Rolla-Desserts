@@ -1,0 +1,98 @@
+import {
+  DEFAULT_STORE_SETTINGS,
+  internationalPhoneDigits,
+} from '../store/settings-utils.js';
+import { loadStoreSettings } from '../store/store-settings.js';
+
+const FALLBACK_EMAIL = 'rolladesserts2@gmail.com';
+const FALLBACK_PHONE = '01286273755';
+const FALLBACK_TEL = 'tel:+201286273755';
+const FALLBACK_INSTAGRAM = 'https://www.instagram.com/rolla.desserts';
+function replaceText(from, to) {
+  if (!from || from === to) return;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.nodeValue.includes(from)) {
+      node.nodeValue = node.nodeValue.split(from).join(to);
+    }
+  }
+}
+
+function safeWebUrl(value) {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function applySettings(settings) {
+  const lang = document.documentElement.lang.toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  const business = settings.business;
+  const defaults = DEFAULT_STORE_SETTINGS.business;
+
+  if (business.phone !== defaults.phone) {
+    replaceText(FALLBACK_PHONE, business.phone || '—');
+    const digits = internationalPhoneDigits(business.phone);
+    document.querySelectorAll(`a[href="${FALLBACK_TEL}"]`).forEach((link) => {
+      if (digits) link.href = `tel:+${digits}`;
+      else link.hidden = true;
+    });
+  }
+
+  if (business.email !== defaults.email) {
+    replaceText(FALLBACK_EMAIL, business.email);
+    document.querySelectorAll(`a[href="mailto:${FALLBACK_EMAIL}"]`).forEach((link) => {
+      if (business.email) link.href = `mailto:${business.email}`;
+      else link.hidden = true;
+    });
+  }
+
+  const fallbackAddress = lang === 'ar' ? defaults.address.ar : defaults.address.en;
+  if (business.address[lang] !== fallbackAddress) {
+    replaceText(fallbackAddress, business.address[lang]);
+  }
+
+  const fallbackTagline = lang === 'ar' ? defaults.tagline.ar : defaults.tagline.en;
+  if (business.tagline[lang] !== fallbackTagline) {
+    const tagline = document.querySelector('.splash-tagline');
+    if (tagline) tagline.textContent = business.tagline[lang];
+  }
+
+  if (business.whatsapp !== defaults.whatsapp) {
+    const digits = internationalPhoneDigits(business.whatsapp);
+    document.querySelectorAll('a[href^="https://chat.whatsapp.com/"], a[href^="https://wa.me/"]').forEach((link) => {
+      if (digits) link.href = `https://wa.me/${digits}`;
+      else link.hidden = true;
+    });
+  }
+
+  if (business.mapsUrl !== defaults.mapsUrl) {
+    const mapsUrl = safeWebUrl(business.mapsUrl);
+    document.querySelectorAll('a[href*="maps.google"], a[href*="google.com/maps"]').forEach((link) => {
+      if (mapsUrl) {
+        link.href = mapsUrl;
+      } else link.hidden = true;
+    });
+  }
+
+  for (const name of ['instagram', 'facebook', 'tiktok']) {
+    const url = safeWebUrl(settings.social[name]);
+    const fallback = DEFAULT_STORE_SETTINGS.social[name];
+    if (settings.social[name] === fallback) continue;
+    const selectors = name === 'instagram'
+      ? `a[href="${FALLBACK_INSTAGRAM}"]`
+      : `a[data-social="${name}"]`;
+    document.querySelectorAll(selectors).forEach((link) => {
+      if (url) link.href = url;
+      else link.hidden = true;
+    });
+  }
+}
+
+export const storeSettingsReady = loadStoreSettings().then((settings) => {
+  applySettings(settings);
+  return settings;
+});

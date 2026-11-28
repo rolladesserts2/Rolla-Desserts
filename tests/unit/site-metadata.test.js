@@ -71,3 +71,25 @@ test('public pages and bundled copy use Alexandria instead of Cairo', () => {
   assert.match(bundledCopy, /الإسكندرية، مصر/);
   assert.doesNotMatch(bundledCopy, /\bCairo\b|القاهرة/);
 });
+
+test('public contact pages load shared business settings and checkout policy gates', () => {
+  for (const page of [
+    'index.html',
+    'ar.html',
+    'menu.html',
+    'menu-ar.html',
+    'available.html',
+    'available-ar.html',
+    'products.html',
+    'forgot-password.html',
+  ]) {
+    assert.match(readFileSync(resolve(page), 'utf8'), /js\/ui\/site-settings\.js/);
+  }
+
+  const cartPage = readFileSync(resolve('js/ui/cartPage.js'), 'utf8');
+  const checkoutPage = readFileSync(resolve('js/ui/checkoutPage.js'), 'utf8');
+  for (const source of [cartPage, checkoutPage]) {
+    assert.match(source, /storeSettingsReady/);
+    assert.match(source, /orderEligibility/);
+  }
+});
