@@ -590,7 +590,7 @@ export function mountProducts(container, ctx = {}) {
         iconName: 'i-box',
         title: t('admin.catalog.emptyTitle'),
         text: t('admin.catalog.emptyText'),
-        actions: `<a class="admin-btn admin-btn--ghost admin-btn--sm" href="../owner.html">${esc(
+        actions: `<a class="admin-btn admin-btn--ghost admin-btn--sm" href="index.html">${esc(
           t('admin.catalog.openEditor'),
         )}</a>`,
       });
@@ -981,7 +981,7 @@ export function mountProducts(container, ctx = {}) {
       title: dishName(dish),
       subtitle: dish.sku || dish.id,
       bodyHtml: body,
-      footerHtml: `<a class="admin-btn admin-btn--ghost" href="../owner.html">${esc(
+      footerHtml: `<a class="admin-btn admin-btn--ghost" href="index.html">${esc(
         t('admin.catalog.editInOwnerTools'),
       )}</a>
       <button class="admin-btn admin-btn--primary" type="button" data-dialog-close>${esc(
@@ -1237,7 +1237,7 @@ export function mountCategories(container, ctx = {}) {
         iconName: 'i-tag',
         title: t('admin.catalog.noCategoriesTitle'),
         text: t('admin.catalog.noCategoriesText'),
-        actions: `<a class="admin-btn admin-btn--ghost admin-btn--sm" href="../owner.html">${esc(
+        actions: `<a class="admin-btn admin-btn--ghost admin-btn--sm" href="index.html">${esc(
           t('admin.catalog.openEditor'),
         )}</a>`,
       });
@@ -1337,7 +1337,7 @@ export function mountCategories(container, ctx = {}) {
         iconName: 'i-tag',
         title: t('admin.catalog.emptyTitle'),
         text: t('admin.catalog.emptyText'),
-        actions: `<a class="admin-btn admin-btn--ghost admin-btn--sm" href="../owner.html">${esc(
+        actions: `<a class="admin-btn admin-btn--ghost admin-btn--sm" href="index.html">${esc(
           t('admin.catalog.openEditor'),
         )}</a>`,
       });

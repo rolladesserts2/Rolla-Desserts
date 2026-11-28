@@ -292,17 +292,6 @@ export function initEditor() {
     if (!owner) return;
 
     ownerUser = user;
-    // Edit button already shown by owner-button.js; repurpose it
-    const editBtn = document.getElementById('ownerEditButton');
-    if (editBtn) {
-      editBtn.href = '#';
-      editBtn.removeAttribute('hidden');
-      editBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        toggleEditMode();
-      });
-    }
-
     await loadContent();
   });
 }

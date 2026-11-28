@@ -9,7 +9,7 @@ import {
   saveUserProfile,
   getUserOrders,
   signOutUser,
-  isOwner,
+  isOwnerAccount,
   formatOrderDate,
   orderTotal,
 } from '../store/auth.js';
@@ -146,6 +146,7 @@ let profileLoad = 0;
 
 watchAuth(async (user) => {
   const loadId = ++profileLoad;
+  if (ownerNavLink) ownerNavLink.hidden = true;
   if (!user) {
     signedInEl.hidden = true;
     signedOutEl.hidden = false;
@@ -181,7 +182,7 @@ watchAuth(async (user) => {
   loadOrders(user);
 
   try {
-    if (await isOwner(user)) {
+    if (await isOwnerAccount(user) && loadId === profileLoad && currentUid === user.uid) {
       ownerNavLink.hidden = false;
     }
   } catch {
