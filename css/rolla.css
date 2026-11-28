@@ -1298,6 +1298,66 @@ select.input {
   opacity: 0.65;
 }
 
+.public-review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.public-review-panel {
+  min-width: 0;
+}
+
+.public-review-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.public-review-card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.public-review-card__rating {
+  color: #fbbf24;
+  letter-spacing: 0.1em;
+}
+
+.public-review-card__text {
+  margin: 0;
+  color: #d4d4d8;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.public-review-card > strong {
+  color: #fafafa;
+  font-size: 0.76rem;
+}
+
+.public-review-state {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.025);
+  padding: 1rem;
+  color: #a1a1aa;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 48em) {
+  .public-review-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* --------------------------------------------------------------------------
    Modal
    -------------------------------------------------------------------------- */

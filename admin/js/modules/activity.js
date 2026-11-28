@@ -1,12 +1,10 @@
 import {
-  collection,
-  limit,
   onSnapshot,
   orderBy,
   query,
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
-import { db } from '../../../js/store/firebase.js';
+import { activityLogsRef } from '../../../js/core/firestore.js';
 import { formatDate, t } from '../i18n-admin.js';
 import { emptyState, errorState, esc, icon } from '../components/ui.js';
 import { ACTIVITY_TYPES, filterActivityEntries } from './activity-utils.js';
@@ -92,7 +90,7 @@ export function mountActivity(root) {
     loadError = null;
     render();
     unsubscribe = onSnapshot(
-      query(collection(db, 'activityLogs'), orderBy('createdAt', 'desc'), limit(200)),
+      query(activityLogsRef, orderBy('createdAt', 'desc')),
       (snapshot) => {
         if (destroyed) return;
         entries = snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));

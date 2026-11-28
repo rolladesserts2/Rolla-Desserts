@@ -20,3 +20,13 @@ export function normalizeContactMessage(input = {}) {
   }
   return { name, phone, message };
 }
+
+export function normalizeReviewSubmission(input = {}) {
+  const name = String(input.name || '').trim();
+  const rating = Number(input.rating);
+  const text = String(input.text || '').trim();
+  if (!name || name.length > 80 || !Number.isInteger(rating) || rating < 1 || rating > 5 || !text || text.length > 1000) {
+    throw new Error('invalid-review');
+  }
+  return { name, rating, text };
+}

@@ -79,10 +79,10 @@ test('every translation key used by the admin dashboard exists in both dictionar
   assert.deepEqual(missing, []);
 });
 
-test('admin module registry lists the twelve planned modules exactly once', () => {
+test('admin module registry lists all planned modules exactly once', () => {
   const ids = MODULES.map((module) => module.id);
-  assert.equal(ids.length, 12);
-  assert.equal(new Set(ids).size, 12);
+  assert.equal(ids.length, 13);
+  assert.equal(new Set(ids).size, 13);
   assert.ok(ids.includes('overview'));
   assert.ok(ids.includes('order-requests'));
   assert.ok(ids.includes('admins'));
@@ -90,7 +90,7 @@ test('admin module registry lists the twelve planned modules exactly once', () =
 
 test('every implemented module is marked ready', () => {
   const ready = MODULES.filter((module) => module.ready).map((module) => module.id);
-  assert.deepEqual(ready, ['overview', 'products', 'categories', 'orders', 'customers', 'messages', 'gallery', 'settings', 'activity']);
+  assert.deepEqual(ready, ['overview', 'products', 'categories', 'orders', 'customers', 'messages', 'reviews', 'gallery', 'settings', 'activity']);
 });
 
 test('admin markup never loads a bundler or the public Tailwind CDN', () => {

@@ -5,8 +5,9 @@ building. The following pieces must be configured in the Firebase console
 **with the owner's explicit approval** before accounts, orders and the owner
 dashboard can work against real data.
 
-No configuration, rules or backend file in this repository was changed. This
-document only describes what is missing.
+No Firebase configuration or deployed rules were changed. The proposed rules
+below are documentation only; review and publish them in the Firebase console
+with the owner's approval.
 
 ## 1. Firestore collections used
 
@@ -17,6 +18,10 @@ document only describes what is missing.
 | `adminUsers/{uid}` | Trusted owner assignment: `{ role: 'owner', active: true }` | Firebase console / trusted admin only |
 | `storeSettings/site` | Published website content and business settings | owners only |
 | `storeSettings/siteDraft` | Draft website content | owners only |
+| `gallery/{photoId}` | Resized JPEG data URL, English/Arabic captions, visibility and order | owners only |
+| `messages/{messageId}` | Public contact form: name, phone, message and creation time; owners add read status | anyone may create a validated message; owners read/update/delete |
+| `activityLogs/{entryId}` | Actor, action type, description and creation time | owners may create/read; no updates or deletes |
+| `reviews/{reviewId}` | Public name, rating, text and pending/approved/hidden status | anyone may create a validated pending review; owners manage; only approved reviews are public |
 
 The admin Settings module stores business, opening-hours, delivery and social
 values under the top-level `settings` field of the existing
@@ -70,9 +75,10 @@ link to.
 
 ## 4. Suggested Firestore rules (require approval before deployment)
 
-This is the exact proposed rules block for the current checkout and admin
-orders screen. It is documentation only; review and publish it in the Firebase
-console yourself.
+This consolidated rules block keeps the existing `orders`, `products`,
+`categories`, `storeSettings`, `adminUsers` and `users` rules intact, and adds
+the four new collections. It is documentation only; review and publish it in
+the Firebase console yourself.
 
 ```
 rules_version = '2';
@@ -153,6 +159,87 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function validContactMessage(data) {
+      return data.keys().hasOnly(['name', 'phone', 'message', 'createdAt'])
+        && data.keys().hasAll(['name', 'phone', 'message', 'createdAt'])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 80
+        && data.phone is string
+        && data.phone.matches('^[+0-9() .-]{7,25}$')
+        && data.phone.matches('.*[0-9].*')
+        && data.message is string
+        && data.message.size() > 0
+        && data.message.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    function validGallery(data) {
+      return data.keys().hasOnly([
+          'image', 'caption', 'visible', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'image', 'caption', 'visible', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.image is string
+        && data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$')
+        && data.image.size() <= 819200
+        && data.caption is map
+        && data.caption.keys().hasOnly(['en', 'ar'])
+        && data.caption.keys().hasAll(['en', 'ar'])
+        && data.caption.en is string
+        && data.caption.en.size() > 0
+        && data.caption.en.size() <= 120
+        && data.caption.ar is string
+        && data.caption.ar.size() > 0
+        && data.caption.ar.size() <= 120
+        && data.visible is bool
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validReview(data) {
+      return data.keys().hasOnly(['name', 'rating', 'text', 'status', 'createdAt'])
+        && data.keys().hasAll(['name', 'rating', 'text', 'status', 'createdAt'])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 80
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.text is string
+        && data.text.size() > 0
+        && data.text.size() <= 1000
+        && data.status == 'pending'
+        && data.createdAt is timestamp;
+    }
+
+    function validActivityLog(data) {
+      return data.keys().hasOnly([
+          'actorId', 'actorName', 'type', 'targetId', 'description', 'createdAt'
+        ])
+        && data.keys().hasAll([
+          'actorId', 'actorName', 'type', 'targetId', 'description', 'createdAt'
+        ])
+        && data.actorId == request.auth.uid
+        && data.actorName is string
+        && data.actorName.size() > 0
+        && data.actorName.size() <= 100
+        && data.type in [
+          'product.created', 'product.edited', 'product.deleted',
+          'order.statusChanged', 'settings.saved',
+          'gallery.created', 'gallery.edited', 'gallery.visibilityChanged',
+          'gallery.reordered', 'gallery.deleted'
+        ]
+        && data.targetId is string
+        && data.targetId.size() <= 120
+        && data.description is string
+        && data.description.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
     match /adminUsers/{uid} {
       allow read: if isOwner();
       allow write: if false; // console / Admin SDK only
@@ -196,6 +283,45 @@ service cloud.firestore {
       allow create, update: if isOwner();
       allow delete: if false;
     }
+
+    match /gallery/{photoId} {
+      allow read: if isOwner();
+      allow create: if isOwner() && validGallery(request.resource.data);
+      allow update: if isOwner()
+        && validGallery(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner();
+    }
+
+    match /messages/{messageId} {
+      allow create: if validContactMessage(request.resource.data);
+      allow get, list: if isOwner();
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'updatedAt'])
+        && request.resource.data.isRead is bool
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isOwner();
+    }
+
+    match /activityLogs/{entryId} {
+      allow get, list: if isOwner();
+      allow create: if isOwner() && validActivityLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /reviews/{reviewId} {
+      allow get, list: if isOwner() || resource.data.status == 'approved';
+      allow create: if validReview(request.resource.data);
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'reviewedBy', 'reviewedAt', 'updatedAt'
+        ])
+        && request.resource.data.status in ['approved', 'hidden']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isOwner();
+    }
   }
 }
 ```
@@ -207,9 +333,18 @@ Notes:
 - `products` and `categories` are publicly readable for the catalogue. Owners
   may create/update products and categories once the proposed rules are
   deployed; deletion is intentionally denied until a later explicit approval.
-- Product image fields must remain repository-managed paths or same-origin
-  `/assets/` or `/images/` URLs. The UI does not use Firebase Storage or any
-  paid/third-party image service.
+- Product image fields may use repository-managed paths or resized JPEG data
+  URLs. The UI does not use Firebase Storage or any paid/third-party image
+  service.
+- Gallery images are a separate owner-only collection of resized JPEG data
+  URLs. There is no existing public gallery/photos area, so these images are
+  stored for future use and are not currently rendered on the public site.
+- Contact messages can be created through the English and Arabic home-page
+  forms; only owners can read, mark read/unread or delete them.
+- Public reviews can be created only in `pending` state. The public home page
+  queries only `approved` reviews; owners can approve, hide or delete them.
+- Activity log entries are owner-created and owner-readable. Rules deny every
+  update and delete, making the collection append-only.
 - Orders are deliberately owner-only for both individual reads and collection
   queries. This also means the existing customer account page cannot read its
   order history under these rules; checkout remains guest-capable and can still

@@ -1,5 +1,4 @@
 import {
-  collection,
   doc,
   onSnapshot,
   query,
@@ -108,7 +107,7 @@ export function mountGallery(root, { user } = {}) {
     loadError = null;
     render();
     unsubscribe = onSnapshot(
-      query(collection(db, 'gallery')),
+      query(galleryRef),
       (snapshot) => {
         if (destroyed) return;
         items = orderedGallery(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() })));
@@ -196,7 +195,7 @@ export function mountGallery(root, { user } = {}) {
       drop.classList.remove('is-dragging');
       processImage(event.dataTransfer?.files?.[0]);
     });
-    drop.addEventListener('paste', (event) => {
+    form.addEventListener('paste', (event) => {
       const itemToPaste = Array.from(event.clipboardData?.items || []).find((entry) => entry.type.startsWith('image/'));
       const file = itemToPaste?.getAsFile();
       if (file) {

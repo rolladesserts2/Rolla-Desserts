@@ -103,11 +103,12 @@ pages then read and edit those same Firestore collections used by the storefront
 | 05 | Order Requests & Approval | Later stage |
 | 06 | Customers | Implemented |
 | 07 | Contact Messages | Implemented |
-| 08 | Offers & Discounts | Later stage |
-| 09 | Portfolio / Gallery | Implemented |
-| 10 | Store Settings | Later stage |
-| 11 | Activity Logs | Implemented |
-| 12 | Admin Management | Later stage |
+| 08 | Review Requests | Implemented |
+| 09 | Offers & Discounts | Later stage |
+| 10 | Portfolio / Gallery | Implemented |
+| 11 | Store Settings | Implemented |
+| 12 | Activity Logs | Implemented |
+| 13 | Admin Management | Later stage |
 
 Unbuilt modules are visible in the sidebar with a "Soon" tag and open an honest
 placeholder that says the module arrives in a later approved stage. They never
@@ -128,10 +129,10 @@ currency labels, dates and separators remain localised.
 
 These require the owner's approval and are **not** changed by the dashboard:
 
-1. **Firestore rules** — the current rules must allow owners to read `orders`,
-   `users` and `messages`. The Customers directory needs only the existing
-   owner read access to `orders`; the Overview customers KPI still reads
-   `users`, and unread messages still read `messages`.
+1. **Firestore rules** — the current rules do not yet include all new
+   collections. Review and deploy the consolidated rules in
+   `docs/firebase-setup.md` before using the public message/review forms or new
+   owner dashboards.
 2. **Contact messages** — the English and Arabic home pages now accept validated
    name, phone and message submissions. Deploy the updated Firestore rules
    before enabling this public write path.
@@ -139,6 +140,9 @@ These require the owner's approval and are **not** changed by the dashboard:
    with an 800 KiB document-size safety limit, matching the product image
    approach. No gallery/photo area exists on the public site, so these images
    remain admin-only until a storefront section is approved.
+4. **Review requests and activity logs** — customer reviews stay hidden until
+   approved; the public list reads only approved entries. Activity entries are
+   append-only under the proposed rules.
 
 ## Safety notes
 

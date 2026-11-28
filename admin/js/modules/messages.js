@@ -1,5 +1,4 @@
 import {
-  collection,
   deleteDoc,
   doc,
   onSnapshot,
@@ -10,6 +9,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { db } from '../../../js/store/firebase.js';
+import { messagesRef } from '../../../js/core/firestore.js';
 import { formatDate, t } from '../i18n-admin.js';
 import { emptyState, errorState, esc, icon, showToast } from '../components/ui.js';
 import { filterMessages, isUnreadMessage } from './messages-utils.js';
@@ -99,7 +99,7 @@ export function mountMessages(root, { onUnread } = {}) {
     loadError = null;
     render();
     unsubscribe = onSnapshot(
-      query(collection(db, 'messages'), orderBy('createdAt', 'desc')),
+      query(messagesRef, orderBy('createdAt', 'desc')),
       (snapshot) => {
         if (destroyed) return;
         messages = snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));

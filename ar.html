@@ -384,6 +384,47 @@
           </div>
         </div>
       </section>
+      <section id="reviews" class="border-t border-line/70 py-16 sm:py-20">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="mb-8 max-w-2xl">
+            <p class="eyebrow">آراء العملاء</p>
+            <h2 class="section-title font-display mt-4">شاركنا رأيك</h2>
+            <p class="mt-3 text-sm leading-relaxed text-zinc-400">يراجع فريقنا التقييمات قبل نشرها.</p>
+          </div>
+          <div class="public-review-grid">
+            <form class="form-card public-review-panel" data-review-form>
+              <h3 class="form-card__title">أضف تقييماً</h3>
+              <label class="field mt-4">
+                <span>الاسم</span>
+                <input class="input" type="text" name="name" autocomplete="name" maxlength="80" required />
+              </label>
+              <label class="field mt-3">
+                <span>التقييم</span>
+                <select class="input" name="rating" required>
+                  <option value="">اختر من نجمة إلى ٥ نجوم</option>
+                  <option value="5">٥ نجوم</option>
+                  <option value="4">٤ نجوم</option>
+                  <option value="3">٣ نجوم</option>
+                  <option value="2">نجمتان</option>
+                  <option value="1">نجمة واحدة</option>
+                </select>
+              </label>
+              <label class="field mt-3">
+                <span>تقييمك</span>
+                <textarea class="input" name="text" rows="4" maxlength="1000" required></textarea>
+              </label>
+              <button class="btn btn-primary mt-4 w-full" type="submit">إرسال التقييم</button>
+              <p class="form-success" data-review-feedback role="status" hidden></p>
+            </form>
+            <div class="public-review-panel" aria-live="polite">
+              <h3 class="form-card__title mb-4">التقييمات المعتمدة</h3>
+              <div class="public-review-list" data-approved-reviews>
+                <p class="public-review-state">جارٍ تحميل التقييمات المعتمدة…</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- ====================================================================

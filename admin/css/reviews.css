@@ -1,0 +1,91 @@
+.admin-reviews__intro {
+  align-items: flex-end;
+}
+
+.admin-reviews__filter {
+  min-width: 13rem;
+  margin: 0;
+}
+
+.admin-reviews__section {
+  margin-top: 1.2rem;
+}
+
+.admin-reviews__list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.admin-review-card {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-surface);
+}
+
+.admin-review-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.admin-review-card__head h2 {
+  margin: 0;
+  color: var(--a-text);
+  font-size: 0.86rem;
+}
+
+.admin-review-card__rating {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  color: var(--a-gold);
+  letter-spacing: 0.08em;
+}
+
+.admin-review-card__rating span {
+  color: var(--a-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0;
+}
+
+.admin-review-card__meta {
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+  color: var(--a-muted);
+  font-size: 0.68rem;
+}
+
+.admin-review-card__text {
+  margin: 0;
+  color: var(--a-text);
+  font-size: 0.8rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-review-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+@media (max-width: 40em) {
+  .admin-reviews__intro {
+    display: grid;
+  }
+
+  .admin-reviews__filter {
+    width: 100%;
+  }
+
+  .admin-review-card__actions > button {
+    flex: 1 1 7rem;
+  }
+}

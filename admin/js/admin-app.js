@@ -25,6 +25,7 @@ import { mountSettings } from './modules/settings.js';
 import { mountGallery } from './modules/gallery.js';
 import { mountMessages } from './modules/messages.js';
 import { mountActivity } from './modules/activity.js';
+import { mountReviews } from './modules/reviews.js';
 import { DEFAULT_MODULE, findModule } from './modules/registry.js';
 import {
   collection,
@@ -33,6 +34,7 @@ import {
   where,
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 import { db } from '../../js/store/firebase.js';
+import { messagesRef } from '../../js/core/firestore.js';
 
 const els = {
   boot: document.getElementById('adminBoot'),
@@ -152,6 +154,7 @@ const MODULE_MOUNTS = {
   gallery: mountGallery,
   messages: mountMessages,
   activity: mountActivity,
+  reviews: mountReviews,
 };
 
 function renderRoute(routeId, { moveFocus = false } = {}) {
@@ -233,7 +236,7 @@ function watchUnreadMessageCount() {
   unsubscribeMessageBadge = null;
   messageBadgeErrorReported = false;
   unsubscribeMessageBadge = onSnapshot(
-    collection(db, 'messages'),
+    messagesRef,
     (snapshot) => {
       messageBadgeErrorReported = false;
       const unread = snapshot.docs.reduce(
