@@ -10,6 +10,7 @@ admin/
 ├─ index.html              shell, access gates, icon sprite
 ├─ css/admin.css           dashboard styling (scoped to .admin-body)
 ├─ css/orders.css          live orders list, drawer and receipt styles
+├─ css/customers.css       customer summary, directory and detail drawer
 └─ js/
    ├─ admin-app.js         boot, auth states, hash router
    ├─ auth-guard.js        trusted owner check + sign-in/out
@@ -21,6 +22,8 @@ admin/
       ├─ registry.js       the twelve modules and their status
       ├─ overview.js       Module 01 · Overview
       ├─ orders.js         Module 04 · live orders and status workflow
+      ├─ customers.js      Module 06 · live order-backed customer directory
+      ├─ customer-utils.js order grouping, filters and summary calculations
       └─ order-utils.js    order filters, references and status mapping
 ```
 
@@ -59,16 +62,21 @@ is requested and no password is ever stored by the dashboard.
 
 ## Data sources
 
-Dashboard data comes from Firestore; the Orders screen and its sidebar badge
-use realtime listeners. There is no sample, demo or placeholder data anywhere
-in this module.
+Dashboard data comes from Firestore; the Orders and Customers screens and the
+sidebar order badge use realtime listeners. There is no sample, demo or
+placeholder data anywhere in this module.
 
 | Figure | Source |
 | --- | --- |
 | Orders, statuses, revenue | `orders` collection (owner read) |
 | Total products | `products` collection |
-| Total customers | `users` collection |
+| Overview total customers KPI | `users` collection |
+| Customers directory, returning customers, and average order value | `orders` collection (owner read) |
 | Unread messages | `messages` collection (`read`/`isRead`/`status`) |
+
+The Customers directory groups orders by normalized phone number, falling back
+to user ID and then customer name when a phone is missing. Its customer totals
+and average order value exclude cancelled orders. It does not read `users`.
 
 If one source cannot be read, only that figure becomes `—` and a warning lists
 the source that failed. The rest of the page still renders. This is deliberate:
@@ -93,7 +101,7 @@ pages then read and edit those same Firestore collections used by the storefront
 | 03 | Categories | Implemented |
 | 04 | Orders | Implemented |
 | 05 | Order Requests & Approval | Later stage |
-| 06 | Customers | Later stage |
+| 06 | Customers | Implemented |
 | 07 | Contact Messages | Later stage |
 | 08 | Offers & Discounts | Later stage |
 | 09 | Portfolio / Gallery | Later stage |
@@ -121,9 +129,9 @@ currency labels, dates and separators remain localised.
 These require the owner's approval and are **not** changed by the dashboard:
 
 1. **Firestore rules** — the current rules must allow owners to read `orders`,
-   `users` and `messages`. Today the proposed rules in
-   `docs/firebase-setup.md` let owners read orders but not the `users`
-   collection or `messages`. Until that is approved, those two KPIs show `—`.
+   `users` and `messages`. The Customers directory needs only the existing
+   owner read access to `orders`; the Overview customers KPI still reads
+   `users`, and unread messages still read `messages`.
 2. **Contact messages have no write path** — no page currently creates a
    `messages` document (the contact block hands off to WhatsApp). Module 07
    needs an approved storefront contact form before it can show real messages.

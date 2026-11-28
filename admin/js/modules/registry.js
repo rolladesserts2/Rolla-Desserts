@@ -11,7 +11,7 @@ export const MODULES = Object.freeze([
   { id: 'categories', i18n: 'admin.categories', icon: 'i-tag', ready: true },
   { id: 'orders', i18n: 'admin.orders', icon: 'i-receipt', ready: true },
   { id: 'order-requests', i18n: 'admin.navOrderRequests', icon: 'i-clipboard', ready: false },
-  { id: 'customers', i18n: 'admin.customers', icon: 'i-users', ready: false },
+  { id: 'customers', i18n: 'admin.customers', icon: 'i-users', ready: true },
   { id: 'messages', i18n: 'admin.messages', icon: 'i-mail', ready: false },
   { id: 'offers', i18n: 'admin.navOffers', icon: 'i-percent', ready: false },
   { id: 'gallery', i18n: 'admin.navGallery', icon: 'i-image', ready: false },

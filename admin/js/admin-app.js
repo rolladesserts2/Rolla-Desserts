@@ -20,6 +20,7 @@ import { esc, icon, showToast } from './components/ui.js';
 import { mountOverview } from './modules/overview.js';
 import { mountCategories, mountProducts } from './modules/catalog.js';
 import { mountOrders } from './modules/orders.js';
+import { mountCustomers } from './modules/customers.js';
 import { mountSettings } from './modules/settings.js';
 import { DEFAULT_MODULE, findModule } from './modules/registry.js';
 import {
@@ -141,6 +142,7 @@ const MODULE_MOUNTS = {
   products: mountProducts,
   categories: mountCategories,
   orders: mountOrders,
+  customers: mountCustomers,
   settings: mountSettings,
 };
 

@@ -1,0 +1,393 @@
+import {
+  collection,
+  onSnapshot,
+  orderBy,
+  query,
+} from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
+
+import { db } from '../../../js/store/firebase.js';
+import { googleMapsUrl } from '../../../js/store/location.js';
+import { formatCurrency, formatDate, formatNumber, t } from '../i18n-admin.js';
+import { emptyState, errorState, esc, icon, openDialog, showToast } from '../components/ui.js';
+import { orderReference, statusId, ORDER_STATUSES } from './order-utils.js';
+import {
+  buildCustomers,
+  customerOrderTotal,
+  customerSummary,
+  egyptPhoneNumber,
+  filterCustomers,
+  sortCustomers,
+} from './customer-utils.js';
+
+function statusMarkup(status) {
+  const id = statusId(status);
+  const match = ORDER_STATUSES.find((entry) => entry.id === id);
+  return `<span class="admin-order-status admin-order-status--${esc(id)}">${esc(
+    t(match?.key || 'admin.orderStatusUnknown'),
+  )}</span>`;
+}
+
+async function copyPhone(value) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      const input = document.createElement('textarea');
+      input.value = value;
+      input.setAttribute('readonly', '');
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      try {
+        document.body.append(input);
+        input.select();
+        if (!document.execCommand('copy')) throw new Error('clipboard-unavailable');
+      } finally {
+        input.remove();
+      }
+    }
+    showToast(t('admin.customerPhoneCopied'));
+  } catch {
+    showToast(t('admin.customerPhoneCopyFailed'), 'error');
+  }
+}
+
+export function mountCustomers(container, ctx = {}) {
+  let orders = [];
+  let customers = [];
+  let loading = true;
+  let listenerError = null;
+  let selectedFilter = 'all';
+  let selectedSort = 'last-order';
+  let search = typeof ctx.getQuery === 'function' ? String(ctx.getQuery() || '') : '';
+  let unsubscribe = null;
+  let detailClose = null;
+  let detailOverlay = null;
+  let selectedCustomerKey = null;
+  let destroyed = false;
+
+  function startListener() {
+    unsubscribe?.();
+    loading = true;
+    listenerError = null;
+    render();
+    unsubscribe = onSnapshot(
+      query(collection(db, 'orders'), orderBy('createdAt', 'desc')),
+      (snapshot) => {
+        if (destroyed) return;
+        orders = snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+        customers = buildCustomers(orders);
+        loading = false;
+        listenerError = null;
+        render();
+      },
+      (error) => {
+        if (destroyed) return;
+        loading = false;
+        listenerError = error;
+        render();
+      },
+    );
+  }
+
+  function introMarkup() {
+    const summary = customerSummary(customers);
+    const value = (amount) => (loading || listenerError ? '—' : formatNumber(amount));
+    const average = loading || listenerError ? '—' : formatCurrency(summary.averageOrderValue);
+    return `
+      <section class="admin-page-intro admin-customers__intro">
+        <div class="admin-page-intro__text">
+          <p class="admin-page-intro__eyebrow">${icon('i-users')} ${esc(t('admin.customers'))}</p>
+          <p class="admin-page-intro__sub">${esc(t('admin.customersIntro'))}</p>
+          <p class="admin-page-intro__meta">${esc(t('admin.customersLiveNote'))}</p>
+        </div>
+        <div class="admin-customers__summary" aria-label="${esc(t('admin.customerSummary'))}">
+          <article class="admin-customers__metric">
+            <span>${esc(t('admin.customerTotal'))}</span>
+            <strong>${esc(value(summary.totalCustomers))}</strong>
+          </article>
+          <article class="admin-customers__metric">
+            <span>${esc(t('admin.customerReturning'))}</span>
+            <strong>${esc(value(summary.returningCustomers))}</strong>
+          </article>
+          <article class="admin-customers__metric">
+            <span>${esc(t('admin.customerAverageOrderValue'))}</span>
+            <strong>${esc(average)}</strong>
+          </article>
+        </div>
+      </section>`;
+  }
+
+  function toolbarMarkup(visibleCount) {
+    const filters = [
+      ['all', 'admin.customerFilterAll'],
+      ['new-week', 'admin.customerFilterNewWeek'],
+      ['returning', 'admin.customerFilterReturning'],
+    ];
+    const sorts = [
+      ['last-order', 'admin.customerSortLastOrder'],
+      ['total-spent', 'admin.customerSortTotalSpent'],
+      ['order-count', 'admin.customerSortOrderCount'],
+    ];
+    return `
+      <section class="admin-customers__toolbar">
+        <label class="admin-field admin-field--inline">
+          <span class="admin-field__label">${esc(t('admin.customerFilterLabel'))}</span>
+          <select class="admin-select" data-customer-filter>
+            ${filters
+              .map(
+                ([value, key]) =>
+                  `<option value="${value}"${selectedFilter === value ? ' selected' : ''}>${esc(
+                    t(key),
+                  )}</option>`,
+              )
+              .join('')}
+          </select>
+        </label>
+        <label class="admin-field admin-field--inline">
+          <span class="admin-field__label">${esc(t('admin.customerSortLabel'))}</span>
+          <select class="admin-select" data-customer-sort>
+            ${sorts
+              .map(
+                ([value, key]) =>
+                  `<option value="${value}"${selectedSort === value ? ' selected' : ''}>${esc(
+                    t(key),
+                  )}</option>`,
+              )
+              .join('')}
+          </select>
+        </label>
+        <span class="admin-customers__count">${esc(formatNumber(visibleCount))} ${esc(
+          t('admin.customersUnit'),
+        )}</span>
+      </section>`;
+  }
+
+  function loadingMarkup() {
+    return `
+      <div class="admin-customers__loading" role="status" aria-live="polite">
+        <span class="admin-spinner" aria-hidden="true"></span>
+        <span>${esc(t('admin.customersLoading'))}</span>
+      </div>`;
+  }
+
+  function errorMarkup() {
+    const code = listenerError?.code ? ` (${esc(listenerError.code)})` : '';
+    return errorState({
+      title: t('admin.customersErrorTitle'),
+      text: `${t('admin.customersErrorText')}${code}`,
+      actions: `<button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-customers-retry>${icon(
+        'i-refresh',
+      )} ${esc(t('admin.retryLoad'))}</button>`,
+    });
+  }
+
+  function customerCard(customer) {
+    const name = customer.name || t('admin.unknownCustomer');
+    return `
+      <button class="admin-customer-card" type="button" data-customer-details="${esc(customer.key)}">
+        <span class="admin-customer-card__identity">
+          <strong>${esc(name)}</strong>
+          ${customer.phone ? `<span dir="auto">${esc(customer.phone)}</span>` : ''}
+        </span>
+        <span class="admin-customer-card__orders">
+          <strong>${esc(formatNumber(customer.orderCount))}</strong>
+          <span>${esc(t('admin.ordersCount'))}</span>
+        </span>
+        <span class="admin-customer-card__spent">${esc(formatCurrency(customer.totalSpent))}</span>
+        <span class="admin-customer-card__last">
+          <span>${esc(formatDate(customer.lastOrderAt))}</span>
+          ${customer.hasLocation ? `<span class="admin-customers__pin" role="img" aria-label="${esc(
+            t('admin.orderHasLocation'),
+          )}" title="${esc(t('admin.orderHasLocation'))}">${icon('i-pin')}</span>` : ''}
+        </span>
+      </button>`;
+  }
+
+  function listMarkup(visibleCustomers) {
+    if (loading) return loadingMarkup();
+    if (listenerError) return errorMarkup();
+    if (!customers.length) {
+      return emptyState({
+        iconName: 'i-users',
+        title: t('admin.customersEmptyTitle'),
+        text: t('admin.customersEmptyText'),
+      });
+    }
+    if (!visibleCustomers.length) {
+      return emptyState({
+        iconName: 'i-search',
+        title: t('admin.customersNoMatches'),
+        text: '',
+      });
+    }
+    return `
+      <div class="admin-customers__list" role="list">
+        <div class="admin-customers__list-head" aria-hidden="true">
+          <span>${esc(t('admin.tableCustomer'))}</span>
+          <span>${esc(t('admin.ordersCount'))}</span>
+          <span>${esc(t('admin.tableTotal'))}</span>
+          <span>${esc(t('admin.customerLastOrder'))}</span>
+        </div>
+        ${visibleCustomers.map(customerCard).join('')}
+      </div>`;
+  }
+
+  function detailBody(customer) {
+    const phone = egyptPhoneNumber(customer.phone);
+    const whatsappDigits = phone.replace(/\D/g, '');
+    const locationUrl = googleMapsUrl(customer.lastLocation);
+    return `
+      <div class="admin-customer-detail" data-customer-detail-body>
+        <section class="admin-customer-detail__section">
+          <h3>${esc(t('admin.customerContact'))}</h3>
+          <dl class="admin-order-detail__facts">
+            <div><dt>${esc(t('admin.tableCustomer'))}</dt><dd>${esc(
+              customer.name || t('admin.unknownCustomer'),
+            )}</dd></div>
+            <div>
+              <dt>${esc(t('admin.customerPhone'))}</dt>
+              <dd class="admin-customer-detail__phone" dir="auto">
+                ${esc(customer.phone || '—')}
+                ${
+                  customer.phone
+                    ? `<button class="admin-customer-detail__copy" type="button" data-copy-phone="${esc(
+                        customer.phone,
+                      )}">${esc(t('admin.customerCopyPhone'))}</button>`
+                    : ''
+                }
+              </dd>
+            </div>
+          </dl>
+          ${
+            phone
+              ? `<div class="admin-customer-detail__actions">
+                  <a class="admin-btn admin-btn--ghost admin-btn--sm" href="tel:${esc(phone)}">${esc(
+                    t('admin.customerCall'),
+                  )}</a>
+                  <a class="admin-btn admin-btn--ghost admin-btn--sm" href="https://wa.me/${esc(
+                    whatsappDigits,
+                  )}" target="_blank" rel="noopener noreferrer">${esc(t('admin.customerWhatsApp'))}</a>
+                </div>`
+              : ''
+          }
+        </section>
+        <section class="admin-customer-detail__section">
+          <h3>${esc(t('admin.customerLastDelivery'))}</h3>
+          <p class="admin-customer-detail__address">${esc(
+            customer.lastDeliveryAddress || t('admin.customerAddressUnavailable'),
+          )}</p>
+          ${
+            locationUrl
+              ? `<a class="admin-customer-detail__map" href="${esc(
+                  locationUrl,
+                )}" target="_blank" rel="noopener noreferrer">${icon('i-pin')} ${esc(
+                  t('admin.orderOpenMaps'),
+                )}</a>`
+              : ''
+          }
+        </section>
+        <section class="admin-customer-detail__section">
+          <h3>${esc(t('admin.customerOrderHistory'))}</h3>
+          <div class="admin-customer-detail__orders">
+            ${customer.orders
+              .map(
+                (order) => `<article class="admin-customer-detail__order">
+                  <div class="admin-customer-detail__order-main">
+                    <strong>${esc(orderReference(order))}</strong>
+                    ${statusMarkup(order.status)}
+                    <time>${esc(formatDate(order.createdAt))}</time>
+                  </div>
+                  <strong class="admin-customers__total">${esc(
+                    formatCurrency(customerOrderTotal(order)),
+                  )}</strong>
+                </article>`,
+              )
+              .join('')}
+          </div>
+        </section>
+      </div>`;
+  }
+
+  function renderDrawer() {
+    if (!detailOverlay || !selectedCustomerKey) return;
+    const customer = customers.find((entry) => entry.key === selectedCustomerKey);
+    if (!customer) {
+      detailClose?.();
+      return;
+    }
+    const body = detailOverlay.querySelector('[data-customer-detail-body]');
+    if (body) body.outerHTML = detailBody(customer);
+    const title = detailOverlay.querySelector('.admin-modal__title');
+    const subtitle = detailOverlay.querySelector('.admin-modal__sub');
+    if (title) title.textContent = customer.name || t('admin.unknownCustomer');
+    if (subtitle) subtitle.textContent = customer.phone || t('admin.customerDetails');
+    detailOverlay.querySelector('[data-dialog-close]')?.setAttribute('aria-label', t('admin.closeDialog'));
+  }
+
+  function openDetails(customerKey) {
+    const customer = customers.find((entry) => entry.key === customerKey);
+    if (!customer) return;
+    detailClose?.();
+    selectedCustomerKey = customer.key;
+    detailClose = openDialog({
+      title: customer.name || t('admin.unknownCustomer'),
+      subtitle: customer.phone || t('admin.customerDetails'),
+      className: 'admin-modal--drawer admin-modal--customer',
+      bodyHtml: detailBody(customer),
+      onClose: () => {
+        detailClose = null;
+        detailOverlay = null;
+        selectedCustomerKey = null;
+      },
+    });
+    detailOverlay = document.querySelector('.admin-modal--customer');
+    detailOverlay?.addEventListener('click', (event) => {
+      const copyButton = event.target.closest('[data-copy-phone]');
+      if (copyButton) copyPhone(copyButton.dataset.copyPhone);
+    });
+  }
+
+  function render() {
+    if (destroyed) return;
+    const visibleCustomers = sortCustomers(
+      filterCustomers(customers, { search, filter: selectedFilter }),
+      selectedSort,
+    );
+    container.innerHTML = `${introMarkup()}
+      ${toolbarMarkup(visibleCustomers.length)}
+      <section class="admin-section admin-customers__section">${listMarkup(visibleCustomers)}</section>`;
+    renderDrawer();
+  }
+
+  container.addEventListener('click', (event) => {
+    const details = event.target.closest('[data-customer-details]');
+    if (details) {
+      openDetails(details.dataset.customerDetails);
+      return;
+    }
+    if (event.target.closest('[data-customers-retry]')) startListener();
+  });
+
+  container.addEventListener('change', (event) => {
+    if (event.target.matches('[data-customer-filter]')) selectedFilter = event.target.value;
+    if (event.target.matches('[data-customer-sort]')) selectedSort = event.target.value;
+    render();
+  });
+
+  startListener();
+
+  return {
+    destroy() {
+      destroyed = true;
+      unsubscribe?.();
+      detailClose?.();
+    },
+    setQuery(value) {
+      search = String(value || '');
+      render();
+    },
+    relabel() {
+      render();
+    },
+  };
+}
