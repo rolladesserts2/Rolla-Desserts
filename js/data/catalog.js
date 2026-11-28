@@ -6,6 +6,7 @@
  */
 
 import { selectFeaturedProducts } from '../core/featured-products.js';
+import { selectAvailableNowProducts } from '../core/available-products.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
@@ -60,7 +61,7 @@ function getAllProducts() {
 }
 
 function getAvailableProducts() {
-  return getAllProducts().filter((p) => p.available !== false);
+  return selectAvailableNowProducts(getAllProducts());
 }
 
 function getFeaturedProducts() {
