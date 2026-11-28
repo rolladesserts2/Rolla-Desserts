@@ -13,7 +13,7 @@ document only describes what is missing.
 | Collection / document | Purpose | Who writes |
 | --- | --- | --- |
 | `users/{uid}` | Customer profile: `username`, `fullName`, `phone`, `address`, `landmark` | the signed-in customer |
-| `orders/{orderId}` | Real order: `reference`, `status`, `customer`, `items`, `subtotal`, `total` | customers create; owners update `status` |
+| `orders/{orderId}` | Real order: `reference`, `status`, `userId`, `customer`, `items`, `subtotal`, `total`, `currency`, `paymentMethod`, `channel`, `locale`, `createdAt`, `updatedAt`; owner status changes add `updatedBy` and `statusHistory` | anyone may create a valid order; active owners read/list/update |
 | `adminUsers/{uid}` | Trusted owner assignment: `{ role: 'owner', active: true }` | Firebase console / trusted admin only |
 | `storeSettings/site` | Published website content | owners only |
 | `storeSettings/siteDraft` | Draft website content | owners only |
@@ -64,7 +64,9 @@ link to.
 
 ## 4. Suggested Firestore rules (require approval before deployment)
 
-These are proposals only. Deploy them yourself after review.
+This is the exact proposed rules block for the current checkout and admin
+orders screen. It is documentation only; review and publish it in the Firebase
+console yourself.
 
 ```
 rules_version = '2';
@@ -72,13 +74,62 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
+    function activeOwner() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner'
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true;
+    }
     function isOwner() {
       return signedIn() && (
         request.auth.token.owner == true ||
         request.auth.token.admin == true ||
         (exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
-         && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner')
+         && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner'
+         && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true)
       );
+    }
+
+    function validOrderCustomer(customer) {
+      return customer is map
+        && customer.keys().hasOnly(['fullName', 'phone', 'address', 'landmark', 'notes'])
+        && customer.keys().hasAll(['fullName', 'phone', 'address', 'landmark', 'notes'])
+        && customer.fullName is string
+        && customer.phone is string
+        && customer.address is string
+        && customer.landmark is string
+        && customer.notes is string;
+    }
+
+    function validOrder(data) {
+      return data.keys().hasOnly([
+          'reference', 'status', 'userId', 'customer', 'items', 'subtotal',
+          'total', 'currency', 'paymentMethod', 'channel', 'locale',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'reference', 'status', 'userId', 'customer', 'items', 'subtotal',
+          'total', 'currency', 'paymentMethod', 'channel', 'locale',
+          'createdAt', 'updatedAt'
+        ])
+        && data.reference is string
+        && data.reference.size() > 0
+        && data.reference.size() <= 40
+        && data.status == 'pending'
+        && (data.userId == null || (signedIn() && data.userId == request.auth.uid))
+        && validOrderCustomer(data.customer)
+        && data.items is list
+        && data.items.size() > 0
+        && data.subtotal is number
+        && data.subtotal >= 0
+        && data.total is number
+        && data.total == data.subtotal
+        && data.currency == 'EGP'
+        && data.paymentMethod == 'confirm-with-team'
+        && data.channel == 'website'
+        && data.locale in ['ar', 'en']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     match /adminUsers/{uid} {
@@ -93,12 +144,18 @@ service cloud.firestore {
     }
 
     match /orders/{id} {
-      allow create: if signedIn()
-        && request.resource.data.userId == request.auth.uid
-        && request.resource.data.status == 'pending';
-      allow read: if signedIn()
-        && (resource.data.userId == request.auth.uid || isOwner());
-      allow update: if isOwner();
+      allow create: if validOrder(request.resource.data);
+      allow get, list: if activeOwner();
+      allow update: if activeOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'updatedBy', 'updatedAt', 'statusHistory'
+        ])
+        && request.resource.data.status in [
+          'pending', 'confirmed', 'preparing', 'out-for-delivery', 'delivered', 'cancelled'
+        ]
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.statusHistory is list;
       allow delete: if false;
     }
 
@@ -132,7 +189,14 @@ Notes:
 - Product image fields must remain repository-managed paths or same-origin
   `/assets/` or `/images/` URLs. The UI does not use Firebase Storage or any
   paid/third-party image service.
-- Customers can never read another customer's order or any owner record.
+- Orders are deliberately owner-only for both individual reads and collection
+  queries. This also means the existing customer account page cannot read its
+  order history under these rules; checkout remains guest-capable and can still
+  create orders.
+- `validOrder` enforces the checkout's exact top-level fields and customer
+  fields. Firestore Rules cannot iterate through an arbitrary list to validate
+  every item map; if item-level validation is required as a security boundary,
+  order creation must move behind a trusted server endpoint.
 
 ## 5. Orders and payment
 
