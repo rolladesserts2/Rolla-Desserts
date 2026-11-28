@@ -26,6 +26,16 @@ function getPublishedContent() {
   return publishedContent;
 }
 
+function setFirestoreCatalog(catalog) {
+  const base = getBaseData();
+  base.categories = Array.isArray(catalog?.categories) ? catalog.categories : [];
+  base.dishes = Array.isArray(catalog?.dishes)
+    ? catalog.dishes.filter((dish) => dish && dish.visible !== false)
+    : [];
+  catalogData = base;
+  return base;
+}
+
 function setPublishedContent(content) {
   publishedContent = content;
   if (content?.dishes) {
@@ -33,15 +43,6 @@ function setPublishedContent(content) {
     base.dishes = content.dishes.filter((dish) => dish && dish.visible !== false);
   }
 
-  function setFirestoreCatalog(catalog) {
-    const base = getBaseData();
-    base.categories = Array.isArray(catalog?.categories) ? catalog.categories : [];
-    base.dishes = Array.isArray(catalog?.dishes)
-      ? catalog.dishes.filter((dish) => dish && dish.visible !== false)
-      : [];
-    catalogData = base;
-    return base;
-  }
   if (content?.categories) {
     const base = getBaseData();
     base.categories = content.categories;

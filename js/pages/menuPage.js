@@ -192,11 +192,10 @@ function buildCategoryTabs() {
 }
 
 function renderGrid() {
-  const filtered = filterProducts(products, {
-    category: state.category,
+  const filtered = sortProducts(filterProducts({
+    category: state.category === 'all' ? undefined : state.category,
     query: state.query,
-    sort: state.sort,
-  });
+  }), state.sort);
 
   bodyWrap.innerHTML = '';
   const grid = document.createElement('div');
@@ -205,7 +204,12 @@ function renderGrid() {
   grid.setAttribute('aria-live', 'polite');
   bodyWrap.appendChild(grid);
 
-  renderDishCards(filtered, grid);
+  renderDishCards(filtered, grid, {
+    lang,
+    currency,
+    categories: getCategories(),
+    ui: state.ui,
+  });
 
   grid.addEventListener('click', (e) => {
     const card = e.target.closest('.dish-card');
@@ -339,6 +343,7 @@ function init() {
 
   loadPublicCatalog()
     .then((catalog) => {
+      if (catalog.error) return;
       setFirestoreCatalog(catalog);
       products = getAllProducts();
       buildCategoryTabs();
