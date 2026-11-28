@@ -1,0 +1,99 @@
+.admin-gallery__section {
+  margin-top: 1.2rem;
+}
+
+.admin-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.admin-gallery-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-surface);
+}
+
+.admin-gallery-card__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--a-bg-soft);
+}
+
+.admin-gallery-card__body {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.9rem;
+}
+
+.admin-gallery-card__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.admin-gallery-card__heading h2 {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.admin-gallery-card__caption,
+.admin-gallery-card__date {
+  margin: 0;
+  color: var(--a-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-gallery-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.admin-gallery-form {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.admin-gallery-upload {
+  display: flex;
+  min-height: 5rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.9rem;
+  border: 1px dashed var(--a-line-strong);
+  border-radius: var(--a-radius);
+  color: var(--a-muted);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.admin-gallery-upload.is-dragging,
+.admin-gallery-upload:focus-visible {
+  border-color: var(--a-gold);
+  outline: 2px solid color-mix(in srgb, var(--a-gold), transparent 70%);
+}
+
+.admin-gallery-form .admin-image-preview {
+  min-height: 7rem;
+}
+
+.admin-modal--gallery .admin-modal__card {
+  width: min(38rem, 100vw);
+}
+
+@media (max-width: 40em) {
+  .admin-gallery-card__actions > .admin-btn {
+    flex: 1 1 7rem;
+  }
+}

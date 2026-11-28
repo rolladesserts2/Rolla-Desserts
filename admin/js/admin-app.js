@@ -22,6 +22,7 @@ import { mountCategories, mountProducts } from './modules/catalog.js';
 import { mountOrders } from './modules/orders.js';
 import { mountCustomers } from './modules/customers.js';
 import { mountSettings } from './modules/settings.js';
+import { mountGallery } from './modules/gallery.js';
 import { DEFAULT_MODULE, findModule } from './modules/registry.js';
 import {
   collection,
@@ -144,6 +145,7 @@ const MODULE_MOUNTS = {
   orders: mountOrders,
   customers: mountCustomers,
   settings: mountSettings,
+  gallery: mountGallery,
 };
 
 function renderRoute(routeId, { moveFocus = false } = {}) {

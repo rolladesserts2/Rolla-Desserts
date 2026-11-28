@@ -39,6 +39,8 @@ export const ordersRef = collection(db, 'orders');
 export const messagesRef = collection(db, 'messages');
 export const storeSettingsRef = collection(db, 'storeSettings');
 export const activityLogsRef = collection(db, 'activityLogs');
+export const galleryRef = collection(db, 'gallery');
+export const reviewsRef = collection(db, 'reviews');
 
 /* ------------------------------------------------------------------ */
 /* Generic helpers                                                    */
