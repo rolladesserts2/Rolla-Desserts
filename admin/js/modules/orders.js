@@ -20,6 +20,7 @@ import {
   toMillis,
 } from '../i18n-admin.js';
 import { identityOf } from '../auth-guard.js';
+import { writeAdminActivity } from './activity-log.js';
 import { emptyState, errorState, esc, icon, openDialog, showToast } from '../components/ui.js';
 import { googleMapsUrl, normalizeLocation } from '../../../js/store/location.js';
 import {
@@ -566,6 +567,16 @@ export function mountOrders(container, ctx = {}) {
         }),
       });
       showToast(t('admin.ordersUpdateSuccess'));
+      try {
+        await writeAdminActivity({
+          user,
+          type: 'order.statusChanged',
+          targetId: orderId,
+          description: `${orderReference(order)} — ${target.value}`,
+        });
+      } catch (activityError) {
+        showToast(`${t('admin.activityPage.writeError')}${activityError?.code ? ` (${activityError.code})` : ''}`, 'error');
+      }
     } catch (error) {
       const code = error?.code ? ` (${error.code})` : '';
       showToast(`${t('admin.ordersUpdateError')}${code}`, 'error');

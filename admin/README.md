@@ -106,7 +106,7 @@ pages then read and edit those same Firestore collections used by the storefront
 | 08 | Offers & Discounts | Later stage |
 | 09 | Portfolio / Gallery | Implemented |
 | 10 | Store Settings | Later stage |
-| 11 | Activity Logs | Later stage |
+| 11 | Activity Logs | Implemented |
 | 12 | Admin Management | Later stage |
 
 Unbuilt modules are visible in the sidebar with a "Soon" tag and open an honest

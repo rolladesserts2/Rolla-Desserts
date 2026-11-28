@@ -8,7 +8,8 @@ import {
   validateStoreSettings,
 } from '../../../js/store/settings-utils.js';
 import { t } from '../i18n-admin.js';
-import { errorState, esc, icon } from '../components/ui.js';
+import { errorState, esc, icon, showToast } from '../components/ui.js';
+import { writeAdminActivity } from './activity-log.js';
 
 const SETTINGS_REF = doc(db, 'storeSettings', 'site');
 const LOCALE_FIELDS = [
@@ -258,6 +259,16 @@ export function mountSettings(root, { user } = {}) {
         },
         { merge: true },
       );
+      try {
+        await writeAdminActivity({
+          user,
+          type: 'settings.saved',
+          targetId: 'site',
+          description: t('admin.activityPage.settingsDescription'),
+        });
+      } catch (activityError) {
+        showToast(`${t('admin.activityPage.writeError')}${activityError?.code ? ` (${activityError.code})` : ''}`, 'error');
+      }
       savedSettings = next;
       setDirty(false);
       const success = root.querySelector('[data-settings-success]');

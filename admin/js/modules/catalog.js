@@ -33,6 +33,7 @@ import {
   createProductImageDataUrl,
   productFitsFirestoreDocument,
 } from './product-image.js';
+import { writeAdminActivity } from './activity-log.js';
 
 const PAGE_SIZE = 10;
 const PAGE_SIZES = [10, 25, 50];
@@ -337,6 +338,7 @@ export function mountProducts(container, ctx = {}) {
         catalog.products.filter((_, index) => existingProducts[index]).map(({ id }) => id),
       );
       const writeCount = plan.categories.length + plan.products.length;
+      let auditFailed = false;
 
       if (writeCount) {
         importStatus = t('admin.catalog.importWriting', { count: formatNumber(writeCount) });
@@ -346,13 +348,26 @@ export function mountProducts(container, ctx = {}) {
           ...plan.categories.map(({ id, data }) => ({ type: 'set', collectionRef: categoriesRef, id, data })),
           ...plan.products.map(({ id, data }) => ({ type: 'set', collectionRef: productsRef, id, data })),
         ]);
+        const auditResults = await Promise.allSettled(
+          plan.products.map(({ id, data }) => writeAdminActivity({
+            user: ctx.user,
+            type: 'product.created',
+            targetId: id,
+            description: data.name?.en || id,
+          })),
+        );
+        auditFailed = auditResults.some((result) => result.status === 'rejected');
       }
 
-      importStatus = t('admin.catalog.importResult', {
+      const importResult = t('admin.catalog.importResult', {
         categories: formatNumber(plan.categories.length),
         products: formatNumber(plan.products.length),
         skipped: formatNumber(plan.skippedCategories + plan.skippedProducts),
       });
+      importStatusError = auditFailed;
+      importStatus = auditFailed
+        ? `${importResult} ${t('admin.catalog.importAuditError')}`
+        : importResult;
       render();
       await store.load();
     } catch (error) {
@@ -835,10 +850,21 @@ export function mountProducts(container, ctx = {}) {
       }
 
       try {
-        if (editing) await updateDocument(productsRef, dish.id, payload);
-        else await createDocument(productsRef, payload);
+        const productId = editing
+          ? await updateDocument(productsRef, dish.id, payload).then(() => dish.id)
+          : await createDocument(productsRef, payload);
         close();
         showToast(editing ? t('admin.catalog.saved') : t('admin.catalog.created'), 'info');
+        try {
+          await writeAdminActivity({
+            user: ctx.user,
+            type: editing ? 'product.edited' : 'product.created',
+            targetId: productId,
+            description: nameEn,
+          });
+        } catch (activityError) {
+          showToast(`${t('admin.activityPage.writeError')}${activityError?.code ? ` (${activityError.code})` : ''}`, 'error');
+        }
         await store.load();
       } catch (saveError) {
         if (error) {
@@ -1017,6 +1043,16 @@ export function mountProducts(container, ctx = {}) {
             await deleteDocument(productsRef, dish.id);
             close();
             showToast(t('admin.catalog.productDeleted'));
+            try {
+              await writeAdminActivity({
+                user: ctx.user,
+                type: 'product.deleted',
+                targetId: dish.id,
+                description: dishName(dish),
+              });
+            } catch (activityError) {
+              showToast(`${t('admin.activityPage.writeError')}${activityError?.code ? ` (${activityError.code})` : ''}`, 'error');
+            }
             await store.load();
           } catch (deleteError) {
             if (error) {
