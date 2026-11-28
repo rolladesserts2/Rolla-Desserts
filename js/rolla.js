@@ -1,3 +1,5 @@
+import { featuredBadgeText } from './core/featured-products.js';
+
 /* ==========================================================================
    ROLLA DESSERTS — homepage behaviour (EN + AR)
    ========================================================================== */
@@ -170,7 +172,10 @@
 
     carouselProducts.forEach(function (dish, index) {
       var sourceSlide = data.heroSlides.find(function (slide) { return slide.dishId === dish.id; });
-      var tag = sourceSlide ? sourceSlide.tag : { en: "Chef's Special", ar: "اختيار الشيف" };
+      var tag = featuredBadgeText(dish, sourceSlide ? sourceSlide.tag : {
+        en: "Chef's Special",
+        ar: "اختيار الشيف"
+      }, lang);
       var description = dish.desc;
 
       var el = document.createElement("article");
@@ -181,7 +186,7 @@
         (index === 0 ? "" : ' loading="lazy"') + " />" +
         '<div class="special-shade"></div>' +
         '<div class="special-copy">' +
-          '<span class="special-tag">' + esc(tag[lang] || tag.en) + "</span>" +
+          '<span class="special-tag">' + esc(tag) + "</span>" +
           '<h3 class="special-name">' + esc(dish.name[lang] || dish.name.en) + "</h3>" +
           '<p class="special-desc">' + esc(description?.[lang] || description?.en || "") + "</p>" +
           '<span class="special-price">' + esc(money(dish.price)) + "</span>" +

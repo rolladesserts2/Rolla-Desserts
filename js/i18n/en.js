@@ -696,6 +696,8 @@ const en = {
       replaceImage: 'Replace image',
       featuredOrder: 'Featured slider order',
       featuredOrderHint: 'Lower numbers appear earlier in Chef’s Special.',
+      featuredBadgeEn: 'Badge text (English)',
+      featuredBadgeAr: 'Badge text (Arabic)',
       imageDrop: 'Drop an image here or paste one with Ctrl+V',
       removeImage: 'Remove image',
       imageHint: 'Use an assets/ or images/ repository path; third-party image URLs are not allowed.',

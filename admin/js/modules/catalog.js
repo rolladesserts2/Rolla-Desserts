@@ -651,6 +651,8 @@ export function mountProducts(container, ctx = {}) {
     const nameAr = dish?.name?.ar || '';
     const descEn = dish?.desc?.en || dish?.description?.en || '';
     const descAr = dish?.desc?.ar || dish?.description?.ar || '';
+    const featuredBadgeEn = dish?.featuredBadge?.en || '';
+    const featuredBadgeAr = dish?.featuredBadge?.ar || '';
     const initialDataUrl = /^data:image\//i.test(String(dish?.img || '')) ? dish.img : '';
     const initialPath = dish?.imagePath || (initialDataUrl ? '' : dish?.imageUrl || dish?.img || '');
     let imageDataUrl = initialDataUrl;
@@ -710,6 +712,16 @@ export function mountProducts(container, ctx = {}) {
           <label class="admin-check"><input type="checkbox" name="available"${isAvailable(dish || {}) ? ' checked' : ''} /> ${esc(t('admin.catalog.available'))}</label>
           <label class="admin-check"><input type="checkbox" name="visible"${isVisible(dish || {}) ? ' checked' : ''} /> ${esc(t('admin.catalog.visible'))}</label>
           <label class="admin-check"><input type="checkbox" name="featured"${dish?.featured === true ? ' checked' : ''} /> ${esc(t('admin.featured'))}</label>
+        </div>
+        <div class="admin-product-form__grid">
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.featuredBadgeEn'))}</span>
+            <input class="admin-input" name="featuredBadgeEn" value="${esc(featuredBadgeEn)}" />
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.featuredBadgeAr'))}</span>
+            <input class="admin-input" name="featuredBadgeAr" value="${esc(featuredBadgeAr)}" dir="rtl" />
+          </label>
         </div>
         <label class="admin-field"><span class="admin-field__label">${esc(t('admin.catalog.featuredOrder'))}</span><input class="admin-input" name="featuredOrder" type="number" min="0" step="1" value="${esc(dish?.featuredOrder ?? 0)}" /><span class="admin-field__hint">${esc(t('admin.catalog.featuredOrderHint'))}</span></label>
         <p class="admin-alert admin-alert--error" data-product-error role="alert" hidden></p>
@@ -809,6 +821,8 @@ export function mountProducts(container, ctx = {}) {
       const nameAr = String(data.get('nameAr') || '').trim();
       const descEn = String(data.get('descEn') || '').trim();
       const descAr = String(data.get('descAr') || '').trim();
+      const badgeEn = String(data.get('featuredBadgeEn') || '').trim();
+      const badgeAr = String(data.get('featuredBadgeAr') || '').trim();
       const price = Number(data.get('price'));
       const category = String(data.get('category') || '').trim();
       const imagePath = String(data.get('imagePath') || '').trim();
@@ -854,6 +868,7 @@ export function mountProducts(container, ctx = {}) {
         published: data.has('visible'),
         featured: data.has('featured'),
         featuredOrder: data.has('featured') ? featuredOrder : 0,
+        featuredBadge: { en: badgeEn, ar: badgeAr },
       };
 
       if (!productFitsFirestoreDocument(editing ? dish : null, payload, editing ? dish.id : null)) {
