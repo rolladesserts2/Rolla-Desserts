@@ -1,8 +1,8 @@
 /**
  * ROLLA DESSERTS — admin dashboard entry point.
  *
- * Admin shell, trusted auth guard, and the Overview, Products, Categories and
- * Orders modules. Remaining modules render an honest "coming soon" placeholder.
+ * Admin shell, trusted auth guard, and the implemented dashboard modules.
+ * Remaining modules render an honest "coming soon" placeholder.
  */
 
 import { getUserProfile, isOwnerAccount } from '../../js/store/auth.js';
@@ -20,6 +20,7 @@ import { esc, icon, showToast } from './components/ui.js';
 import { mountOverview } from './modules/overview.js';
 import { mountCategories, mountProducts } from './modules/catalog.js';
 import { mountOrders } from './modules/orders.js';
+import { mountSettings } from './modules/settings.js';
 import { DEFAULT_MODULE, findModule } from './modules/registry.js';
 import {
   collection,
@@ -140,10 +141,19 @@ const MODULE_MOUNTS = {
   products: mountProducts,
   categories: mountCategories,
   orders: mountOrders,
+  settings: mountSettings,
 };
 
 function renderRoute(routeId, { moveFocus = false } = {}) {
   const module = findModule(routeId) || findModule(DEFAULT_MODULE);
+  if (
+    module.id !== currentRoute &&
+    activeController?.canLeave &&
+    !activeController.canLeave()
+  ) {
+    window.history.replaceState(null, '', `#/${currentRoute}`);
+    return;
+  }
   currentRoute = module.id;
 
   if (String(window.location.hash || '') !== `#/${module.id}`) {
