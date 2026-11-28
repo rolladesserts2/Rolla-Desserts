@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09090B" />
+    <title data-i18n="meta.cart.title">Your Cart — ROLLA DESSERTS</title>
+    <meta
+      name="description"
+      content="Review your Rolla Desserts order, add delivery details and confirm."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              brand: "#E11D48",
+              crimson: "#BE123C",
+              amber: "#F59E0B",
+              ink: "#09090B",
+              card: "#121216",
+              line: "#27272A",
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+              display: ['"Playfair Display"', "Georgia", "serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="css/rolla.css" />
+    <link rel="stylesheet" href="css/store.css" />
+  </head>
+
+  <body class="store-body font-sans text-zinc-50 antialiased">
+    <div class="store-shell">
+      <header class="store-topbar">
+        <a href="index.html" class="store-brand" aria-label="Rolla Desserts home">
+          <span class="store-brand__mark" aria-hidden="true">🍥</span>
+          <span>
+            <span class="store-brand__name">Rolla</span>
+            <span class="store-brand__sub">Desserts</span>
+          </span>
+        </a>
+        <nav class="store-nav" aria-label="Primary">
+          <a href="index.html" data-i18n="common.home">Home</a>
+          <a href="index.html#menu" data-i18n="common.menu">Menu</a>
+          <a href="cart.html" class="is-active" data-i18n="common.cart">Cart</a>
+          <a href="account.html" data-i18n="common.account">Account</a>
+          <button type="button" data-lang-toggle data-lang-label>العربية</button>
+        </nav>
+      </header>
+
+      <main id="main">
+        <span class="store-eyebrow" data-i18n="cart.eyebrow">Your order</span>
+        <h1 class="store-title" data-i18n="cart.title">Your Cart</h1>
+
+        <!-- Empty state -->
+        <section id="cartEmpty" class="store-card cart-empty" hidden>
+          <div class="cart-empty__icon" aria-hidden="true">🍽️</div>
+          <h2 class="cart-empty__title" data-i18n="cart.emptyTitle">Your cart is empty</h2>
+          <p class="cart-empty__text" data-i18n="cart.emptyText">
+            Add a dessert from the menu and it will appear here.
+          </p>
+          <a href="index.html#menu" class="btn btn-primary mt-5" data-i18n="cart.emptyCta">
+            Explore the menu
+          </a>
+        </section>
+
+        <!-- Cart + order flow -->
+        <div id="cartFlow" class="cart-layout mt-6" hidden>
+          <!-- Left: items + customer details -->
+          <div class="grid gap-4">
+            <section class="store-card store-card--accent">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <h2 class="store-card__title" data-i18n="cart.reviewTitle">Order summary</h2>
+                  <p class="store-card__sub" id="cartCountLabel">0 items</p>
+                </div>
+                <a href="index.html#menu" class="mini-btn" data-i18n="common.menu">Menu</a>
+              </div>
+
+              <div id="cartLines" class="cart-lines"></div>
+
+              <div class="cart-summary">
+                <div class="cart-summary__row">
+                  <span data-i18n="cart.subtotal">Subtotal</span>
+                  <strong id="cartSubtotal">0 EGP</strong>
+                </div>
+                <div class="cart-summary__row cart-summary__row--total">
+                  <span data-i18n="cart.total">Total</span>
+                  <strong id="cartTotal">0 EGP</strong>
+                </div>
+              </div>
+              <p class="store-hint mt-2" data-i18n="cart.deliveryNote">
+                Delivery timing and any delivery fee are confirmed by our team after you order.
+              </p>
+            </section>
+
+            <form id="customerForm" class="store-card" novalidate>
+              <h2 class="store-card__title" data-i18n="cart.detailsTitle">Delivery details</h2>
+              <p class="store-card__sub" id="signInNote" data-i18n="cart.guestNote">
+                You can order as a guest. Sign in if you want the order saved to your account.
+              </p>
+
+              <div class="store-form store-form--two">
+                <label class="field">
+                  <span data-i18n="cart.name">Full name</span>
+                  <input class="input" type="text" name="fullName" autocomplete="name" required />
+                </label>
+                <label class="field">
+                  <span data-i18n="cart.phone">Phone number</span>
+                  <input
+                    class="input"
+                    type="tel"
+                    name="phone"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    required
+                  />
+                </label>
+                <label class="field field--full">
+                  <span data-i18n="cart.address">Delivery address</span>
+                  <input
+                    class="input"
+                    type="text"
+                    name="address"
+                    autocomplete="street-address"
+                    required
+                  />
+                </label>
+                <label class="field field--full">
+                  <span data-i18n="cart.landmark">Building / floor / landmark</span>
+                  <input class="input" type="text" name="landmark" autocomplete="address-line2" />
+                </label>
+                <label class="field field--full">
+                  <span data-i18n="cart.notes">Order notes</span>
+                  <textarea class="input" name="notes" rows="3"></textarea>
+                </label>
+              </div>
+
+              <p id="formError" class="store-error mt-3" role="alert"></p>
+            </form>
+          </div>
+
+          <!-- Right: review + confirm -->
+          <aside class="store-card">
+            <h2 class="store-card__title" data-i18n="cart.reviewTitle">Order summary</h2>
+            <p class="store-card__sub" data-i18n="cart.paymentNote">
+              No online payment is taken on this site. Our team confirms payment with you directly.
+            </p>
+
+            <div id="reviewBox" class="cart-review"></div>
+
+            <label class="cart-confirm">
+              <input type="checkbox" id="confirmCheck" />
+              <span data-i18n="cart.confirmLabel">
+                I confirm the items, quantities and delivery details above are correct.
+              </span>
+            </label>
+
+            <button type="button" id="placeOrderBtn" class="btn btn-primary mt-4 w-full">
+              <span data-i18n="cart.placeOrder">Place Order</span>
+            </button>
+            <p id="orderError" class="store-error mt-3" role="alert"></p>
+
+            <div class="mt-4 grid gap-2">
+              <a
+                id="whatsappLink"
+                class="btn btn-ghost btn-sm w-full"
+                href="https://chat.whatsapp.com/IOwWxnJOBhlCqrPHsBsKmy"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="cart.whatsapp"
+                >Order via WhatsApp instead</a
+              >
+              <a href="account.html" class="mini-btn w-full text-center" data-i18n="cart.signInNote">
+                Sign in to track this order
+              </a>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Success -->
+        <section id="orderSuccess" class="store-card store-card--accent mt-6" hidden>
+          <span class="text-2xl" aria-hidden="true">✅</span>
+          <h2 class="store-card__title mt-2" data-i18n="cart.successTitle">Order received</h2>
+          <p class="store-card__sub" data-i18n="cart.successText">
+            We received your order and will contact you to confirm delivery timing and payment.
+          </p>
+          <div class="mt-3">
+            <span class="store-hint" data-i18n="cart.orderRef">Your order reference</span><br />
+            <span id="orderReference" class="cart-success__ref">—</span>
+          </div>
+          <div class="store-actions">
+            <a href="account.html" class="btn btn-primary btn-sm" data-i18n="cart.viewOrders">
+              View my orders
+            </a>
+            <a href="index.html#menu" class="btn btn-ghost btn-sm" data-i18n="cart.emptyCta">
+              Explore the menu
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="js/ui/cartPage.js"></script>
+  </body>
+</html>

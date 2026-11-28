@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09090B" />
+    <title data-i18n="meta.signUp.title">Create Account — ROLLA DESSERTS</title>
+    <meta name="description" data-i18n-content="meta.signUp.description" content="Create a Rolla Desserts account with a username and password." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              brand: "#E11D48",
+              crimson: "#BE123C",
+              amber: "#F59E0B",
+              ink: "#09090B",
+              card: "#121216",
+              line: "#27272A",
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+              display: ['"Playfair Display"', "Georgia", "serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="css/rolla.css" />
+    <link rel="stylesheet" href="css/store.css" />
+  </head>
+
+  <body class="store-body font-sans text-zinc-50 antialiased">
+    <div class="store-shell">
+      <header class="store-topbar">
+        <a href="index.html" class="store-brand" aria-label="Rolla Desserts home">
+          <span class="store-brand__mark" aria-hidden="true">🍥</span>
+          <span>
+            <span class="store-brand__name">Rolla</span>
+            <span class="store-brand__sub">Desserts</span>
+          </span>
+        </a>
+        <nav class="store-nav" aria-label="Primary">
+          <a href="index.html" data-i18n="common.home">Home</a>
+          <a href="index.html#menu" data-i18n="common.menu">Menu</a>
+          <a href="cart.html" data-i18n="common.cart">Cart</a>
+          <button type="button" data-lang-toggle data-lang-label>العربية</button>
+        </nav>
+      </header>
+
+      <main id="main" class="mx-auto w-full max-w-md">
+        <span class="store-eyebrow" data-i18n="common.signUp">Create Account</span>
+        <h1 class="store-title" data-i18n="auth.signUpTitle">Create your account</h1>
+        <p class="store-sub" data-i18n="auth.signUpSub">
+          Use a username and password — no email address required.
+        </p>
+
+        <form id="signUpForm" class="store-card store-card--accent mt-6" novalidate>
+          <div class="store-form">
+            <label class="field">
+              <span data-i18n="auth.username">Username</span>
+              <input
+                class="input"
+                type="text"
+                id="username"
+                name="username"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              />
+              <span class="store-hint" data-i18n="auth.usernameHint">
+                3–24 characters: letters, numbers, dot, dash or underscore.
+              </span>
+            </label>
+            <label class="field">
+              <span data-i18n="auth.fullName">Full name</span>
+              <input
+                class="input"
+                type="text"
+                id="fullName"
+                name="fullName"
+                autocomplete="name"
+                required
+              />
+            </label>
+            <label class="field">
+              <span data-i18n="auth.phone">Phone number</span>
+              <input
+                class="input"
+                type="tel"
+                id="phone"
+                name="phone"
+                autocomplete="tel"
+                inputmode="tel"
+                required
+              />
+              <span class="store-hint" data-i18n="auth.phoneHint">
+                We use this number to confirm your orders.
+              </span>
+            </label>
+            <label class="field">
+              <span data-i18n="auth.password">Password</span>
+              <input
+                class="input"
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="new-password"
+                required
+              />
+            </label>
+            <label class="field">
+              <span data-i18n="auth.confirmPassword">Confirm password</span>
+              <input
+                class="input"
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                autocomplete="new-password"
+                required
+              />
+            </label>
+          </div>
+
+          <p id="formError" class="store-error mt-3" role="alert"></p>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary mt-4 w-full">
+            <span data-i18n="auth.createButton">Create Account</span>
+          </button>
+
+          <p class="store-link-row">
+            <span data-i18n="auth.alreadyAccount">Already have an account?</span>
+            <a href="sign-in.html" data-i18n="auth.signInLink">Sign in</a>
+          </p>
+        </form>
+      </main>
+    </div>
+
+    <script type="module" src="js/ui/signUpPage.js"></script>
+  </body>
+</html>

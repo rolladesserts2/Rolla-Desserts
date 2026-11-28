@@ -50,3 +50,36 @@ html[dir="rtl"] .hero__decor::after {
   inset-inline-end: auto;
   inset-inline-start: -12%;
 }
+
+/* --------------------------------------------------------------------------
+   Homepage — RTL overrides
+   -------------------------------------------------------------------------- */
+
+html[dir="rtl"] .hero-section__decor::before {
+  top: -10%;
+  right: -10%;
+  left: auto;
+}
+
+html[dir="rtl"] .hero-section__decor::after {
+  bottom: -10%;
+  left: -10%;
+  right: auto;
+}
+
+html[dir="rtl"] .hero-section__inner {
+  justify-items: end;
+}
+
+html[dir="rtl"] .category-section__title,
+html[dir="rtl"] .editorial-section__title {
+  text-transform: uppercase;
+}
+
+html[dir="rtl"] .category-card__title {
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .editorial-section__inner {
+  text-align: right;
+}

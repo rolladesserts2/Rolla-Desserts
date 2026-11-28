@@ -9,35 +9,36 @@
    ========================================================================== */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* ---------------------------------------------------------------------
-     Colour — PROVISIONAL neutral palette
-     Contrast notes: body text on canvas and on surface passes WCAG AA.
-     --------------------------------------------------------------------- */
-  --color-canvas: #f7f4ef;
-  --color-surface: #fffdfa;
-  --color-surface-muted: #eee7dd;
-  --color-ink: #201b17;
-  --color-ink-muted: #574e46;
-  --color-ink-subtle: #6d6359;
-  /* Large display numerals: >= 3:1 against the canvas. */
-  --color-ink-faint: #8f8478;
-  --color-line: #dcd3c7;
-  --color-line-strong: #b9aa99;
-  --color-accent: #6a4f38;
-  --color-accent-contrast: #fffdfa;
-  --color-focus: #0a5fb4;
+  --color-canvas: #0b080c;
+  --color-surface: #17141b;
+  --color-surface-muted: #2a2230;
+  --color-ink: #ffffff;
+  --color-ink-muted: #a9a3ae;
+  --color-ink-subtle: #7a7480;
+  --color-line: #2a2230;
+  --color-line-strong: #3a3240;
+  --color-accent: #f10c3c;
+  --color-accent-2: #ff4d6d;
+  --color-accent-orange: #ff9e2c;
+  --color-accent-orange-2: #f5860a;
+  --color-gold: #d4af37;
+  --color-focus: #ff4d6d;
 
-  /* ---------------------------------------------------------------------
-     Typography — PROVISIONAL system stacks only
-     No brand typeface has been supplied. No web font is downloaded.
-     --------------------------------------------------------------------- */
-  --font-latin: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  --font-arabic: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Traditional Arabic",
-    Arial, sans-serif;
-  --font-body: var(--font-latin);
+  --color-primary: #f10c3c;
+  --color-primary-dark: #c41e3b;
+  --color-secondary: #ff9e2c;
+  --color-accent-red: #f10c3c;
+  --color-error: #ff4d6d;
+  --color-success: #2e7d32;
+  --color-warning: #d4af37;
+
+  --font-display: "Playfair Display", "Amiri", serif;
+  --font-arabic-display: "Amiri", serif;
+  --font-body: "Cairo", "Tajawal", "Inter", sans-serif;
+  --font-latin: "Inter", sans-serif;
+  --font-arabic: "Cairo", "Tajawal", sans-serif;
 
   --text-2xs: 0.6875rem;
   --text-xs: 0.75rem;

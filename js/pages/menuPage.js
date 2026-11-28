@@ -1,0 +1,350 @@
+/**
+ * ROLLA DESSERTS — full menu page controller.
+ *
+ * Renders category tabs, searchable / sortable product grid, and the
+ * detail modal with quantity selection and add-to-cart action.
+ */
+
+import { initI18n, t, getLang } from '../store/i18n.js';
+import {
+  getAllProducts,
+  getAvailableProducts,
+  getFeaturedProducts,
+  filterProducts,
+  sortProducts,
+} from '../data/catalog.js';
+import { subscribeToCart, addToCart } from '../store/cart.js';
+import { renderDishCards } from '../ui/render.js';
+
+const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
+
+initI18n();
+
+const lang = getLang();
+const currency = lang === 'ar' ? 'ج.م' : 'EGP';
+
+const searchInput = document.getElementById('menuSearch');
+const sortSelect = document.getElementById('menuSort');
+const tabsWrap = document.getElementById('menuTabs');
+const bodyWrap = document.getElementById('menuBody');
+const modal = document.getElementById('dishModal');
+const modalImg = document.getElementById('modalImg');
+const modalCat = document.getElementById('modalCat');
+const modalTitle = document.getElementById('modalTitle');
+const modalUnit = document.getElementById('modalUnit');
+const modalTotal = document.getElementById('modalTotal');
+const modalIngredients = document.getElementById('modalIngredients');
+const modalDesc = document.getElementById('modalDesc');
+const modalAdd = document.getElementById('modalAdd');
+const modalOrder = document.getElementById('modalOrder');
+const qtyValue = document.getElementById('qtyValue');
+const qtyMinus = document.getElementById('qtyMinus');
+const qtyPlus = document.getElementById('qtyPlus');
+const toast = document.getElementById('toast');
+const toastText = document.getElementById('toastText');
+
+let products = [];
+let state = {
+  category: 'all',
+  query: '',
+  sort: 'name',
+  modalDish: null,
+  modalQty: 1,
+  modalPhoto: 0,
+};
+
+const ui = {
+  en: {
+    menuAll: 'All',
+    menuRolls: 'Rolls',
+    menuPancakes: 'Mini Pancakes',
+    menuCrepes: 'Crepes',
+    menuWaffles: 'Waffles',
+    menuShakes: 'Milkshakes',
+    searchPlaceholder: 'Search the menu...',
+    sortName: 'Sort by Name',
+    sortPriceAsc: 'Price: Low to High',
+    sortPriceDesc: 'Price: High to Low',
+    addToCart: 'Add to Cart',
+    goToCart: 'Go to Cart',
+    unit: 'EGP',
+    total: 'Total',
+    ingredients: 'Ingredients & Specs',
+    description: 'Description',
+    quantity: 'Quantity',
+    addedToCart: 'added to your cart',
+    viewCart: 'View Cart',
+  },
+  ar: {
+    menuAll: 'الكل',
+    menuRolls: 'رولات',
+    menuPancakes: 'ميني بان كيك',
+    menuCrepes: 'كريب',
+    menuWaffles: 'وافل',
+    menuShakes: 'ميلك شيك',
+    searchPlaceholder: 'ابحث في القائمة...',
+    sortName: 'الترتيب حسب الاسم',
+    sortPriceAsc: 'السعر: من الأقل للأعلى',
+    sortPriceDesc: 'السعر: من الأعلى للأقل',
+    addToCart: 'أضف للسلة',
+    goToCart: 'اذهب إلى السلة',
+    unit: 'ج.م',
+    total: 'الإجمالي',
+    ingredients: 'المكونات والتفاصيل',
+    description: 'الوصف',
+    quantity: 'الكمية',
+    addedToCart: 'أُضيف إلى سلتك',
+    viewCart: 'عرض السلة',
+  },
+};
+
+function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, '"\'');
+}
+
+function $(sel, scope) {
+  return (scope || document).querySelector(sel);
+}
+
+function $$(sel, scope) {
+  return Array.prototype.slice.call((scope || document).querySelectorAll(sel));
+}
+
+function guardImage(img) {
+  if (!img || img.dataset.guarded) return;
+  img.dataset.guarded = '1';
+  img.addEventListener('error', function handle() {
+    if (img.dataset.fallback) return;
+    img.dataset.fallback = '1';
+    img.src = FALLBACK_IMAGE;
+  });
+}
+
+function money(value, currency) {
+  return value + ' ' + currency;
+}
+
+function detectLang() {
+  const root = document.documentElement;
+  const lang = (root.getAttribute('lang') || 'en').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
+  return lang;
+}
+
+function buildCategoryTabs() {
+  const tabsWrap = $('#menuTabs');
+  if (!tabsWrap) return;
+
+  tabsWrap.innerHTML = '';
+
+  const allTab = document.createElement('button');
+  allTab.type = 'button';
+  allTab.className = 'menu-tab is-active';
+  allTab.setAttribute('role', 'tab');
+  allTab.setAttribute('aria-selected', 'true');
+  allTab.setAttribute('data-category', 'all');
+  allTab.innerHTML = '<span>' + esc(state.ui.menuAll || 'All') + '</span>';
+
+  const categories = products
+    .map((p) => p.category)
+    .filter((c, i, a) => a.indexOf(c) === i);
+
+  const orderedCategories = ['rolls', 'pancakes', 'crepes', 'waffles', 'shakes'];
+  categories.sort((a, b) => orderedCategories.indexOf(a) - orderedCategories.indexOf(b));
+
+  categories.forEach((cat) => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'menu-tab';
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', 'false');
+    tab.setAttribute('data-category', cat);
+    const label = state.ui['menu' + cat.charAt(0).toUpperCase() + cat.slice(1)] || cat;
+    tab.innerHTML = '<span>' + esc(label) + '</span>';
+    tabsWrap.appendChild(tab);
+  });
+
+  tabsWrap.insertBefore(allTab, tabsWrap.firstChild);
+
+  tabsWrap.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-category]');
+    if (!tab) return;
+    $$('[data-category]', tabsWrap).forEach((t) => {
+      t.classList.toggle('is-active', t === tab);
+      t.setAttribute('aria-selected', t === tab);
+    });
+    state.category = tab.dataset.category;
+    renderGrid();
+  });
+}
+
+function renderGrid() {
+  const filtered = filterProducts(products, {
+    category: state.category,
+    query: state.query,
+    sort: state.sort,
+  });
+
+  bodyWrap.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'dish-grid';
+  grid.id = 'dishGrid';
+  grid.setAttribute('aria-live', 'polite');
+  bodyWrap.appendChild(grid);
+
+  renderDishCards(filtered, grid);
+
+  grid.addEventListener('click', (e) => {
+    const card = e.target.closest('.dish-card');
+    if (!card) return;
+    const dishId = card.dataset.id;
+    const dish = products.find((p) => p.id === dishId);
+    if (dish) openModal(dish);
+  });
+}
+
+function openModal(dish) {
+  state.modalDish = dish;
+  state.modalQty = 1;
+  state.modalPhoto = 0;
+
+  const images = [dish.img, dish.img2].filter(Boolean);
+  modalImg.src = images[0] || FALLBACK_IMAGE;
+  modalImg.alt = esc(dish.name?.[lang] || dish.name?.en || dish.id);
+  guardImage(modalImg);
+
+  modalCat.textContent = dish.category;
+  modalTitle.textContent = esc(dish.name?.[lang] || dish.name?.en || dish.id);
+  modalUnit.textContent = money(dish.price, state.ui.unit || currency);
+  modalTotal.textContent = '';
+  modalIngredients.textContent = esc(dish.ingredients?.[lang] || dish.ingredients?.en || '');
+  modalDesc.textContent = esc(dish.desc?.[lang] || dish.desc?.en || '');
+
+  const thumbs = $$('.modal-thumb', modal);
+  images.forEach((_, i) => {
+    if (thumbs[i]) {
+      thumbs[i].textContent = state.ui['photo' + (i + 1)] || (i === 0 ? 'Photo 1' : 'Photo 2');
+      thumbs[i].classList.toggle('is-active', i === 0);
+    }
+  });
+
+  qtyValue.textContent = '1';
+  updateModalTotal();
+
+  modal.classList.add('is-open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('is-locked');
+  modalAdd.focus();
+}
+
+function closeModal() {
+  modal.classList.remove('is-open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('is-locked');
+  state.modalDish = null;
+}
+
+function updateModalTotal() {
+  if (!state.modalDish) return;
+  const total = state.modalDish.price * state.modalQty;
+  modalTotal.textContent = state.ui.total + ': ' + money(total, state.ui.unit || currency);
+}
+
+function changeQty(delta) {
+  const next = state.modalQty + delta;
+  if (next < 1 || next > 99) return;
+  state.modalQty = next;
+  qtyValue.textContent = String(next);
+  updateModalTotal();
+}
+
+function switchPhoto(index) {
+  if (!state.modalDish) return;
+  const images = [state.modalDish.img, state.modalDish.img2].filter(Boolean);
+  if (!images[index]) return;
+  state.modalPhoto = index;
+  modalImg.src = images[index];
+  guardImage(modalImg);
+  $$('.modal-thumb', modal).forEach((t, i) => t.classList.toggle('is-active', i === index));
+}
+
+function addToCartFromModal() {
+  if (!state.modalDish) return;
+  addToCart(state.modalDish, state.modalQty);
+  showToast(state.ui.addedToCart || 'Added to cart');
+  closeModal();
+}
+
+function goToCartFromModal() {
+  closeModal();
+  window.location.href = 'cart.html';
+}
+
+function showToast(message) {
+  toastText.textContent = message;
+  toast.classList.add('is-visible');
+  setTimeout(() => toast.classList.remove('is-visible'), 2500);
+}
+
+function handleSearch() {
+  state.query = searchInput.value.trim().toLowerCase();
+  renderGrid();
+}
+
+function handleSort() {
+  state.sort = sortSelect.value;
+  renderGrid();
+}
+
+function init() {
+  products = getAllProducts();
+  state.ui = ui[lang];
+
+  if (searchInput) searchInput.placeholder = state.ui.searchPlaceholder || ui.en.searchPlaceholder;
+  if (sortSelect) {
+    sortSelect.innerHTML =
+      '<option value="name">' + esc(state.ui.sortName) + '</option>' +
+      '<option value="priceAsc">' + esc(state.ui.sortPriceAsc) + '</option>' +
+      '<option value="priceDesc">' + esc(state.ui.sortPriceDesc) + '</option>';
+  }
+
+  buildCategoryTabs();
+  renderGrid();
+
+  searchInput?.addEventListener('input', handleSearch);
+  sortSelect?.addEventListener('change', handleSort);
+
+  modalAdd?.addEventListener('click', addToCartFromModal);
+  modalOrder?.addEventListener('click', goToCartFromModal);
+
+  qtyMinus?.addEventListener('click', () => changeQty(-1));
+  qtyPlus?.addEventListener('click', () => changeQty(1));
+
+  $$('.modal-thumb', modal).forEach((thumb, i) => {
+    thumb.addEventListener('click', () => switchPhoto(i));
+  });
+
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal || e.target.dataset.closeModal) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+
+  // Set year in footer
+  const yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+}
+
+export function initMenuPage() {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+}

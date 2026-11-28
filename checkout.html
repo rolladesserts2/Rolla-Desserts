@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=Amiri:wght@400;700&family=Cairo:wght@400;500;700&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' https://www.gstatic.com https://www.googleapis.com; script-src 'self' https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self' https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>إتمام الطلب — ROLLA DESSERTS</title>
+
+    <link rel="icon" href="assets/brand/favicon.ico" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/rtl.css" />
+    <script src="js/boot.js"></script>
+  </head>
+  <body data-page="checkout">
+    <a class="skip-link" href="#main" data-i18n="common.skipToContent">تخطي إلى المحتوى</a>
+
+    <header class="site-header" data-site-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="index.html" aria-label="ROLLA DESSERTS">
+          <span class="brand__wordmark" lang="en" dir="ltr" aria-hidden="true">
+            <span class="brand__name">ROLLA</span>
+            <span class="brand__descriptor">DESSERTS</span>
+          </span>
+        </a>
+        <nav class="site-nav" id="site-nav" aria-labelledby="site-nav-title" data-site-nav>
+          <h2 class="visually-hidden" id="site-nav-title" data-i18n="nav.primary">التنقل الرئيسي</h2>
+          <ul class="site-nav__list">
+            <li><a class="site-nav__link" href="index.html" data-i18n="nav.home">الرئيسية</a></li>
+            <li><a class="site-nav__link" href="cart.html" data-i18n="nav.cart">عربة التسوق</a></li>
+          </ul>
+        </nav>
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="اختيار اللغة" data-i18n-aria-label="common.language">
+            <button class="lang-switch__button" type="button" data-locale="ar" lang="ar" aria-label="العربية (AR)" title="العربية" aria-pressed="true">AR</button>
+            <button class="lang-switch__button" type="button" data-locale="en" lang="en" aria-label="English (EN)" title="English" aria-pressed="false">EN</button>
+          </div>
+          <a class="button button--brand" href="cart.html" data-i18n="common.continue">العودة إلى العربة</a>
+        </div>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="فتح قائمة التنقل" data-i18n-aria-label="nav.openMenu">
+          <span class="nav-toggle__box" aria-hidden="true"><span class="nav-toggle__line"></span><span class="nav-toggle__line"></span></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="checkout-section reveal" aria-labelledby="checkout-title">
+        <div class="container">
+          <div class="checkout-header">
+            <h1 class="checkout-title" id="checkout-title">إتمام الطلب</h1>
+            <p class="checkout-subtitle">أكمل تفاصيل الطلب وتأكيد عملية الشراء</p>
+          </div>
+
+          <div class="checkout-content">
+            <form id="checkoutForm" novalidate class="checkout-form">
+              <div class="checkout-field-group">
+                <h2 class="checkout-section-title">معلومات العميل</h2>
+                <div class="checkout-field">
+                  <label for="fullName" class="checkout-label">الاسم الكامل <span class="required">*</span></label>
+                  <input type="text" id="fullName" name="fullName" required placeholder="أدخل اسمك الكامل" />
+                </div>
+                <div class="checkout-field">
+                  <label for="email" class="checkout-label">البريد الإلكتروني <span class="required">*</span></label>
+                  <input type="email" id="email" name="email" required placeholder="اسم المستخدم@مثال.com" />
+                </div>
+                <div class="checkout-field">
+                  <label for="phone" class="checkout-label">رقم الهاتف <span class="required">*</span></label>
+                  <input type="tel" id="phone" name="phone" required placeholder="أدخل رقم هاتفك" />
+                </div>
+              </div>
+
+              <div class="checkout-field-group">
+                <h2 class="checkout-section-title">عنوان التوصيل</h2>
+                <div class="checkout-field">
+                  <label for="address" class="checkout-label">عنوان التوصيل <span class="required">*</span></label>
+                  <textarea id="address" name="address" required rows="3" placeholder="أدخل عنوان التوصيل بالكامل"></textarea>
+                </div>
+              </div>
+
+              <div class="checkout-order-summary">
+                <h2 class="checkout-section-title">ملخص الطلب</h2>
+                <div class="checkout-items" id="checkoutItems">
+                  <!-- Order items injected here -->
+                </div>
+                <div class="checkout-total">
+                  <span>الإجمالي:</span>
+                  <span id="checkoutTotal">0 <span class="currency">ج.م.</span></span>
+                </div>
+              </div>
+
+              <div class="checkout-payment">
+                <h2 class="checkout-section-title">طريقة الدفع</h2>
+                <div class="payment-option">
+                  <input type="radio" id="paymentCod" name="payment" value="cod" checked />
+                  <label for="paymentCod">الدفع عند الاستلام</label>
+                </div>
+              </div>
+
+              <button type="submit" class="checkout-submit button button--brand" id="placeOrderBtn">
+                إتمام الطلب
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+</section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p class="site-footer__brand" lang="en" dir="ltr">ROLLA DESSERTS</p>
+        <div class="site-footer__meta">
+          <p>ROLLA DESSERTS — حلويات فاخرة</p>
+          <p>© <span data-year>2026</span> <span lang="en" dir="ltr">ROLLA DESSERTS</span>. جميع الحقوق محفوظة.</p>
+        </div>
+      </div>
+    </footer>
+
+    <noscript>
+      <p class="noscript-note">يتطلب تفعيل JavaScript لإتمام الطلب.</p>
+    </noscript>
+
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/ui/checkoutPage.js"></script>
+    </main>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=Amiri:wght@400;700&family=Cairo:wght@400;500;700&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="theme-color" content="#f7f4ef" />
+    <title data-i18n="meta.products.title">قائمة المنتجات — ROLLA DESSERTS</title>
+
+    <link rel="icon" href="assets/brand/favicon.ico" />
+    <link rel="icon" href="assets/brand/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="assets/brand/favicon-16x16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" sizes="180x180" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/rtl.css" />
+    <script src="js/boot.js"></script>
+  </head>
+  <body data-page="products">
+    <a class="skip-link" href="#main" data-i18n="common.skipToContent">تخطي إلى المحتوى</a>
+
+    <div class="announcement-bar" role="region" aria-label="Announcement">
+      <div class="container announcement-bar__inner">
+        <p class="announcement-bar__text" data-i18n="home.announcement">توصيل مجاني على جميع الطلبات فوق ٤٠٠ جنيه — لفترة محدودة</p>
+      </div>
+    </div>
+
+    <header class="site-header" data-site-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="index.html" aria-label="ROLLA DESSERTS">
+          <span class="brand__wordmark" lang="en" dir="ltr" aria-hidden="true">
+            <span class="brand__name">ROLLA</span>
+            <span class="brand__descriptor">DESSERTS</span>
+          </span>
+        </a>
+        <nav class="site-nav" id="site-nav" aria-labelledby="site-nav-title" data-site-nav>
+          <h2 class="visually-hidden" id="site-nav-title" data-i18n="nav.primary">التنقل الرئيسي</h2>
+          <ul class="site-nav__list">
+            <li><a class="site-nav__link" href="index.html" data-i18n="nav.home">الرئيسية</a></li>
+            <li><a class="site-nav__link" href="products.html" aria-current="page" data-i18n="nav.menu">القائمة</a></li>
+            <li><a class="site-nav__link" href="index.html#story" data-i18n="nav.about">عن روللا</a></li>
+            <li><a class="site-nav__link" href="index.html#contact" data-i18n="nav.contact">تواصل معنا</a></li>
+          </ul>
+        </nav>
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="اختيار اللغة" data-i18n-aria-label="common.language">
+            <button class="lang-switch__button" type="button" data-locale="ar" lang="ar" aria-label="العربية (AR)" title="العربية" aria-pressed="true">AR</button>
+            <button class="lang-switch__button" type="button" data-locale="en" lang="en" aria-label="English (EN)" title="English" aria-pressed="false">EN</button>
+          </div>
+          <a href="cart.html" class="nav-cart" aria-label="عربة التسوق" data-i18n-aria-label="nav.cart">🛒</a>
+          <a class="button button--brand" href="sign-in.html" data-i18n="nav.signIn">تسجيل الدخول</a>
+        </div>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="فتح قائمة التنقل" data-i18n-aria-label="nav.openMenu">
+          <span class="nav-toggle__box" aria-hidden="true"><span class="nav-toggle__line"></span><span class="nav-toggle__line"></span></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <!-- Catalog header -->
+      <section class="products-header-section reveal" aria-labelledby="catalog-title">
+        <div class="container products-header-inner">
+          <div class="products-header-text">
+            <p class="products-eyebrow" data-i18n="products.title">قائمة منتجاتنا</p>
+            <h1 class="products-title" id="catalog-title" data-i18n="products.subtitle">استكشف تشكيلة روللا من الحلويات الفاخرة</h1>
+          </div>
+          <div class="products-hero-image">
+            <img src="assets/images/hero/swiss-roll-hero.jpg" alt="Premium Swiss Roll" loading="eager" fetchpriority="high" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Search & filters -->
+      <section class="container products-controls-section reveal" aria-labelledby="filters-title">
+        <h2 class="visually-hidden" id="filters-title">Filters</h2>
+        <div class="products-toolbar">
+          <div class="products-search">
+            <input type="search" id="productSearch" class="products-search__input" placeholder="Search products..." data-i18n-placeholder="common.search" aria-label="Search products" />
+          </div>
+          <div class="products-filters">
+            <select class="products-sort" id="categoryFilter" aria-label="Category filter">
+              <option value="" data-i18n="products.categories">جميع الأقسام</option>
+            </select>
+            <select class="products-sort" id="sortSelect" aria-label="Sort products">
+              <option value="name" data-i18n="products.sortByName">الاسم (أ إلى ي)</option>
+              <option value="priceAsc" data-i18n="products.sortByPriceLow">السعر (من الأقل إلى الأعلى)</option>
+              <option value="priceDesc" data-i18n="products.sortByPriceHigh">السعر (من الأعلى إلى الأقل)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Product grid / empty state -->
+      <section class="container products-grid-section reveal" aria-labelledby="grid-title">
+        <h2 class="visually-hidden" id="grid-title">Products</h2>
+        <div class="products-grid" id="productsGrid" aria-live="polite"></div>
+        <div class="products-empty-state" id="productsEmptyState">
+          <div class="empty-icon">🍰</div>
+          <p data-i18n="common.noResults">لا توجد منتجات متاحة حالياً.</p>
+          <p class="empty-state-note">Our catalog is being prepared. Check back soon.</p>
+        </div>
+      </section>
+
+      <!-- Editorial inspiration -->
+      <section class="editorial-section reveal" aria-labelledby="editorial-title">
+        <div class="container editorial-section__inner">
+          <div class="editorial-image">
+            <img src="assets/images/products/chocolate-swiss-roll.jpg" alt="Premium dessert" loading="lazy" />
+          </div>
+          <div class="editorial-content">
+            <p class="editorial-section__eyebrow" data-i18n="home.editorial.eyebrow">تحرير</p>
+            <h2 class="editorial-section__title" id="editorial-title" data-i18n="home.editorial.title">في انتظار الاعتماد</h2>
+            <hr class="editorial-divider" />
+            <p class="editorial-section__text" data-i18n="home.editorial.text">
+              هذا القسم مخصص للمحتوى التحريري والترويجي لموقع روللا للحلويات. سيُستبدل بالمحتوى النهائي عند اعتماد الهوية البصرية.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <div class="site-footer__column">
+          <p class="site-footer__brand" lang="en" dir="ltr">ROLLA DESSERTS</p>
+          <p class="site-footer__link">Premium desserts crafted with care.</p>
+        </div>
+        <div class="site-footer__column">
+          <p class="site-footer__column-title">Navigate</p>
+          <a class="site-footer__link" href="index.html">Home</a>
+          <a class="site-footer__link" href="products.html">Menu</a>
+          <a class="site-footer__link" href="index.html#story">Our Story</a>
+          <a class="site-footer__link" href="index.html#contact">Contact</a>
+        </div>
+        <div class="site-footer__column">
+          <p class="site-footer__column-title">Contact</p>
+          <a class="site-footer__link" href="tel:+201286273755">Manager: 01286273755</a>
+          <a class="site-footer__link" href="tel:+201272994191">Chef: 01272994191</a>
+          <a class="site-footer__link" href="tel:+201228708557">Delivery: 01228708557</a>
+          <a class="site-footer__link" href="mailto:rolladesserts2@gmail.com">rolladesserts2@gmail.com</a>
+        </div>
+        <div class="site-footer__column">
+          <p class="site-footer__column-title">Follow</p>
+          <a class="site-footer__link" href="https://www.instagram.com/rolla.desserts" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a class="site-footer__link" href="https://chat.whatsapp.com/IOwWxnJOBhlCqrPHsBsKmy" target="_blank" rel="noopener noreferrer">WhatsApp Group</a>
+        </div>
+        <div class="site-footer__meta">
+          <p>© <span data-year>2026</span> <span lang="en" dir="ltr">ROLLA DESSERTS</span>. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+
+    <noscript>
+      <p class="noscript-note">يتطلب تفعيل JavaScript لعرض المنتجات.</p>
+    </noscript>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

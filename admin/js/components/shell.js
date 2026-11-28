@@ -1,0 +1,257 @@
+/**
+ * ROLLA DESSERTS — admin shell behaviour.
+ *
+ * Sidebar, mobile drawer, user menu, search, notifications and route titles.
+ * Access control lives in auth-guard.js; this file only handles the chrome.
+ */
+
+import { formatNumber, t } from '../i18n-admin.js';
+import { MODULES, findModule } from '../modules/registry.js';
+import { identityOf } from '../auth-guard.js';
+import { esc, icon } from './ui.js';
+
+const MOBILE_QUERY = '(max-width: 64em)';
+
+/** Modules whose screen offers the topbar search field. */
+const SEARCH_MODULES = new Set(['overview', 'products', 'categories']);
+
+function initialsOf(name) {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const letters = parts
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0] || '')
+    .join('');
+  return (letters || 'R').toUpperCase();
+}
+
+export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
+  const sidebar = document.getElementById('adminSidebar');
+  const nav = document.getElementById('adminNav');
+  const scrim = document.getElementById('adminScrim');
+  const menuToggle = document.getElementById('adminMenuToggle');
+  const crumb = document.getElementById('adminCrumb');
+  const pageTitle = document.getElementById('adminPageTitle');
+  const searchWrap = document.getElementById('adminSearchWrap');
+  const searchInput = document.getElementById('adminSearch');
+  const bell = document.getElementById('adminBell');
+  const bellCount = document.getElementById('adminBellCount');
+  const userButton = document.getElementById('adminUserButton');
+  const userMenu = document.getElementById('adminUserMenu');
+  const userName = document.getElementById('adminUserName');
+  const userIdentity = document.getElementById('adminUserIdentity');
+  const avatar = document.getElementById('adminAvatar');
+  const signOutButton = document.getElementById('adminSignOut');
+
+  if (!sidebar || !nav || !scrim || !menuToggle) {
+    throw new Error('Admin shell markup is incomplete');
+  }
+
+  const mobile = window.matchMedia(MOBILE_QUERY);
+  let drawerOpen = false;
+  let currentRoute = 'overview';
+  let unread = 0;
+
+  /* ---------------------------------------------------------------- nav */
+
+  nav.innerHTML = MODULES.map(
+    (module) => `
+      <a class="admin-nav__link" href="#/${module.id}" data-route="${module.id}">
+        ${icon(module.icon)}
+        <span class="admin-nav__label" data-i18n="${module.i18n}">${esc(t(module.i18n))}</span>
+        ${
+          module.ready
+            ? ''
+            : `<span class="admin-nav__soon" data-i18n="admin.comingSoon">${esc(t('admin.comingSoon'))}</span>`
+        }
+      </a>`,
+  ).join('');
+
+  const navLinks = Array.from(nav.querySelectorAll('[data-route]'));
+
+  function setActiveLink(routeId) {
+    for (const link of navLinks) {
+      const active = link.dataset.route === routeId;
+      link.classList.toggle('is-active', active);
+      if (active) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------- drawer */
+
+  function syncSidebarInert() {
+    if (mobile.matches && !drawerOpen) {
+      sidebar.setAttribute('inert', '');
+    } else {
+      sidebar.removeAttribute('inert');
+    }
+  }
+
+  function openDrawer() {
+    if (!mobile.matches) return;
+    drawerOpen = true;
+    sidebar.classList.add('is-open');
+    scrim.hidden = false;
+    menuToggle.setAttribute('aria-expanded', 'true');
+    menuToggle.setAttribute('aria-label', t('admin.closeMenu'));
+    document.body.classList.add('admin-nav-open');
+    syncSidebarInert();
+    sidebar.querySelector('[aria-current="page"]')?.focus();
+  }
+
+  function closeDrawer({ restoreFocus = false } = {}) {
+    if (!drawerOpen) return;
+    drawerOpen = false;
+    sidebar.classList.remove('is-open');
+    scrim.hidden = true;
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', t('admin.openMenu'));
+    document.body.classList.remove('admin-nav-open');
+    syncSidebarInert();
+    if (restoreFocus) menuToggle.focus();
+  }
+
+  menuToggle.addEventListener('click', () => {
+    if (drawerOpen) closeDrawer({ restoreFocus: true });
+    else openDrawer();
+  });
+
+  scrim.addEventListener('click', () => closeDrawer({ restoreFocus: true }));
+
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a[data-route]')) {
+      closeDrawer({ restoreFocus: true });
+    }
+  });
+
+  mobile.addEventListener('change', () => {
+    if (!mobile.matches) {
+      drawerOpen = false;
+      sidebar.classList.remove('is-open');
+      scrim.hidden = true;
+      menuToggle.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('admin-nav-open');
+    }
+    syncSidebarInert();
+  });
+
+  syncSidebarInert();
+
+  /* ---------------------------------------------------------- user menu */
+
+  function setUserMenu(open) {
+    userMenu.hidden = !open;
+    userButton.setAttribute('aria-expanded', String(open));
+  }
+
+  userButton.addEventListener('click', () => {
+    setUserMenu(userMenu.hidden);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!userMenu.hidden && !event.target.closest('.admin-user')) {
+      setUserMenu(false);
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (!userMenu.hidden) {
+      setUserMenu(false);
+      userButton.focus();
+      return;
+    }
+    if (drawerOpen) {
+      closeDrawer({ restoreFocus: true });
+    }
+  });
+
+  signOutButton?.addEventListener('click', () => {
+    setUserMenu(false);
+    onSignOut?.();
+  });
+
+  /* ------------------------------------------------------------- search */
+
+  searchInput?.addEventListener('input', () => {
+    onSearch?.(searchInput.value);
+  });
+
+  searchInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && searchInput.value) {
+      event.preventDefault();
+      searchInput.value = '';
+      onSearch?.('');
+    }
+  });
+
+  /* ------------------------------------------------------ notifications */
+
+  bell?.addEventListener('click', () => {
+    onNavigate?.('messages');
+  });
+
+  /* --------------------------------------------------------------- API */
+
+  function setRoute(routeId) {
+    const module = findModule(routeId) || findModule('overview');
+    currentRoute = module.id;
+    crumb.textContent = t(module.i18n);
+    pageTitle.textContent = t(module.i18n);
+    setActiveLink(module.id);
+    if (searchWrap) searchWrap.hidden = !SEARCH_MODULES.has(module.id);
+    closeDrawer();
+  }
+
+  function setIdentity(user, profile) {
+    const name =
+      (profile && String(profile.fullName || '').trim()) ||
+      String((user && user.displayName) || '').trim() ||
+      identityOf(user);
+
+    if (userName) userName.textContent = name;
+    if (avatar) avatar.textContent = initialsOf(name);
+    if (userIdentity) userIdentity.textContent = identityOf(user);
+  }
+
+  function setUnread(count) {
+    unread = Number.isFinite(Number(count)) ? Number(count) : 0;
+    if (!bellCount) return;
+    bellCount.hidden = unread <= 0;
+    bellCount.textContent = formatNumber(unread);
+    if (bell) {
+      bell.title =
+        unread > 0
+          ? `${t('admin.notifications')} — ${formatNumber(unread)} ${t('admin.notificationsUnread')}`
+          : t('admin.notificationsNone');
+      bell.setAttribute('aria-label', bell.title);
+    }
+  }
+
+  function refreshLabels() {
+    const module = findModule(currentRoute) || findModule('overview');
+    crumb.textContent = t(module.i18n);
+    pageTitle.textContent = t(module.i18n);
+    menuToggle.setAttribute('aria-label', drawerOpen ? t('admin.closeMenu') : t('admin.openMenu'));
+    setUnread(unread);
+  }
+
+  function setSearchValue(value) {
+    if (searchInput) searchInput.value = value || '';
+  }
+
+  return {
+    setRoute,
+    setIdentity,
+    setUnread,
+    refreshLabels,
+    setSearchValue,
+    closeDrawer,
+  };
+}

@@ -1,0 +1,338 @@
+/**
+ * ROLLA DESSERTS — admin dashboard entry point.
+ *
+ * Stage (b): application shell, trusted auth guard and Module 01 Overview.
+ * Remaining modules are listed in the sidebar and clearly marked "Soon";
+ * they render an honest placeholder instead of fabricated data.
+ */
+
+import { getUserProfile } from '../../js/store/auth.js';
+import { initI18n, t } from '../../js/core/i18n.js';
+import {
+  authErrorMessage,
+  identityOf,
+  recheckAccess,
+  signInAdmin,
+  signOutAdmin,
+  startAuthGuard,
+} from './auth-guard.js';
+import { initShell } from './components/shell.js';
+import { esc, icon, showToast } from './components/ui.js';
+import { mountOverview } from './modules/overview.js';
+import { mountCategories, mountProducts } from './modules/catalog.js';
+import { DEFAULT_MODULE, findModule } from './modules/registry.js';
+
+const els = {
+  boot: document.getElementById('adminBoot'),
+  skip: document.querySelector('.skip-link'),
+  signedOut: document.getElementById('adminSignedOut'),
+  denied: document.getElementById('adminDenied'),
+  error: document.getElementById('adminError'),
+  app: document.getElementById('adminApp'),
+  gateLang: document.getElementById('adminGateLang'),
+  view: document.getElementById('adminView'),
+  signInForm: document.getElementById('adminSignInForm'),
+  signInButton: document.getElementById('adminSignInBtn'),
+  signInError: document.getElementById('adminSignInError'),
+  username: document.getElementById('adminUsername'),
+  password: document.getElementById('adminPassword'),
+  deniedUser: document.getElementById('adminDeniedUser'),
+  retry: document.getElementById('adminRetry'),
+  errorRetry: document.getElementById('adminErrorRetry'),
+  deniedSignOut: document.getElementById('adminDeniedSignOut'),
+  errorSignOut: document.getElementById('adminErrorSignOut'),
+};
+
+let shell = null;
+let activeController = null;
+let authorized = false;
+let signingIn = false;
+let currentRoute = DEFAULT_MODULE;
+let searchQuery = '';
+let signedInUser = null;
+
+/* --------------------------------------------------------------- gates */
+
+function showGate(name) {
+  for (const [key, element] of Object.entries({
+    boot: els.boot,
+    signedOut: els.signedOut,
+    denied: els.denied,
+    error: els.error,
+  })) {
+    if (element) element.hidden = key !== name;
+  }
+  if (els.app) els.app.hidden = name !== 'app';
+  if (els.gateLang) els.gateLang.hidden = name === 'app';
+  // The skip link targets #adminMain, which only exists inside the app shell.
+  if (els.skip) els.skip.hidden = name !== 'app';
+}
+
+function setSignInBusy(busy) {
+  if (els.signInButton) {
+    els.signInButton.disabled = busy;
+    const label = els.signInButton.querySelector('span');
+    if (label) label.textContent = busy ? t('admin.signingIn') : t('admin.signInButton');
+  }
+}
+
+function showSignInError(message) {
+  if (!els.signInError) return;
+  els.signInError.textContent = message;
+  els.signInError.hidden = false;
+}
+
+function clearSignInError() {
+  if (!els.signInError) return;
+  els.signInError.textContent = '';
+  els.signInError.hidden = true;
+}
+
+function resetSignInForm() {
+  signingIn = false;
+  setSignInBusy(false);
+  clearSignInError();
+  els.signInForm?.reset();
+}
+
+/* -------------------------------------------------------------- routes */
+
+function routeFromHash() {
+  const raw = String(window.location.hash || '')
+    .replace(/^#\/?/, '')
+    .split('?')[0];
+  return findModule(raw) ? raw : DEFAULT_MODULE;
+}
+
+function soonMarkup(module) {
+  return `
+    <section class="admin-soon">
+      <div class="admin-soon__card">
+        <span class="admin-soon__chip">${icon('i-history')} ${esc(t('admin.comingSoon'))}</span>
+        <span class="admin-soon__icon">${icon(module.icon)}</span>
+        <h2 class="admin-soon__title" data-i18n="${module.i18n}">${esc(t(module.i18n))}</h2>
+        <p class="admin-soon__text" data-i18n="admin.comingSoonText">${esc(
+          t('admin.comingSoonText'),
+        )}</p>
+        <a class="admin-btn admin-btn--ghost" href="#/overview" data-i18n="admin.backToOverview">${esc(
+          t('admin.backToOverview'),
+        )}</a>
+        <p class="admin-soon__note" data-i18n="admin.moduleSoonNote">${esc(
+          t('admin.moduleSoonNote'),
+        )}</p>
+      </div>
+    </section>`;
+}
+
+const MODULE_MOUNTS = {
+  overview: mountOverview,
+  products: mountProducts,
+  categories: mountCategories,
+};
+
+function renderRoute(routeId, { moveFocus = false } = {}) {
+  const module = findModule(routeId) || findModule(DEFAULT_MODULE);
+  currentRoute = module.id;
+
+  if (String(window.location.hash || '') !== `#/${module.id}`) {
+    window.history.replaceState(null, '', `#/${module.id}`);
+  }
+
+  activeController?.destroy?.();
+  activeController = null;
+
+  shell.setRoute(module.id);
+  els.view.innerHTML = '';
+
+  const mount = MODULE_MOUNTS[module.id];
+  if (module.ready && mount) {
+    activeController = mount(els.view, {
+      getQuery: () => searchQuery,
+      onUnread: (count) => shell.setUnread(count),
+      onClearSearch: () => {
+        searchQuery = '';
+        shell.setSearchValue('');
+      },
+    });
+  } else {
+    els.view.innerHTML = soonMarkup(module);
+  }
+
+  window.scrollTo({ top: 0, behavior: 'auto' });
+
+  if (moveFocus) {
+    // Keep keyboard and screen-reader users anchored to the new page instead
+    // of leaving focus on a link inside the closed mobile drawer.
+    document.getElementById('adminMain')?.focus({ preventScroll: true });
+  }
+}
+
+/* --------------------------------------------------------- auth states */
+
+async function handleAuthorized(user) {
+  const wasVisible = authorized && signedInUser && signedInUser.uid === user.uid && !els.app.hidden;
+  authorized = true;
+  signedInUser = user;
+
+  resetSignInForm();
+  showGate('app');
+
+  let profile = null;
+  try {
+    profile = await getUserProfile(user.uid);
+  } catch {
+    // A profile read can fail while rules are undeployed; the auth identity
+    // is still enough to show who is signed in.
+  }
+  shell.setIdentity(user, profile);
+
+  if (!wasVisible) {
+    renderRoute(routeFromHash());
+  }
+}
+
+function handleSignedOut() {
+  authorized = false;
+  signedInUser = null;
+  activeController?.destroy?.();
+  activeController = null;
+  if (els.view) els.view.innerHTML = '';
+  resetSignInForm();
+  showGate('signedOut');
+  window.requestAnimationFrame(() => els.username?.focus());
+}
+
+function handleDenied(user) {
+  authorized = false;
+  signedInUser = user;
+  activeController?.destroy?.();
+  activeController = null;
+  if (els.view) els.view.innerHTML = '';
+  if (els.deniedUser) els.deniedUser.textContent = identityOf(user);
+  showGate('denied');
+}
+
+function handleError() {
+  authorized = false;
+  activeController?.destroy?.();
+  activeController = null;
+  if (els.view) els.view.innerHTML = '';
+  showGate('error');
+}
+
+async function retryAccess() {
+  showGate('boot');
+  const result = await recheckAccess();
+  if (result.status === 'authorized') {
+    await handleAuthorized(result.user);
+  } else if (result.status === 'denied') {
+    handleDenied(result.user);
+  } else if (result.status === 'signed-out') {
+    handleSignedOut();
+  } else {
+    handleError();
+  }
+}
+
+async function handleSignIn(event) {
+  event.preventDefault();
+  if (signingIn) return;
+
+  const username = els.username?.value.trim() || '';
+  const password = els.password?.value || '';
+  clearSignInError();
+
+  if (!username || !password) {
+    showSignInError(t('admin.requiredFields'));
+    els.username?.focus();
+    return;
+  }
+
+  signingIn = true;
+  setSignInBusy(true);
+
+  try {
+    await signInAdmin(username, password);
+    // watchAuth takes over from here and resolves the access state.
+  } catch (error) {
+    showSignInError(authErrorMessage(error));
+    signingIn = false;
+    setSignInBusy(false);
+  }
+}
+
+async function handleSignOut() {
+  try {
+    await signOutAdmin();
+  } catch {
+    showToast(t('admin.authGenericError'), 'error');
+  }
+}
+
+/* ---------------------------------------------------------------- boot */
+
+function bindEvents() {
+  els.signInForm?.addEventListener('submit', handleSignIn);
+
+  for (const input of [els.username, els.password]) {
+    input?.addEventListener('input', clearSignInError);
+  }
+
+  els.retry?.addEventListener('click', retryAccess);
+  els.errorRetry?.addEventListener('click', retryAccess);
+  els.deniedSignOut?.addEventListener('click', handleSignOut);
+  els.errorSignOut?.addEventListener('click', handleSignOut);
+
+  window.addEventListener('hashchange', () => {
+    if (authorized) renderRoute(routeFromHash(), { moveFocus: true });
+  });
+
+  document.addEventListener('localechange', () => {
+    shell?.refreshLabels();
+    if (authorized) {
+      activeController?.relabel?.();
+    }
+    clearSignInError();
+    if (signingIn) {
+      setSignInBusy(true);
+    } else {
+      setSignInBusy(false);
+    }
+  });
+}
+
+function start() {
+  initI18n();
+
+  shell = initShell({
+    onNavigate: (routeId) => {
+      window.location.hash = `#/${routeId}`;
+    },
+    onSignOut: handleSignOut,
+    onSearch: (value) => {
+      searchQuery = value;
+      activeController?.setQuery?.(value);
+    },
+  });
+
+  bindEvents();
+  showGate('boot');
+
+  startAuthGuard({
+    onChecking: () => {
+      if (!authorized) showGate('boot');
+    },
+    onAuthorized: (user) => {
+      handleAuthorized(user).catch(() => handleError());
+    },
+    onSignedOut: handleSignedOut,
+    onDenied: handleDenied,
+    onError: handleError,
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', start, { once: true });
+} else {
+  start();
+}

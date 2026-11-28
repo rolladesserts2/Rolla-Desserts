@@ -1,0 +1,135 @@
+# ROLLA DESSERTS — Admin Dashboard
+
+A separate, protected control panel for the ROLLA DESSERTS store. It is built
+with the same stack as the rest of the project — plain HTML, CSS and Vanilla
+JavaScript ES modules — and reuses the existing Firebase, i18n and design
+layers. The public website is untouched.
+
+```
+admin/
+├─ index.html              shell, access gates, icon sprite
+├─ css/admin.css           dashboard styling (scoped to .admin-body)
+└─ js/
+   ├─ admin-app.js         boot, auth states, hash router
+   ├─ auth-guard.js        trusted owner check + sign-in/out
+   ├─ i18n-admin.js        core i18n + EGP/date/number formatting
+   ├─ components/
+   │  ├─ shell.js          sidebar, topbar, drawer, user menu
+   │  └─ ui.js             escaping, states, toast, accessible dialog
+   └─ modules/
+      ├─ registry.js       the twelve modules and their status
+      └─ overview.js       Module 01 · Overview
+```
+
+## Running locally
+
+```powershell
+npm start          # http://127.0.0.1:5173
+# dashboard:      http://127.0.0.1:5173/admin/
+npm test
+```
+
+## Access
+
+The dashboard never trusts a role stored in the browser. Access is granted only
+when Firebase Auth reports a signed-in user **and** `isOwner()` in
+`js/store/auth.js` confirms one of:
+
+- a custom claim `owner: true` or `admin: true`, or
+- a document `adminUsers/{uid}` with `role: 'owner'` (or `'admin'`) and
+  `active !== false`.
+
+To create the first owner:
+
+1. Create the account through `sign-up.html` (username + password).
+2. Copy its UID from Firebase Authentication → Users.
+3. Add `adminUsers/{uid}` with `{ role: "owner", active: true }` in the
+   Firebase console (or with the Admin SDK).
+
+If the account is signed in but not authorised, the dashboard shows an
+"access denied" gate with the signed-in identity and a sign-out action. If the
+check itself fails (for example because Firestore rules are not deployed), the
+error gate explains that instead of pretending access was denied.
+
+Sign-in is handled inline on the admin page with username + password. No email
+is requested and no password is ever stored by the dashboard.
+
+## Data sources
+
+Everything on the dashboard is read from Firestore at request time. There is no
+sample, demo or placeholder data anywhere in this module.
+
+| Figure | Source |
+| --- | --- |
+| Orders, statuses, revenue | `orders` collection (owner read) |
+| Total products | published `storeSettings/site` → `content.dishes` |
+| Total customers | `users` collection |
+| Unread messages | `messages` collection (`read`/`isRead`/`status`) |
+
+If one source cannot be read, only that figure becomes `—` and a warning lists
+the source that failed. The rest of the page still renders. This is deliberate:
+a permission error must never look like a real zero.
+
+Confirmed revenue counts only `accepted`/`confirmed` and `completed` orders, as
+stated on the card itself. Cash on delivery is the only payment method; orders
+created by the storefront use `paymentMethod: 'confirm-with-team'`, which the
+details dialog labels as cash on delivery.
+
+The published catalogue lives in `storeSettings/site.content`, not in the legacy
+`products` collection, so the dashboard reads the same source the storefront
+uses.
+
+## Module status
+
+| # | Module | Status |
+| --- | --- | --- |
+| 01 | Overview | Implemented in stage (b) |
+| 02 | Products | Later stage |
+| 03 | Categories | Later stage |
+| 04 | Orders | Later stage |
+| 05 | Order Requests & Approval | Later stage |
+| 06 | Customers | Later stage |
+| 07 | Contact Messages | Later stage |
+| 08 | Offers & Discounts | Later stage |
+| 09 | Portfolio / Gallery | Later stage |
+| 10 | Store Settings | Later stage |
+| 11 | Activity Logs | Later stage |
+| 12 | Admin Management | Later stage |
+
+Unbuilt modules are visible in the sidebar with a "Soon" tag and open an honest
+placeholder that says the module arrives in a later approved stage. They never
+show invented rows or numbers.
+
+## Language and layout
+
+Arabic is the default (RTL); English is available from the top bar and from the
+access gates. Every label comes from the shared dictionaries in
+`js/i18n/ar.js` and `js/i18n/en.js`, so the two languages cannot drift apart —
+`tests/unit/admin-i18n.test.js` fails if a key used by the dashboard is missing
+from either dictionary.
+
+Numbers use Latin digits in Arabic so large KPI values stay unambiguous, while
+currency labels, dates and separators remain localised.
+
+## Known blockers
+
+These require the owner's approval and are **not** changed by the dashboard:
+
+1. **Firestore rules** — the current rules must allow owners to read `orders`,
+   `users` and `messages`. Today the proposed rules in
+   `docs/firebase-setup.md` let owners read orders but not the `users`
+   collection or `messages`. Until that is approved, those two KPIs show `—`.
+2. **Contact messages have no write path** — no page currently creates a
+   `messages` document (the contact block hands off to WhatsApp). Module 07
+   needs an approved storefront contact form before it can show real messages.
+3. **Image uploads** — Firebase Storage is not configured, so gallery and
+   product image uploads will need an approved Storage setup (hosted URLs work
+   today).
+
+## Safety notes
+
+- All Firestore text is escaped before it is inserted into markup.
+- The order details dialog is read-only in this stage; status changes arrive
+  with Module 04 after approval.
+- `admin/` loads no bundler, no framework and no Tailwind CDN. It uses the
+  shared CSS layers plus its own stylesheet.

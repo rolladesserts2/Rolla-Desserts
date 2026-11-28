@@ -1,0 +1,350 @@
+/**
+ * ROLLA DESSERTS — Available Now page controller.
+ *
+ * Shows only products with available: true, with search, filter, sort, and product modal.
+ */
+
+import {
+  getAvailableProducts,
+  getCategories,
+  getCategory,
+  filterProducts,
+  sortProducts,
+  getUI,
+  setPublishedContent,
+} from '../data/catalog.js';
+import { loadPublishedContent } from '../store/content.js';
+
+const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
+
+let state = {
+  products: [],
+  categories: [],
+  searchQuery: '',
+  sortBy: 'name',
+  lang: 'en',
+  ui: {},
+};
+
+function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, ''');
+}
+
+function $(sel, scope) {
+  return (scope || document).querySelector(sel);
+}
+
+function $$(sel, scope) {
+  return Array.prototype.slice.call((scope || document).querySelectorAll(sel));
+}
+
+function guardImage(img) {
+  if (!img || img.dataset.guarded) return;
+  img.dataset.guarded = '1';
+  img.addEventListener('error', function handle() {
+    if (img.dataset.fallback) return;
+    img.dataset.fallback = '1';
+    img.src = FALLBACK_IMAGE;
+  });
+}
+
+function money(value, currency) {
+  return value + ' ' + currency;
+}
+
+function detectLang() {
+  const root = document.documentElement;
+  const lang = (root.getAttribute('lang') || 'en').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
+  return lang;
+}
+
+function renderProductGrid() {
+  const grid = $('#availableGrid');
+  if (!grid) return;
+
+  let filtered = state.products;
+
+  if (state.searchQuery) {
+    const q = state.searchQuery.toLowerCase();
+    filtered = filtered.filter(
+      (p) =>
+        p.name?.en?.toLowerCase().includes(q) ||
+        p.name?.ar?.toLowerCase().includes(q) ||
+        p.desc?.en?.toLowerCase().includes(q) ||
+        p.desc?.ar?.toLowerCase().includes(q),
+    );
+  }
+
+  filtered = sortProducts(filtered, state.sortBy);
+
+  grid.innerHTML = filtered.map((dish, i) => dishCard(dish, i)).join('');
+  $$('img', grid).forEach(guardImage);
+
+  $$('.dish-card', grid).forEach((card) => {
+    card.addEventListener('click', function () {
+      openDish(card.getAttribute('data-dish-id'));
+    });
+  });
+
+  observeReveals();
+}
+
+function dishCard(dish, index) {
+  const category = getCategory(dish.category);
+  return (
+    '<button type="button" class="dish-card reveal" style="--d:' + (index % 3) * 70 + 'ms" ' +
+      'data-dish-id="' + esc(dish.id) + '" aria-label="' + esc(dish.name[state.lang]) + '">' +
+      '<span class="dish-media">' +
+        '<img src="' + esc(dish.img) + '" alt="' + esc(dish.name[state.lang]) + '" loading="lazy" />' +
+        '<span class="dish-badge" aria-hidden="true">' + esc(category ? category.emoji : '🍰') + '</span>' +
+        '<span class="dish-price">' + esc(money(dish.price, state.lang === 'ar' ? 'ج.م' : 'EGP')) + '</span>' +
+        '<span class="available-badge" aria-hidden="true">' + esc(state.ui.availableBadge || 'Available Now') + '</span>' +
+      '</span>' +
+      '<span class="dish-body">' +
+        '<span class="dish-name">' + esc(dish.name[state.lang]) + '</span>' +
+        '<span class="dish-desc">' + esc(dish.desc[state.lang]) + '</span>' +
+        '<span class="dish-foot">' +
+          '<span class="dish-meta">' + esc(state.ui.twoPhotos) + '</span>' +
+          '<span class="dish-cta">' + esc(state.ui.viewOrder) + ' →</span>' +
+        '</span>' +
+      '</span>' +
+    '</button>'
+  );
+}
+
+function observeReveals() {
+  if (!('IntersectionObserver' in window)) {
+    $$('.reveal').forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+  );
+  $$('.reveal').forEach((item) => {
+    if (!item.classList.contains('is-visible')) observer.observe(item);
+  });
+}
+
+function openDish(id) {
+  const dish = getAvailableProducts().find((d) => d.id === id);
+  if (!dish) return;
+
+  const modal = $('#dishModal');
+  if (!modal) return;
+
+  const modalImg = $('#modalImg');
+  const modalCat = $('#modalCat');
+  const modalTitle = $('#modalTitle');
+  const modalUnit = $('#modalUnit');
+  const modalTotal = $('#modalTotal');
+  const modalIngredients = $('#modalIngredients');
+  const modalDesc = $('#modalDesc');
+  const qtyValue = $('#qtyValue');
+  const thumbs = $$('.modal-thumb', modal);
+
+  const category = getCategory(dish.category);
+  const currency = state.lang === 'ar' ? 'ج.م' : 'EGP';
+
+  if (modalCat) {
+    modalCat.innerHTML =
+      '<span aria-hidden="true">' + esc(category ? category.emoji : '🍰') + '</span> ' +
+      esc(category ? category.name[state.lang] : '');
+  }
+  if (modalTitle) modalTitle.textContent = dish.name[state.lang];
+  if (modalIngredients) modalIngredients.textContent = dish.ingredients[state.lang];
+  if (modalDesc) modalDesc.textContent = dish.desc[state.lang];
+  if (modalImg) {
+    modalImg.src = dish.img;
+    modalImg.alt = dish.name[state.lang];
+    guardImage(modalImg);
+  }
+  thumbs.forEach((thumb, i) => thumb.classList.toggle('is-active', i === 0));
+
+  let qty = 1;
+  const renderPrice = () => {
+    if (modalUnit) modalUnit.textContent = money(dish.price, currency);
+    if (modalTotal) modalTotal.textContent = (state.lang === 'ar' ? 'الإجمالي ' : 'Total ') + money(dish.price * qty, currency);
+    if (qtyValue) qtyValue.textContent = qty;
+  };
+  renderPrice();
+
+  const setPhoto = (index) => {
+    if (modalImg) {
+      modalImg.src = index === 0 ? dish.img : dish.img2;
+      modalImg.alt = dish.name[state.lang];
+    }
+    thumbs.forEach((thumb, i) => thumb.classList.toggle('is-active', i === index));
+  };
+
+  thumbs.forEach((thumb, i) => {
+    thumb.onclick = () => setPhoto(i);
+  });
+
+  const minus = $('#qtyMinus');
+  const plus = $('#qtyPlus');
+  if (minus) minus.onclick = () => { qty = Math.max(1, qty - 1); renderPrice(); };
+  if (plus) plus.onclick = () => { qty = Math.min(99, qty + 1); renderPrice(); };
+
+  const addBtn = $('#modalAdd');
+  if (addBtn) {
+    addBtn.onclick = () => {
+      addToCart(qty, dish);
+      closeModal();
+    };
+  }
+
+  const orderBtn = $('#modalOrder');
+  if (orderBtn) {
+    orderBtn.onclick = () => {
+      closeModal();
+      window.location.href = 'cart.html';
+    };
+  }
+
+  modal.classList.add('is-open');
+  modal.setAttribute('aria-hidden', 'false');
+  lockScroll();
+  const closeBtn = $('.modal__close', modal);
+  if (closeBtn) closeBtn.focus({ preventScroll: true });
+}
+
+function closeModal() {
+  const modal = $('#dishModal');
+  if (!modal || !modal.classList.contains('is-open')) return;
+  modal.classList.remove('is-open');
+  modal.setAttribute('aria-hidden', 'true');
+  unlockScroll();
+}
+
+function lockScroll() {
+  document.body.classList.add('is-locked');
+}
+
+function unlockScroll() {
+  document.body.classList.remove('is-locked');
+}
+
+function addToCart(amount, dish) {
+  const CART_KEY = 'rolla.cart';
+  try {
+    const raw = window.localStorage.getItem(CART_KEY);
+    let cartItems = raw ? JSON.parse(raw).items || [] : [];
+
+    const existing = cartItems.find((item) => item.id === dish.id);
+    if (existing) {
+      existing.quantity = Math.min(99, (Number(existing.quantity) || 0) + amount);
+    } else {
+      cartItems.push({
+        id: dish.id,
+        name: { en: dish.name.en, ar: dish.name.ar },
+        price: dish.price,
+        image: dish.img,
+        quantity: amount,
+      });
+    }
+    window.localStorage.setItem(CART_KEY, JSON.stringify({ items: cartItems, currency: 'EGP' }));
+
+    const badge = $('#cartBadge');
+    if (badge) {
+      const count = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.hidden = count === 0;
+      badge.classList.remove('is-popping');
+      void badge.offsetWidth;
+      badge.classList.add('is-popping');
+    }
+
+    const toast = $('#toast');
+    const toastText = $('#toastText');
+    if (toast && toastText) {
+      toastText.textContent = dish.name[state.lang] + ' × ' + amount + ' ' + state.ui.toastAdded;
+      toast.classList.add('is-visible');
+      setTimeout(() => toast.classList.remove('is-visible'), 2800);
+    }
+  } catch (err) {
+    console.error('Failed to add to cart', err);
+  }
+}
+
+function initSearch() {
+  const searchInput = $('#availableSearch');
+  if (!searchInput) return;
+
+  let debounceTimer;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      state.searchQuery = searchInput.value.trim();
+      renderProductGrid();
+    }, 200);
+  });
+}
+
+function initSort() {
+  const sortSelect = $('#availableSort');
+  if (!sortSelect) return;
+
+  sortSelect.addEventListener('change', () => {
+    state.sortBy = sortSelect.value;
+    renderProductGrid();
+  });
+}
+
+function applyPublishedContent(content) {
+  if (!content) return;
+  setPublishedContent(content);
+  state.products = getAvailableProducts();
+  renderProductGrid();
+}
+
+export function initAvailablePage() {
+  state.lang = detectLang();
+  state.ui = getUI(state.lang);
+
+  state.products = getAvailableProducts();
+  state.categories = getCategories();
+
+  initSearch();
+  initSort();
+  renderProductGrid();
+
+  const modal = $('#dishModal');
+  if (modal) {
+    $$('[data-close-modal]', modal).forEach((el) => {
+      el.addEventListener('click', closeModal);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeModal();
+    });
+  }
+
+  loadPublishedContent().then(applyPublishedContent).catch(() => {});
+
+  const badge = $('#cartBadge');
+  if (badge) {
+    const CART_KEY = 'rolla.cart';
+    try {
+      const raw = window.localStorage.getItem(CART_KEY);
+      const cartItems = raw ? JSON.parse(raw).items || [] : [];
+      const count = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.hidden = count === 0;
+    } catch (err) {}
+  }
+
+  const year = $('#year');
+  if (year) year.textContent = String(new Date().getFullYear());
+}

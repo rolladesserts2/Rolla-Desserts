@@ -1,0 +1,305 @@
+/**
+ * ROLLA DESSERTS — cart and order flow.
+ *
+ * Renders the live cart, collects delivery details, shows a full review, and
+ * creates a real Firestore order only after the customer confirms. Success is
+ * displayed only after the write resolves.
+ */
+
+import { initI18n, t, getLang } from '../store/i18n.js';
+import {
+  subscribeToCart,
+  updateQuantity,
+  removeFromCart,
+  cartSubtotal,
+  cartLines,
+  submitOrder,
+  buildWhatsAppMessage,
+  clearCart,
+} from '../store/cart.js';
+import { watchAuth, getUserProfile } from '../store/auth.js';
+
+const WHATSAPP_NUMBER = '201286273755';
+
+initI18n();
+
+const lang = getLang();
+const currency = lang === 'ar' ? 'ج.م' : 'EGP';
+
+const emptyEl = document.getElementById('cartEmpty');
+const flowEl = document.getElementById('cartFlow');
+const linesEl = document.getElementById('cartLines');
+const countLabel = document.getElementById('cartCountLabel');
+const subtotalEl = document.getElementById('cartSubtotal');
+const totalEl = document.getElementById('cartTotal');
+const reviewEl = document.getElementById('reviewBox');
+const formEl = document.getElementById('customerForm');
+const formError = document.getElementById('formError');
+const orderError = document.getElementById('orderError');
+const confirmCheck = document.getElementById('confirmCheck');
+const placeBtn = document.getElementById('placeOrderBtn');
+const successEl = document.getElementById('orderSuccess');
+const referenceEl = document.getElementById('orderReference');
+const whatsappLink = document.getElementById('whatsappLink');
+const signInNote = document.getElementById('signInNote');
+
+let submitting = false;
+let lastOrder = null;
+
+function money(value) {
+  return `${value} ${currency}`;
+}
+
+function nameOf(item) {
+  return item.name?.[lang] || item.name?.en || item.id;
+}
+
+function show(el, visible) {
+  if (!el) return;
+  el.hidden = !visible;
+}
+
+function readForm() {
+  const data = new FormData(formEl);
+  return {
+    fullName: String(data.get('fullName') || '').trim(),
+    phone: String(data.get('phone') || '').trim(),
+    address: String(data.get('address') || '').trim(),
+    landmark: String(data.get('landmark') || '').trim(),
+    notes: String(data.get('notes') || '').trim(),
+  };
+}
+
+function currentDetails() {
+  return readForm();
+}
+
+function renderReview(details) {
+  if (!reviewEl) return;
+  const rows = [
+    [t('cart.name'), details.fullName || '—'],
+    [t('cart.phone'), details.phone || '—'],
+    [t('cart.address'), details.address || '—'],
+  ];
+  if (details.landmark) rows.push([t('cart.landmark'), details.landmark]);
+  if (details.notes) rows.push([t('cart.notes'), details.notes]);
+  rows.push([t('cart.total'), money(cartSubtotal())]);
+
+  reviewEl.innerHTML = rows
+    .map(
+      ([label, value]) =>
+        `<div class="cart-review__row"><span class="cart-review__label">${escapeHtml(
+          label,
+        )}</span><span class="cart-review__value">${escapeHtml(value)}</span></div>`,
+    )
+    .join('');
+}
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function updateWhatsApp(details) {
+  if (!whatsappLink) return;
+  const message = buildWhatsAppMessage(details, lang);
+  whatsappLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+function render() {
+  const { items } = subscribeToCartSnapshot;
+  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  if (!items.length) {
+    show(emptyEl, true);
+    show(flowEl, false);
+    show(successEl, false);
+    if (countLabel) countLabel.textContent = '';
+    return;
+  }
+
+  show(emptyEl, false);
+  show(flowEl, true);
+
+  if (countLabel) {
+    countLabel.textContent =
+      lang === 'ar'
+        ? `${count} ${count === 1 ? 'صنف' : 'أصناف'}`
+        : `${count} ${count === 1 ? 'item' : 'items'}`;
+  }
+
+  linesEl.innerHTML = items
+    .map((item) => {
+      const name = nameOf(item);
+      const image = item.image
+        ? `<img class="cart-line__img" src="${escapeHtml(item.image)}" alt="" loading="lazy" />`
+        : `<span class="cart-line__img grid place-items-center text-lg" aria-hidden="true">${
+            lang === 'ar' ? '🍰' : '🍰'
+          }</span>`;
+      return `
+        <div class="cart-line" data-id="${escapeHtml(item.id)}">
+          ${image}
+          <div>
+            <div class="cart-line__name">${escapeHtml(name)}</div>
+            <div class="cart-line__meta">
+              <span class="qty-control" style="padding:0.15rem">
+                <button type="button" class="qty-btn" data-action="minus" aria-label="${
+                  lang === 'ar' ? 'تقليل الكمية' : 'Decrease quantity'
+                }">−</button>
+                <span class="qty-value" data-role="qty">${item.quantity}</span>
+                <button type="button" class="qty-btn qty-btn--plus" data-action="plus" aria-label="${
+                  lang === 'ar' ? 'زيادة الكمية' : 'Increase quantity'
+                }">+</button>
+              </span>
+              <span class="ms-2">${money(item.price)} ${lang === 'ar' ? 'لكل صنف' : 'each'}</span>
+            </div>
+          </div>
+          <div class="cart-line__side">
+            <span class="cart-line__price">${money(item.price * item.quantity)}</span>
+            <button type="button" class="cart-line__remove" data-action="remove">${
+              lang === 'ar' ? 'إزالة' : 'Remove'
+            }</button>
+          </div>
+        </div>`;
+    })
+    .join('');
+
+  subtotalEl.textContent = money(cartSubtotal());
+  totalEl.textContent = money(cartSubtotal());
+
+  renderReview(currentDetails());
+  updateWhatsApp(currentDetails());
+}
+
+// Keep a local snapshot updated by the subscription.
+const subscribeToCartSnapshot = { items: [] };
+subscribeToCart((cart) => {
+  subscribeToCartSnapshot.items = cart.items;
+  render();
+});
+
+linesEl.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const row = button.closest('.cart-line');
+  if (!row) return;
+  const id = row.dataset.id;
+  const action = button.dataset.action;
+  const item = subscribeToCartSnapshot.items.find((entry) => entry.id === id);
+  if (!item) return;
+
+  if (action === 'plus') updateQuantity(id, item.quantity + 1);
+  else if (action === 'minus') updateQuantity(id, item.quantity - 1);
+  else if (action === 'remove') removeFromCart(id);
+});
+
+formEl.addEventListener('input', () => {
+  formError.classList.remove('is-visible');
+  renderReview(currentDetails());
+  updateWhatsApp(currentDetails());
+});
+
+formEl.addEventListener('submit', (event) => {
+  event.preventDefault();
+  placeOrder();
+});
+
+placeBtn.addEventListener('click', placeOrder);
+
+function validate(details) {
+  if (!details.fullName || !details.phone || !details.address) {
+    return t('cart.required');
+  }
+  return '';
+}
+
+async function placeOrder() {
+  if (submitting) return;
+  if (!subscribeToCartSnapshot.items.length) return;
+
+  const details = currentDetails();
+  const invalid = validate(details);
+  if (invalid) {
+    formError.textContent = invalid;
+    formError.classList.add('is-visible');
+    formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  formError.classList.remove('is-visible');
+
+  if (!confirmCheck.checked) {
+    orderError.textContent = t('cart.confirmRequired');
+    orderError.classList.add('is-visible');
+    return;
+  }
+  orderError.classList.remove('is-visible');
+
+  submitting = true;
+  placeBtn.disabled = true;
+  const label = placeBtn.querySelector('[data-i18n]') || placeBtn;
+  const original = label.textContent;
+  label.textContent = t('cart.loading');
+
+  try {
+    const result = await submitOrder({ ...details, lang });
+    lastOrder = result;
+    referenceEl.textContent = result.reference;
+    show(flowEl, false);
+    show(successEl, true);
+    successEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    clearCart();
+  } catch (error) {
+    orderError.textContent =
+      error && error.code === 'empty-cart' ? t('cart.emptyTitle') : t('cart.error');
+    orderError.classList.add('is-visible');
+    label.textContent = original;
+    placeBtn.disabled = false;
+    submitting = false;
+    return;
+  }
+
+  label.textContent = original;
+  placeBtn.disabled = false;
+  submitting = false;
+}
+
+// Prefill genuinely available profile data when signed in.
+watchAuth(async (user) => {
+  if (!user) {
+    if (signInNote) signInNote.textContent = t('cart.guestNote');
+    return;
+  }
+  try {
+    const profile = await getUserProfile(user.uid);
+    if (!profile) return;
+    if (!formEl.elements.fullName.value && profile.fullName) {
+      formEl.elements.fullName.value = profile.fullName;
+    }
+    if (!formEl.elements.phone.value && profile.phone) {
+      formEl.elements.phone.value = profile.phone;
+    }
+    if (!formEl.elements.address.value && profile.address) {
+      formEl.elements.address.value = profile.address;
+    }
+    if (!formEl.elements.landmark.value && profile.landmark) {
+      formEl.elements.landmark.value = profile.landmark;
+    }
+    if (signInNote) {
+      signInNote.textContent =
+        lang === 'ar'
+          ? `تم تعبئة بياناتك المحفوظة. يمكنك تعديلها قبل الإرسال.`
+          : 'Your saved details are prefilled. You can edit them before sending.';
+    }
+    renderReview(currentDetails());
+    updateWhatsApp(currentDetails());
+  } catch {
+    /* prefill is best-effort only */
+  }
+});
+
+// Keep the reference visible if the page is refreshed after success.
+if (lastOrder && referenceEl) referenceEl.textContent = lastOrder.reference;

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09090B" />
+    <title data-i18n="meta.signIn.title">Sign In — ROLLA DESSERTS</title>
+    <meta name="description" data-i18n-content="meta.signIn.description" content="Sign in to your Rolla Desserts account." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              brand: "#E11D48",
+              crimson: "#BE123C",
+              amber: "#F59E0B",
+              ink: "#09090B",
+              card: "#121216",
+              line: "#27272A",
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+              display: ['"Playfair Display"', "Georgia", "serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="css/rolla.css" />
+    <link rel="stylesheet" href="css/store.css" />
+  </head>
+
+  <body class="store-body font-sans text-zinc-50 antialiased">
+    <div class="store-shell">
+      <header class="store-topbar">
+        <a href="index.html" class="store-brand" aria-label="Rolla Desserts home">
+          <span class="store-brand__mark" aria-hidden="true">🍥</span>
+          <span>
+            <span class="store-brand__name">Rolla</span>
+            <span class="store-brand__sub">Desserts</span>
+          </span>
+        </a>
+        <nav class="store-nav" aria-label="Primary">
+          <a href="index.html" data-i18n="common.home">Home</a>
+          <a href="index.html#menu" data-i18n="common.menu">Menu</a>
+          <a href="cart.html" data-i18n="common.cart">Cart</a>
+          <button type="button" data-lang-toggle data-lang-label>العربية</button>
+        </nav>
+      </header>
+
+      <main id="main" class="mx-auto w-full max-w-md">
+        <span class="store-eyebrow" data-i18n="common.signIn">Sign In</span>
+        <h1 class="store-title" data-i18n="auth.signInTitle">Welcome back</h1>
+        <p class="store-sub" data-i18n="auth.signInSub">
+          Sign in with your username to see your orders and saved details.
+        </p>
+
+        <form id="signInForm" class="store-card store-card--accent mt-6" novalidate>
+          <div class="store-form">
+            <label class="field">
+              <span data-i18n="auth.username">Username</span>
+              <input
+                class="input"
+                type="text"
+                id="username"
+                name="username"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              />
+            </label>
+            <label class="field">
+              <span data-i18n="auth.password">Password</span>
+              <input
+                class="input"
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="current-password"
+                required
+              />
+            </label>
+          </div>
+
+          <p id="formError" class="store-error mt-3" role="alert"></p>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary mt-4 w-full">
+            <span data-i18n="auth.signInButton">Sign In</span>
+          </button>
+
+          <p class="store-link-row">
+            <span data-i18n="auth.noAccount">New to Rolla?</span>
+            <a href="sign-up.html" data-i18n="auth.createAccount">Create an account</a>
+          </p>
+          <p class="store-link-row">
+            <a href="forgot-password.html" data-i18n="auth.forgotPassword">Forgot your password?</a>
+          </p>
+        </form>
+      </main>
+    </div>
+
+    <script type="module" src="js/ui/signInPage.js"></script>
+  </body>
+</html>

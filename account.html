@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09090B" />
+    <title data-i18n="meta.account.title">My Account — ROLLA DESSERTS</title>
+    <meta name="description" data-i18n-content="meta.account.description" content="Manage your account details and orders." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              brand: "#E11D48",
+              crimson: "#BE123C",
+              amber: "#F59E0B",
+              ink: "#09090B",
+              card: "#121216",
+              line: "#27272A",
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+              display: ['"Playfair Display"', "Georgia", "serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="css/rolla.css" />
+    <link rel="stylesheet" href="css/store.css" />
+  </head>
+
+  <body class="store-body font-sans text-zinc-50 antialiased">
+    <div class="store-shell">
+      <header class="store-topbar">
+        <a href="index.html" class="store-brand" aria-label="Rolla Desserts home">
+          <span class="store-brand__mark" aria-hidden="true">🍥</span>
+          <span>
+            <span class="store-brand__name">Rolla</span>
+            <span class="store-brand__sub">Desserts</span>
+          </span>
+        </a>
+        <nav class="store-nav" aria-label="Primary">
+          <a href="index.html" data-i18n="common.home">Home</a>
+          <a href="index.html#menu" data-i18n="common.menu">Menu</a>
+          <a href="cart.html" data-i18n="common.cart">Cart</a>
+          <a href="account.html" class="is-active" data-i18n="common.account">Account</a>
+          <a id="ownerNavLink" href="owner.html" hidden data-i18n="common.ownerDashboard"
+            >Owner Dashboard</a
+          >
+          <button type="button" data-lang-toggle data-lang-label>العربية</button>
+        </nav>
+      </header>
+
+      <main id="main">
+        <!-- Signed out -->
+        <section id="signedOut" class="store-card store-card--accent" hidden>
+          <h1 class="store-card__title" data-i18n="auth.signInTitle">Welcome back</h1>
+          <p class="store-card__sub" data-i18n="auth.signInSub">
+            Sign in with your username to see your orders and saved details.
+          </p>
+          <div class="store-actions mt-4">
+            <a href="sign-in.html" class="btn btn-primary btn-sm" data-i18n="common.signIn"
+              >Sign In</a
+            >
+            <a href="sign-up.html" class="btn btn-ghost btn-sm" data-i18n="auth.createAccount"
+              >Create an account</a
+            >
+          </div>
+        </section>
+
+        <!-- Signed in -->
+        <div id="signedIn" hidden>
+          <div class="account-head">
+            <div>
+              <span class="store-eyebrow" data-i18n="common.account">Account</span>
+              <h1 class="store-title" data-i18n="account.title">My Account</h1>
+              <p class="store-sub" data-i18n="account.sub">
+                Your details and the orders placed with this account.
+              </p>
+            </div>
+            <button type="button" id="signOutBtn" class="btn btn-ghost btn-sm" data-i18n="common.signOut">
+              Sign Out
+            </button>
+          </div>
+
+          <div class="store-grid store-grid--split mt-6">
+            <!-- Profile -->
+            <form id="profileForm" class="store-card store-card--accent" novalidate>
+              <h2 class="store-card__title" data-i18n="account.profileTitle">Account details</h2>
+              <p class="store-card__sub" data-i18n="account.profileSub">
+                Keep your delivery information up to date.
+              </p>
+
+              <div class="store-form">
+                <label class="field">
+                  <span data-i18n="auth.username">Username</span>
+                  <input class="input" type="text" id="usernameField" disabled />
+                  <span class="store-hint" data-i18n="auth.usernameHint">
+                    Your username cannot be changed here.
+                  </span>
+                </label>
+                <label class="field">
+                  <span data-i18n="auth.fullName">Full name</span>
+                  <input class="input" type="text" id="fullName" name="fullName" autocomplete="name" />
+                </label>
+                <label class="field">
+                  <span data-i18n="auth.phone">Phone number</span>
+                  <input
+                    class="input"
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    autocomplete="tel"
+                    inputmode="tel"
+                  />
+                </label>
+                <label class="field">
+                  <span data-i18n="cart.address">Delivery address</span>
+                  <input
+                    class="input"
+                    type="text"
+                    id="address"
+                    name="address"
+                    autocomplete="street-address"
+                  />
+                </label>
+                <label class="field">
+                  <span data-i18n="cart.landmark">Building / floor / landmark</span>
+                  <input class="input" type="text" id="landmark" name="landmark" />
+                </label>
+              </div>
+
+              <p id="profileMsg" class="store-success mt-3" role="status"></p>
+              <p id="profileError" class="store-error mt-3" role="alert"></p>
+
+              <button type="submit" id="profileSave" class="btn btn-primary mt-4 w-full">
+                <span data-i18n="common.save">Save changes</span>
+              </button>
+            </form>
+
+            <!-- Orders -->
+            <section class="store-card">
+              <h2 class="store-card__title" data-i18n="account.ordersTitle">Your orders</h2>
+              <p class="store-card__sub" data-i18n="account.ordersSub">
+                Only orders placed while signed in appear here.
+              </p>
+
+              <p id="ordersLoading" class="store-loading" data-i18n="account.loadingOrders">
+                Loading your orders…
+              </p>
+              <p id="ordersError" class="store-error mt-3" role="alert"></p>
+
+              <div id="ordersList" class="order-list"></div>
+
+              <div id="ordersEmpty" class="owner-empty mt-4" hidden>
+                <p class="font-bold text-zinc-300" data-i18n="account.noOrders">No orders yet</p>
+                <p class="mt-1" data-i18n="account.noOrdersText">
+                  When you place an order while signed in, it will appear here with its status.
+                </p>
+                <a href="index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
+                  Browse the menu
+                </a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="js/ui/accountPage.js"></script>
+  </body>
+</html>
