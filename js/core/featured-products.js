@@ -18,5 +18,7 @@ export function selectFeaturedProducts(products, fallbackIds = []) {
   if (featured.length) return featured;
 
   const byId = new Map(visible.map((product) => [String(product.id), product]));
-  return fallbackIds.map((id) => byId.get(String(id))).filter(Boolean);
+  return fallbackIds
+    .map((id) => byId.get(String(id)))
+    .filter((product) => product && product.featured !== false);
 }

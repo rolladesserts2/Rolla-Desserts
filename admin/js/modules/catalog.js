@@ -33,6 +33,7 @@ import {
   createProductImageDataUrl,
   productFitsFirestoreDocument,
 } from './product-image.js';
+import { buildFeaturedProductFields, normalizeAdminProduct } from '../data/product.js';
 import { writeAdminActivity } from './activity-log.js';
 
 const PAGE_SIZE = 10;
@@ -80,31 +81,6 @@ function syncMarker(dish, content) {
   // The owner editor writes the whole document on publish. A product only
   // exists here if it is part of that published document.
   return Boolean(dish && content && dishesOf(content).includes(dish));
-}
-
-function normalizeAdminProduct(product) {
-  const imageValues = [product.img, product.imageUrl, product.imagePath];
-  const embeddedImage = imageValues.find((value) => /^data:image\//i.test(String(value || '')));
-  return {
-    ...product,
-    id: String(product.id || ''),
-    name: product.name && typeof product.name === 'object' ? product.name : { en: product.nameEn || '', ar: product.nameAr || '' },
-    desc: product.desc && typeof product.desc === 'object'
-      ? product.desc
-      : product.description && typeof product.description === 'object'
-        ? product.description
-        : { en: product.descriptionEn || '', ar: product.descriptionAr || '' },
-    category: product.categoryId || product.category || '',
-    img: embeddedImage || product.imagePath || product.imageUrl || product.img || '',
-    price: Number(product.price || 0),
-    available: product.available !== false && product.inStock !== false,
-    visible: product.visible !== false && product.published !== false,
-    availableNow: product.availableNow === true,
-    featured: product.featured === true,
-    featuredOrder: Number.isInteger(Number(product.featuredOrder)) && Number(product.featuredOrder) >= 0
-      ? Number(product.featuredOrder)
-      : 0,
-  };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -735,7 +711,7 @@ export function mountProducts(container, ctx = {}) {
           <input class="admin-input" name="availableQuantity" type="number" min="0" step="1" value="${esc(dish?.availableQuantity ?? '')}" />
           <span class="admin-field__hint">${esc(t('admin.catalog.availableQuantityHint'))}</span>
         </label>
-        <label class="admin-field"><span class="admin-field__label">${esc(t('admin.catalog.featuredOrder'))}</span><input class="admin-input" name="featuredOrder" type="number" min="0" step="1" value="${esc(dish?.featuredOrder ?? 0)}" /><span class="admin-field__hint">${esc(t('admin.catalog.featuredOrderHint'))}</span></label>
+        <label class="admin-field"><span class="admin-field__label">${esc(t('admin.catalog.featuredOrder'))}</span><input class="admin-input" name="featuredOrder" type="number" min="0" step="1" value="${esc(dish?.featuredOrder ?? '')}" /><span class="admin-field__hint">${esc(t('admin.catalog.featuredOrderHint'))}</span></label>
         <p class="admin-alert admin-alert--error" data-product-error role="alert" hidden></p>
       </form>`;
 
@@ -838,7 +814,8 @@ export function mountProducts(container, ctx = {}) {
       const price = Number(data.get('price'));
       const category = String(data.get('category') || '').trim();
       const imagePath = String(data.get('imagePath') || '').trim();
-      const featuredOrder = Number(data.get('featuredOrder'));
+      const featuredOrderValue = String(data.get('featuredOrder') || '').trim();
+      const featuredOrder = featuredOrderValue === '' ? null : Number(featuredOrderValue);
       const availableQuantityValue = String(data.get('availableQuantity') || '').trim();
       const availableQuantity = availableQuantityValue === '' ? null : Number(availableQuantityValue);
       const error = form.querySelector('[data-product-error]');
@@ -865,7 +842,7 @@ export function mountProducts(container, ctx = {}) {
         }
         return;
       }
-      if (data.has('featured') && (!Number.isInteger(featuredOrder) || featuredOrder < 0)) {
+      if (featuredOrder !== null && (!Number.isInteger(featuredOrder) || featuredOrder < 0)) {
         if (error) {
           error.textContent = t('admin.catalog.validationFeaturedOrder');
           error.hidden = false;
@@ -888,9 +865,12 @@ export function mountProducts(container, ctx = {}) {
         inStock: data.has('available'),
         visible: data.has('visible'),
         published: data.has('visible'),
-        featured: data.has('featured'),
-        featuredOrder: data.has('featured') ? featuredOrder : 0,
-        featuredBadge: { en: badgeEn, ar: badgeAr },
+        ...buildFeaturedProductFields({
+          featured: data.has('featured'),
+          featuredOrder: featuredOrderValue,
+          badgeEn,
+          badgeAr,
+        }),
         availableQuantity,
       };
 

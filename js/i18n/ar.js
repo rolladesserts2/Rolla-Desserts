@@ -740,7 +740,7 @@ const ar = {
       categoryReordered: 'تم تحديث ترتيب الفئات.',
       categoryShown: 'أصبحت الفئة ظاهرة مجدداً.',
       categoryHiddenToast: 'تم إخفاء الفئة من المتجر.',
-      saveError: 'تعذّر حفظ المنتج.',
+      saveError: 'لم يتم حفظ المنتج. تحقق من الاتصال وصلاحيات Firestore ثم حاول مجددًا.',
       saved: 'تم تحديث المنتج.',
       created: 'تم إنشاء المنتج.',
       deleteConfirmText: 'هل تريد حذف «{name}»؟ سيؤدي ذلك إلى إزالة هذا المنتج فقط من الكتالوج.',

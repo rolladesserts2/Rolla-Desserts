@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { featuredBadgeText, selectFeaturedProducts } from '../../js/core/featured-products.js';
+import { normalizePublicCatalog } from '../../js/core/public-catalog.js';
 
 test('featured product badge text overrides the slide copy with localized fallback', () => {
   const product = { featuredBadge: { en: 'House favorite', ar: 'مفضلنا' } };
@@ -34,4 +35,24 @@ test('the current slider items are used when no product is featured', () => {
     { id: 'unselected', visible: true },
   ], ['hidden', 'first', 'missing']);
   assert.deepEqual(selected.map((product) => product.id), ['first']);
+});
+
+test('an explicitly unfeatured Firestore product is not revived by static slider fallback', () => {
+  const selected = selectFeaturedProducts([
+    { id: 'unfeatured-static-item', featured: false, visible: true },
+    { id: 'unspecified-static-item', visible: true },
+  ], ['unfeatured-static-item', 'unspecified-static-item']);
+
+  assert.deepEqual(selected.map((product) => product.id), ['unspecified-static-item']);
+});
+
+test('public catalog normalization returns localized categories and featured Firestore products', () => {
+  const catalog = normalizePublicCatalog(
+    [{ id: 'first', name: { en: 'First', ar: 'الأول' }, featured: true, categoryId: 'rolls' }],
+    [{ id: 'rolls', name: { en: 'Rolls', ar: 'رولات' }, tagline: { en: 'Soft', ar: 'طرية' } }],
+  );
+
+  assert.deepEqual(catalog.categories[0].name, { en: 'Rolls', ar: 'رولات' });
+  assert.deepEqual(catalog.dishes.map((product) => product.id), ['first']);
+  assert.equal(catalog.dishes[0].featured, true);
 });
