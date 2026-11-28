@@ -45,6 +45,54 @@ test('root favicon fallback matches the branded icon', () => {
   assert.deepEqual(readFileSync(resolve('favicon.ico')), readFileSync(resolve('assets/brand/favicon.ico')));
 });
 
+test('favicon images are resized from the supplied logo for each declared size', () => {
+  const pngSizes = [
+    ['assets/brand/favicon-16x16.png', 16],
+    ['assets/brand/favicon-32x32.png', 32],
+    ['assets/brand/apple-touch-icon.png', 180],
+    ['assets/brand/android-chrome-192x192.png', 192],
+    ['assets/brand/android-chrome-512x512.png', 512],
+  ];
+
+  for (const [file, size] of pngSizes) {
+    const image = readFileSync(resolve(file));
+    assert.equal(image.toString('hex', 0, 8), '89504e470d0a1a0a', `${file} is a PNG`);
+    assert.equal(image.readUInt32BE(16), size, `${file} width`);
+    assert.equal(image.readUInt32BE(20), size, `${file} height`);
+  }
+});
+
+test('public page headers use the supplied logo without changing the existing brand text', () => {
+  const pages = [
+    'index.html',
+    'ar.html',
+    'menu.html',
+    'menu-ar.html',
+    'available.html',
+    'available-ar.html',
+  ];
+
+  for (const page of pages) {
+    const html = readFileSync(resolve(page), 'utf8');
+    const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] || '';
+    assert.match(header, /src="assets\/brand\/rolla-logo\.jpg"/, `${page} header logo`);
+    assert.match(header, /Rolla|رولا/, `${page} header brand text`);
+  }
+
+  for (const page of [
+    'account.html',
+    'cart.html',
+    'forgot-password.html',
+    'owner.html',
+    'sign-in.html',
+    'sign-up.html',
+  ]) {
+    const html = readFileSync(resolve(page), 'utf8');
+    const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] || '';
+    assert.match(header, /<img class="store-brand__mark" src="assets\/brand\/rolla-logo\.jpg"/, `${page} header logo`);
+  }
+});
+
 test('only the home pages include the hero intro tagline', () => {
   assert.match(readFileSync(resolve('index.html'), 'utf8'), /Because Every Celebration Deserves Something Sweet/);
   assert.match(readFileSync(resolve('ar.html'), 'utf8'), /لأن كل احتفال يستحق شيئًا حلوًا/);

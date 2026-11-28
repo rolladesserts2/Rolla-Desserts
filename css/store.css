@@ -47,13 +47,10 @@
 }
 
 .store-brand__mark {
-  display: grid;
-  place-items: center;
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 0.75rem;
-  background: linear-gradient(135deg, var(--brand), var(--crimson));
-  font-size: 1rem;
+  object-fit: cover;
   box-shadow: 0 10px 24px -12px rgba(225, 29, 72, 0.9);
 }
 
