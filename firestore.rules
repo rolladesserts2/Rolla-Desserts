@@ -1,0 +1,264 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function activeOwner() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner'
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true;
+    }
+
+    function isOwner() {
+      return signedIn() && (
+        request.auth.token.owner == true ||
+        request.auth.token.admin == true ||
+        (exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+         && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner'
+         && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true)
+      );
+    }
+
+    function validOrderLocation(location) {
+      return location is map
+        && location.keys().hasOnly(['lat', 'lng', 'accuracy'])
+        && location.keys().hasAll(['lat', 'lng', 'accuracy'])
+        && location.lat is number
+        && location.lat >= -90
+        && location.lat <= 90
+        && location.lng is number
+        && location.lng >= -180
+        && location.lng <= 180
+        && location.accuracy is number
+        && location.accuracy >= 0;
+    }
+
+    function validOrderCustomer(customer) {
+      return customer is map
+        && customer.keys().hasOnly(['fullName', 'phone', 'address', 'landmark', 'notes', 'location'])
+        && customer.keys().hasAll(['fullName', 'phone', 'address', 'landmark', 'notes'])
+        && customer.fullName is string
+        && customer.phone is string
+        && customer.address is string
+        && customer.landmark is string
+        && customer.notes is string
+        && (!('location' in customer) || validOrderLocation(customer.location));
+    }
+
+    function validOrder(data) {
+      return data.keys().hasOnly([
+          'reference', 'status', 'userId', 'customer', 'items', 'subtotal',
+          'total', 'currency', 'paymentMethod', 'channel', 'locale',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'reference', 'status', 'userId', 'customer', 'items', 'subtotal',
+          'total', 'currency', 'paymentMethod', 'channel', 'locale',
+          'createdAt', 'updatedAt'
+        ])
+        && data.reference is string
+        && data.reference.size() > 0
+        && data.reference.size() <= 40
+        && data.status == 'pending'
+        && (data.userId == null || (signedIn() && data.userId == request.auth.uid))
+        && validOrderCustomer(data.customer)
+        && data.items is list
+        && data.items.size() > 0
+        && data.subtotal is number
+        && data.subtotal >= 0
+        && data.total is number
+        && data.total == data.subtotal
+        && data.currency == 'EGP'
+        && data.paymentMethod == 'confirm-with-team'
+        && data.channel == 'website'
+        && data.locale in ['ar', 'en']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validContactMessage(data) {
+      return data.keys().hasOnly(['name', 'phone', 'message', 'createdAt'])
+        && data.keys().hasAll(['name', 'phone', 'message', 'createdAt'])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 80
+        && data.phone is string
+        && data.phone.matches('^[+0-9() .-]{7,25}$')
+        && data.phone.matches('.*[0-9].*')
+        && data.message is string
+        && data.message.size() > 0
+        && data.message.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    function validVideoUrl(value) {
+      return value is string
+        && value.matches('^https://(www\\.)?(youtube\\.com|youtu\\.be|tiktok\\.com|instagram\\.com)/.+$');
+    }
+
+    function validGallery(data) {
+      return data.keys().hasOnly([
+          'type', 'image', 'videoUrl', 'caption', 'visible', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'type', 'image', 'videoUrl', 'caption', 'visible', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.type in ['photo', 'video']
+        && data.image is string
+        && data.videoUrl is string
+        && (
+          (data.type == 'photo'
+            && data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$')
+            && data.videoUrl == '')
+          ||
+          (data.type == 'video'
+            && data.image == ''
+            && validVideoUrl(data.videoUrl))
+        )
+        && data.image.size() <= 819200
+        && data.caption is map
+        && data.caption.keys().hasOnly(['en', 'ar'])
+        && data.caption.keys().hasAll(['en', 'ar'])
+        && data.caption.en is string
+        && data.caption.en.size() > 0
+        && data.caption.en.size() <= 120
+        && data.caption.ar is string
+        && data.caption.ar.size() > 0
+        && data.caption.ar.size() <= 120
+        && data.visible is bool
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validReview(data) {
+      return data.keys().hasOnly(['name', 'rating', 'text', 'status', 'createdAt'])
+        && data.keys().hasAll(['name', 'rating', 'text', 'status', 'createdAt'])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 80
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.text is string
+        && data.text.size() > 0
+        && data.text.size() <= 1000
+        && data.status == 'pending'
+        && data.createdAt is timestamp;
+    }
+
+    function validActivityLog(data) {
+      return data.keys().hasOnly([
+          'actorId', 'actorName', 'type', 'targetId', 'description', 'createdAt'
+        ])
+        && data.keys().hasAll([
+          'actorId', 'actorName', 'type', 'targetId', 'description', 'createdAt'
+        ])
+        && data.actorId == request.auth.uid
+        && data.actorName is string
+        && data.actorName.size() > 0
+        && data.actorName.size() <= 100
+        && data.type in [
+          'product.created', 'product.edited', 'product.deleted',
+          'order.statusChanged', 'settings.saved',
+          'gallery.created', 'gallery.edited', 'gallery.visibilityChanged',
+          'gallery.reordered', 'gallery.deleted'
+        ]
+        && data.targetId is string
+        && data.targetId.size() <= 120
+        && data.description is string
+        && data.description.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
+    match /adminUsers/{uid} {
+      allow read: if isOwner();
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read, update: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    match /orders/{id} {
+      allow create: if validOrder(request.resource.data);
+      allow get, list: if activeOwner();
+      allow update: if activeOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'updatedBy', 'updatedAt', 'statusHistory'
+        ])
+        && request.resource.data.status in [
+          'pending', 'confirmed', 'preparing', 'out-for-delivery', 'delivered', 'cancelled'
+        ]
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.statusHistory is list;
+      allow delete: if false;
+    }
+
+    match /storeSettings/{docId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isOwner();
+      allow delete: if false;
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update: if isOwner();
+      allow delete: if false;
+    }
+
+    match /gallery/{itemId} {
+      allow get, list: if isOwner() || resource.data.visible == true;
+      allow create: if isOwner() && validGallery(request.resource.data);
+      allow update: if isOwner()
+        && validGallery(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner();
+    }
+
+    match /messages/{messageId} {
+      allow create: if validContactMessage(request.resource.data);
+      allow get, list: if isOwner();
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'updatedAt'])
+        && request.resource.data.isRead is bool
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isOwner();
+    }
+
+    match /activityLogs/{entryId} {
+      allow get, list: if isOwner();
+      allow create: if isOwner() && validActivityLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /reviews/{reviewId} {
+      allow get, list: if isOwner() || resource.data.status == 'approved';
+      allow create: if validReview(request.resource.data);
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'reviewedBy', 'reviewedAt', 'updatedAt'
+        ])
+        && request.resource.data.status in ['approved', 'hidden']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isOwner();
+    }
+  }
+}

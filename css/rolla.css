@@ -1994,3 +1994,139 @@ select.input {
     display: none;
   }
 }
+/* Chef's Work */
+.chef-work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.chef-work-card {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+  background: #121216;
+  color: #fff;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chef-work-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 250ms ease;
+}
+
+.chef-work-card:hover img {
+  transform: scale(1.035);
+}
+
+.chef-work-card__caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2rem 1rem 0.85rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+.chef-work-card--video {
+  background: radial-gradient(circle at center, rgba(225, 29, 72, 0.34), transparent 50%), #121216;
+}
+
+.chef-work-card__play {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(225, 29, 72, 0.88);
+  padding-inline-start: 0.2rem;
+  font-size: 1.15rem;
+}
+
+.chef-work-dialog {
+  width: min(94vw, 58rem);
+  max-width: none;
+  max-height: 92vh;
+  padding: 0;
+  overflow: visible;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 1rem;
+  background: #09090b;
+  color: #fff;
+}
+
+.chef-work-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.84);
+  backdrop-filter: blur(0.35rem);
+}
+
+.chef-work-dialog__panel {
+  position: relative;
+  display: grid;
+  max-height: 92vh;
+  place-items: center;
+  padding: 1rem;
+}
+
+.chef-work-dialog__panel > img {
+  max-width: 100%;
+  max-height: calc(92vh - 4rem);
+  object-fit: contain;
+}
+
+.chef-work-dialog__panel > iframe {
+  width: min(100%, 52rem);
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000;
+}
+
+.chef-work-dialog__panel > p {
+  width: 100%;
+  margin: 0.75rem 0 0;
+  color: #d4d4d8;
+  text-align: center;
+}
+
+.chef-work-dialog__close {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 1.5rem;
+  inset-inline-end: 1.5rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  background: rgba(9, 9, 11, 0.8);
+  color: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.chef-work-error {
+  color: #a1a1aa;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 40rem) {
+  .chef-work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .chef-work-dialog__panel {
+    padding: 0.55rem;
+  }
+}
