@@ -45,12 +45,12 @@ test('root favicon fallback matches the branded icon', () => {
   assert.deepEqual(readFileSync(resolve('favicon.ico')), readFileSync(resolve('assets/brand/favicon.ico')));
 });
 
-test('English and Arabic hero taglines match the new copy', () => {
-  for (const page of ['index.html', 'menu.html', 'available.html']) {
-    assert.match(readFileSync(resolve(page), 'utf8'), /Because Every Celebration Deserves Something Sweet/);
-  }
-  for (const page of ['ar.html', 'menu-ar.html', 'available-ar.html']) {
-    assert.match(readFileSync(resolve(page), 'utf8'), /لأن كل احتفال يستحق شيئًا حلوًا/);
+test('only the home pages include the hero intro tagline', () => {
+  assert.match(readFileSync(resolve('index.html'), 'utf8'), /Because Every Celebration Deserves Something Sweet/);
+  assert.match(readFileSync(resolve('ar.html'), 'utf8'), /لأن كل احتفال يستحق شيئًا حلوًا/);
+  for (const page of ['menu.html', 'menu-ar.html', 'available.html', 'available-ar.html']) {
+    const html = readFileSync(resolve(page), 'utf8');
+    assert.doesNotMatch(html, /Because Every Celebration Deserves Something Sweet|لأن كل احتفال يستحق شيئًا حلوًا/);
   }
 });
 
