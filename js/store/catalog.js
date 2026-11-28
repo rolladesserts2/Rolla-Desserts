@@ -26,7 +26,8 @@ export function normalizePublicProduct(raw) {
     ingredients: localized(raw.ingredients),
     category: raw.categoryId || raw.category || '',
     price: Number(raw.price || 0),
-    img: raw.imagePath || raw.imageUrl || raw.img || '',
+    img: [raw.img, raw.imageUrl, raw.imagePath].find((value) => /^data:image\//i.test(String(value || '')))
+      || raw.imagePath || raw.imageUrl || raw.img || '',
     img2: raw.imagePath2 || raw.imageUrl2 || raw.img2 || '',
     available: raw.available !== false && raw.inStock !== false,
     visible: raw.visible !== false && raw.published !== false,

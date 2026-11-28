@@ -195,6 +195,52 @@ html[dir="rtl"] .admin-pager .admin-icon {
   grid-column: 1 / -1;
 }
 
+.admin-image-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  min-height: 3.5rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px dashed var(--a-line-strong);
+  border-radius: 0.7rem;
+  color: var(--a-subtle);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.admin-image-upload.is-dragging,
+.admin-image-upload:focus-visible {
+  border-color: var(--a-gold);
+  background: var(--a-bg-soft);
+  outline: none;
+}
+
+.admin-image-upload__input {
+  display: none;
+}
+
+.admin-image-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  min-height: 5rem;
+  padding: 0.65rem 0;
+  color: var(--a-subtle);
+  font-size: 0.72rem;
+}
+
+.admin-image-preview img {
+  display: block;
+  width: 7rem;
+  height: 5rem;
+  object-fit: contain;
+  border: 1px solid var(--a-line);
+  border-radius: 0.5rem;
+  background: var(--a-bg-soft);
+}
+
 .admin-product-form__flags {
   display: flex;
   flex-wrap: wrap;

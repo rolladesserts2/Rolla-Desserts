@@ -122,9 +122,10 @@ These require the owner's approval and are **not** changed by the dashboard:
 2. **Contact messages have no write path** — no page currently creates a
    `messages` document (the contact block hands off to WhatsApp). Module 07
    needs an approved storefront contact form before it can show real messages.
-3. **Image uploads** — Firebase Storage is not configured, so gallery and
-   product image uploads will need an approved Storage setup (hosted URLs work
-   today).
+3. **Gallery image uploads** — Firebase Storage is not configured, so gallery
+   uploads still need an approved Storage setup. The product editor instead
+   embeds resized JPEG data URLs in each Firestore product document and blocks
+   saves above its conservative 800 KiB document-size limit.
 
 ## Safety notes
 

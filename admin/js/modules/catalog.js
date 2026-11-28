@@ -23,6 +23,10 @@ import {
   productsRef,
   updateDocument,
 } from '../../../js/core/firestore.js';
+import {
+  createProductImageDataUrl,
+  productFitsFirestoreDocument,
+} from './product-image.js';
 
 const PAGE_SIZE = 10;
 const PAGE_SIZES = [10, 25, 50];
@@ -61,6 +65,8 @@ function syncMarker(dish, content) {
 }
 
 function normalizeAdminProduct(product) {
+  const imageValues = [product.img, product.imageUrl, product.imagePath];
+  const embeddedImage = imageValues.find((value) => /^data:image\//i.test(String(value || '')));
   return {
     ...product,
     id: String(product.id || ''),
@@ -71,7 +77,7 @@ function normalizeAdminProduct(product) {
         ? product.description
         : { en: product.descriptionEn || '', ar: product.descriptionAr || '' },
     category: product.categoryId || product.category || '',
-    img: product.imagePath || product.imageUrl || product.img || '',
+    img: embeddedImage || product.imagePath || product.imageUrl || product.img || '',
     price: Number(product.price || 0),
     available: product.available !== false && product.inStock !== false,
     visible: product.visible !== false && product.published !== false,
@@ -535,7 +541,9 @@ export function mountProducts(container, ctx = {}) {
     const nameAr = dish?.name?.ar || '';
     const descEn = dish?.desc?.en || dish?.description?.en || '';
     const descAr = dish?.desc?.ar || dish?.description?.ar || '';
-    const image = dish?.img || dish?.imagePath || dish?.imageUrl || '';
+    const initialDataUrl = /^data:image\//i.test(String(dish?.img || '')) ? dish.img : '';
+    const initialPath = dish?.imagePath || (initialDataUrl ? '' : dish?.imageUrl || dish?.img || '');
+    let imageDataUrl = initialDataUrl;
     const categoryOptions = categories().map((category) =>
       `<option value="${esc(category.id)}"${String(dish?.category || '') === String(category.id) ? ' selected' : ''}>${esc(localeName(category.name) || category.id)}</option>`,
     ).join('');
@@ -569,19 +577,29 @@ export function mountProducts(container, ctx = {}) {
               <option value="">${esc(t('admin.catalog.selectCategory'))}</option>${categoryOptions}
             </select>
           </label>
-          <label class="admin-field admin-product-form__wide">
-            <span class="admin-field__label">${esc(t('admin.catalog.imagePath'))}</span>
-            <input class="admin-input" name="image" value="${esc(image)}" placeholder="assets/images/rolla/example.jpg" />
+          <div class="admin-field admin-product-form__wide">
+            <span class="admin-field__label">${esc(t('admin.catalog.imageUploadLabel'))}</span>
+            <div class="admin-image-upload" data-image-drop role="group" aria-label="${esc(t('admin.catalog.imageDrop'))}">
+              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-image-upload>${esc(t('admin.catalog.uploadImage'))}</button>
+              <span>${esc(t('admin.catalog.imageDrop'))}</span>
+              <input class="admin-image-upload__input" type="file" accept="image/*" data-image-file tabindex="-1" aria-hidden="true" />
+            </div>
+            <div class="admin-image-preview" data-product-preview>
+              ${imageDataUrl ? `<img src="${esc(imageDataUrl)}" alt="" />` : `<span>${esc(t('admin.catalog.noImage'))}</span>`}
+              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-image-remove${imageDataUrl ? '' : ' hidden'}>${esc(t('admin.catalog.removeImage'))}</button>
+            </div>
+            <p class="admin-alert admin-alert--error" data-image-error role="alert" hidden></p>
+            <label class="admin-field">
+              <span class="admin-field__label">${esc(t('admin.catalog.imagePath'))}</span>
+              <input class="admin-input" name="imagePath" value="${esc(initialPath)}" placeholder="assets/images/rolla/example.jpg" />
+            </label>
             <span class="admin-field__hint">${esc(t('admin.catalog.imageHint'))}</span>
-          </label>
+          </div>
         </div>
         <div class="admin-product-form__flags">
           <label class="admin-check"><input type="checkbox" name="available"${isAvailable(dish || {}) ? ' checked' : ''} /> ${esc(t('admin.catalog.available'))}</label>
           <label class="admin-check"><input type="checkbox" name="visible"${isVisible(dish || {}) ? ' checked' : ''} /> ${esc(t('admin.catalog.visible'))}</label>
           <label class="admin-check"><input type="checkbox" name="featured"${dish?.featured === true ? ' checked' : ''} /> ${esc(t('admin.featured'))}</label>
-        </div>
-        <div class="admin-product-preview" data-product-preview>
-          ${image ? `<img src="${esc(image)}" alt="" />` : `<span>${esc(t('admin.catalog.noImage'))}</span>`}
         </div>
         <p class="admin-alert admin-alert--error" data-product-error role="alert" hidden></p>
       </form>`;
@@ -596,17 +614,85 @@ export function mountProducts(container, ctx = {}) {
     });
 
     const form = container.ownerDocument.querySelector('#productEditorForm');
-    const imageInput = form?.elements.namedItem('image');
+    const imagePathInput = form?.elements.namedItem('imagePath');
     const preview = form?.querySelector('[data-product-preview]');
-    imageInput?.addEventListener('input', () => {
-      const value = String(imageInput.value || '').trim();
-      if (preview) preview.innerHTML = value
+    const imageInput = form?.querySelector('[data-image-file]');
+    const uploadButton = form?.querySelector('[data-image-upload]');
+    const dropTarget = form?.querySelector('[data-image-drop]');
+    const imageError = form?.querySelector('[data-image-error]');
+    const renderPreview = () => {
+      const value = imageDataUrl || String(imagePathInput?.value || '').trim();
+      if (preview) preview.innerHTML = `${value
         ? `<img src="${esc(value)}" alt="" />`
-        : `<span>${esc(t('admin.catalog.noImage'))}</span>`;
+        : `<span>${esc(t('admin.catalog.noImage'))}</span>`}
+        <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-image-remove${imageDataUrl ? '' : ' hidden'}>${esc(t('admin.catalog.removeImage'))}</button>`;
+      preview?.querySelector('[data-image-remove]')?.addEventListener('click', () => {
+        imageTask += 1;
+        imageProcessing = false;
+        if (submitButton) submitButton.disabled = false;
+        imageDataUrl = '';
+        renderPreview();
+      });
+    };
+    imagePathInput?.addEventListener('input', renderPreview);
+    uploadButton?.addEventListener('click', () => imageInput?.click());
+    let imageTask = 0;
+    let imageProcessing = false;
+    const submitButton = form?.ownerDocument.querySelector('[type="submit"][form="productEditorForm"]');
+    const processImage = async (file) => {
+      if (!file) return;
+      const task = ++imageTask;
+      imageProcessing = true;
+      if (submitButton) submitButton.disabled = true;
+      if (imageError) imageError.hidden = true;
+      try {
+        const dataUrl = await createProductImageDataUrl(file);
+        if (task === imageTask) {
+          imageDataUrl = dataUrl;
+          renderPreview();
+        }
+      } catch {
+        if (task === imageTask && imageError) {
+          imageError.textContent = t('admin.catalog.validationImage');
+          imageError.hidden = false;
+        }
+      } finally {
+        if (task === imageTask) {
+          imageProcessing = false;
+          if (submitButton) submitButton.disabled = false;
+        }
+      }
+    };
+
+    imageInput?.addEventListener('change', () => {
+      processImage(imageInput.files?.[0]);
+      imageInput.value = '';
     });
+    dropTarget?.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      dropTarget.classList.add('is-dragging');
+    });
+    dropTarget?.addEventListener('dragleave', (event) => {
+      if (!dropTarget.contains(event.relatedTarget)) dropTarget.classList.remove('is-dragging');
+    });
+    dropTarget?.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dropTarget.classList.remove('is-dragging');
+      processImage(event.dataTransfer?.files?.[0]);
+    });
+    form?.addEventListener('paste', (event) => {
+      const imageItem = Array.from(event.clipboardData?.items || []).find((item) => item.type.startsWith('image/'));
+      const file = imageItem?.getAsFile();
+      if (file) {
+        event.preventDefault();
+        processImage(file);
+      }
+    });
+    renderPreview();
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (imageProcessing) return;
       const data = new FormData(form);
       const nameEn = String(data.get('nameEn') || '').trim();
       const nameAr = String(data.get('nameAr') || '').trim();
@@ -614,7 +700,7 @@ export function mountProducts(container, ctx = {}) {
       const descAr = String(data.get('descAr') || '').trim();
       const price = Number(data.get('price'));
       const category = String(data.get('category') || '').trim();
-      const imagePath = String(data.get('image') || '').trim();
+      const imagePath = String(data.get('imagePath') || '').trim();
       const error = form.querySelector('[data-product-error]');
 
       if (!nameEn || !nameAr || !category || !Number.isFinite(price) || price < 0) {
@@ -632,6 +718,7 @@ export function mountProducts(container, ctx = {}) {
         return;
       }
 
+      const image = imageDataUrl || imagePath;
       const payload = {
         name: { en: nameEn, ar: nameAr },
         desc: { en: descEn, ar: descAr },
@@ -641,7 +728,7 @@ export function mountProducts(container, ctx = {}) {
         categoryId: category,
         imagePath,
         imageUrl: imagePath,
-        img: imagePath,
+        img: image,
         available: data.has('available'),
         inStock: data.has('available'),
         visible: data.has('visible'),
@@ -649,6 +736,14 @@ export function mountProducts(container, ctx = {}) {
         featured: data.has('featured'),
         featuredOrder: data.has('featured') ? (dish?.featuredOrder || 0) : 0,
       };
+
+      if (!productFitsFirestoreDocument(editing ? dish : null, payload, editing ? dish.id : null)) {
+        if (error) {
+          error.textContent = t('admin.catalog.validationSize');
+          error.hidden = false;
+        }
+        return;
+      }
 
       try {
         if (editing) await updateDocument(productsRef, dish.id, payload);
