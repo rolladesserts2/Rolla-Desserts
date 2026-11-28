@@ -10,6 +10,7 @@ import {
   getAllProducts,
   getAvailableProducts,
   getFeaturedProducts,
+  getCategories,
   filterProducts,
   sortProducts,
   setFirestoreCatalog,
@@ -151,12 +152,17 @@ function buildCategoryTabs() {
   allTab.setAttribute('data-category', 'all');
   allTab.innerHTML = '<span>' + esc(state.ui.menuAll || 'All') + '</span>';
 
-  const categories = products
+  const productCategories = products
     .map((p) => p.category)
     .filter((c, i, a) => a.indexOf(c) === i);
 
   const orderedCategories = ['rolls', 'pancakes', 'crepes', 'waffles', 'shakes'];
-  categories.sort((a, b) => orderedCategories.indexOf(a) - orderedCategories.indexOf(b));
+  const configuredCategories = getCategories()
+    .map((category) => category.id)
+    .filter((categoryId) => productCategories.includes(categoryId));
+  const categories = configuredCategories.length
+    ? [...configuredCategories, ...productCategories.filter((categoryId) => !configuredCategories.includes(categoryId))]
+    : productCategories.sort((a, b) => orderedCategories.indexOf(a) - orderedCategories.indexOf(b));
 
   categories.forEach((cat) => {
     const tab = document.createElement('button');
@@ -165,7 +171,8 @@ function buildCategoryTabs() {
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-selected', 'false');
     tab.setAttribute('data-category', cat);
-    const label = state.ui['menu' + cat.charAt(0).toUpperCase() + cat.slice(1)] || cat;
+    const category = getCategories().find((entry) => entry.id === cat);
+    const label = category?.name?.[lang] || state.ui['menu' + cat.charAt(0).toUpperCase() + cat.slice(1)] || cat;
     tab.innerHTML = '<span>' + esc(label) + '</span>';
     tabsWrap.appendChild(tab);
   });

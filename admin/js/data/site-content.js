@@ -1,13 +1,12 @@
 /**
  * ROLLA DESSERTS — published site content for the admin dashboard.
  *
- * The public storefront reads `storeSettings/site`. Products and categories in
- * the admin are therefore read from that same document, never from a private
- * list, so what an admin sees is exactly what customers get.
+ * The storefront reads the approved `products` and `categories` collections.
+ * These selectors remain available for the admin module's normalized view
+ * model and never perform Firestore reads or writes themselves.
  *
- * Reads are plain Firestore reads. Writes are opt-in: this module only exposes
- * the helpers, and no admin screen calls them until the publish rules are
- * approved and deployed.
+ * Site content helpers remain read-only; catalogue writes use the dedicated
+ * Firestore collection helpers.
  */
 
 import {

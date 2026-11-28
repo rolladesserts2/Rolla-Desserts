@@ -185,6 +185,25 @@ export async function isOwner(user = auth.currentUser) {
   }
 }
 
+export async function isOwnerAccount(user = auth.currentUser) {
+  if (!user) return false;
+  try {
+    const token = await user.getIdTokenResult();
+    if (token.claims?.owner === true) return true;
+  } catch {
+    /* Check the trusted adminUsers document if token claims are unavailable. */
+  }
+
+  try {
+    const snap = await getDoc(doc(db, 'adminUsers', user.uid));
+    if (!snap.exists()) return false;
+    const data = snap.data() || {};
+    return data.active !== false && data.role === 'owner';
+  } catch {
+    return false;
+  }
+}
+
 function toMillis(value) {
   if (!value) return 0;
   if (typeof value.toMillis === 'function') return value.toMillis();

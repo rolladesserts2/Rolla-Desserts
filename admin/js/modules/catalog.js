@@ -1,10 +1,8 @@
 /**
  * ROLLA DESSERTS — admin modules 02 & 03 (Products, Categories).
  *
- * Both screens read the published store content (storeSettings/site), so they
- * always match what the storefront shows. Nothing here is editable in this
- * stage: products and categories are changed in the approved owner editor and
- * published, which is the single path customers ever see.
+ * The products and categories screens read and edit their Firestore
+ * collections. The public storefront consumes the same records.
  */
 
 import {
@@ -15,14 +13,21 @@ import {
   visibleDishesOf,
 } from '../data/site-content.js';
 import { formatCurrency, formatDate, formatNumber, t } from '../i18n-admin.js';
-import { emptyState, errorState, esc, icon, openDialog } from '../components/ui.js';
+import { emptyState, errorState, esc, icon, openDialog, showToast } from '../components/ui.js';
 import {
   categoriesRef,
   createDocument,
+  getDocument,
   getCollection,
   productsRef,
   updateDocument,
+  writeDocuments,
 } from '../../../js/core/firestore.js';
+import {
+  loadBundledCatalog,
+  mapBundledCatalog,
+  planCatalogImport,
+} from '../data/bundled-catalog.js';
 import {
   createProductImageDataUrl,
   productFitsFirestoreDocument,
@@ -31,6 +36,17 @@ import {
 const PAGE_SIZE = 10;
 const PAGE_SIZES = [10, 25, 50];
 const SORT_OPTIONS = ['featured', 'name', 'priceAsc', 'priceDesc', 'newest'];
+
+function categoryOrder(category) {
+  const order = Number(category?.sortOrder);
+  return Number.isFinite(order) ? order : 0;
+}
+
+function orderedCategories(categories) {
+  return [...categories].sort(
+    (a, b) => categoryOrder(a) - categoryOrder(b) || String(a.id).localeCompare(String(b.id)),
+  );
+}
 
 function localeName(value) {
   if (!value || typeof value !== 'object') return '';
@@ -115,10 +131,10 @@ function createCatalogStore(ctx) {
       ]);
       if (run !== load.requestId) return;
       state.products = products.map(normalizeAdminProduct);
-      state.categories = categories.map((category) => ({
+      state.categories = orderedCategories(categories.map((category) => ({
         ...category,
         id: String(category.id || ''),
-      }));
+      })));
       state.content = {
         dishes: state.products,
         categories: state.categories,
@@ -190,6 +206,9 @@ export function mountProducts(container, ctx = {}) {
     pageSize: PAGE_SIZE,
     focusId: null,
   };
+  let importStatus = '';
+  let importStatusError = false;
+  let importBusy = false;
 
   const categories = () => categoriesOf(store.state.content);
   const dishes = () => dishesOf(store.state.content);
@@ -276,8 +295,73 @@ export function mountProducts(container, ctx = {}) {
           <button class="admin-btn admin-btn--primary admin-btn--sm" type="button" data-product-add>
             ${icon('i-edit')} ${esc(t('admin.addProduct'))}
           </button>
+          ${
+            ctx.canImportCatalogue === true
+              ? `<button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-catalog-import${importBusy || store.state.loading || store.state.error ? ' disabled' : ''}>
+                  ${esc(t('admin.catalog.importButton'))}
+                </button>`
+              : ''
+          }
         </div>
-      </section>`;
+      </section>
+      ${
+        ctx.canImportCatalogue === true && importStatus
+          ? `<p class="admin-catalog-import-status${importStatusError ? ' is-error' : ''}" role="status" aria-live="polite">${esc(importStatus)}</p>`
+          : ''
+      }`;
+  }
+
+  async function importBundledCatalogue() {
+    if (ctx.canImportCatalogue !== true || importBusy) return;
+    importBusy = true;
+    importStatusError = false;
+    importStatus = t('admin.catalog.importLoading');
+    render();
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+
+    try {
+      const catalog = mapBundledCatalog(await loadBundledCatalog());
+      const total = catalog.categories.length + catalog.products.length;
+      importStatus = t('admin.catalog.importChecking', { count: formatNumber(total) });
+      render();
+      await new Promise((resolve) => window.requestAnimationFrame(resolve));
+
+      const [existingCategories, existingProducts] = await Promise.all([
+        Promise.all(catalog.categories.map(({ id }) => getDocument(categoriesRef, id))),
+        Promise.all(catalog.products.map(({ id }) => getDocument(productsRef, id))),
+      ]);
+      const plan = planCatalogImport(
+        catalog,
+        catalog.categories.filter((_, index) => existingCategories[index]).map(({ id }) => id),
+        catalog.products.filter((_, index) => existingProducts[index]).map(({ id }) => id),
+      );
+      const writeCount = plan.categories.length + plan.products.length;
+
+      if (writeCount) {
+        importStatus = t('admin.catalog.importWriting', { count: formatNumber(writeCount) });
+        render();
+        await new Promise((resolve) => window.requestAnimationFrame(resolve));
+        await writeDocuments([
+          ...plan.categories.map(({ id, data }) => ({ type: 'set', collectionRef: categoriesRef, id, data })),
+          ...plan.products.map(({ id, data }) => ({ type: 'set', collectionRef: productsRef, id, data })),
+        ]);
+      }
+
+      importStatus = t('admin.catalog.importResult', {
+        categories: formatNumber(plan.categories.length),
+        products: formatNumber(plan.products.length),
+        skipped: formatNumber(plan.skippedCategories + plan.skippedProducts),
+      });
+      render();
+      await store.load();
+    } catch (error) {
+      importStatusError = true;
+      importStatus = `${t('admin.catalog.importError')}${error?.code ? ` (${error.code})` : ''}`;
+      render();
+    } finally {
+      importBusy = false;
+      render();
+    }
   }
 
   function filtersMarkup() {
@@ -926,6 +1010,11 @@ export function mountProducts(container, ctx = {}) {
         return;
       }
 
+      if (event.target.closest('[data-catalog-import]')) {
+        importBundledCatalogue();
+        return;
+      }
+
       const button = event.target.closest('[data-dish-id]');
       if (button) {
         const dish = dishById(store.state.content, button.dataset.dishId);
@@ -962,6 +1051,7 @@ export function mountCategories(container, ctx = {}) {
   const store = createCatalogStore(ctx);
   const listeners = new AbortController();
   const view = { query: '' };
+  let categoryBusy = false;
 
   function rows() {
     const list = categoriesOf(store.state.content);
@@ -1001,11 +1091,15 @@ export function mountCategories(container, ctx = {}) {
           <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-cat-refresh>
             ${icon('i-refresh')} ${esc(t('admin.refresh'))}
           </button>
+          <button class="admin-btn admin-btn--primary admin-btn--sm" type="button" data-cat-add${store.state.loading || !store.state.content || categoryBusy ? ' disabled' : ''}>
+            ${icon('i-edit')} ${esc(t('admin.catalog.categoryAdd'))}
+          </button>
         </div>
       </section>`;
   }
 
   function gridMarkup() {
+    const allCategories = orderedCategories(categoriesOf(store.state.content));
     const list = rows();
     const totals = counts();
     const dishes = dishesOf(store.state.content);
@@ -1033,6 +1127,7 @@ export function mountCategories(container, ctx = {}) {
 
     const cards = list
       .map((category) => {
+        const orderIndex = allCategories.findIndex((entry) => entry.id === category.id);
         const total = totals.get(category.id) || 0;
         const shown = dishes.filter(
           (dish) => dish.category === category.id && dish.visible !== false,
@@ -1043,13 +1138,14 @@ export function mountCategories(container, ctx = {}) {
         const ratio = dishes.length ? Math.round((total / dishes.length) * 100) : 0;
 
         return `
-          <article class="admin-cat">
+          <article class="admin-cat${category.visible === false ? ' admin-cat--hidden' : ''}">
             <div class="admin-cat__head">
               <span class="admin-cat__emoji" aria-hidden="true">${esc(category.emoji || '🍰')}</span>
               <div class="admin-cat__titles">
                 <h3 class="admin-cat__name">${esc(localeName(category.name) || category.id)}</h3>
                 <p class="admin-cat__id"><span class="admin-mono">${esc(category.id)}</span></p>
               </div>
+              ${category.visible === false ? `<span class="admin-badge admin-badge--cancelled">${esc(t('admin.catalog.categoryHidden'))}</span>` : ''}
             </div>
             ${
               localeName(category.tagline)
@@ -1067,6 +1163,12 @@ export function mountCategories(container, ctx = {}) {
                 <span class="admin-status-row__fill" style="width: ${ratio}%"></span>
               </span>
               <span class="admin-status-row__value">${esc(`${formatNumber(ratio)}%`)}</span>
+            </div>
+            <div class="admin-cat__actions">
+              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-cat-edit="${esc(category.id)}"${categoryBusy ? ' disabled' : ''}>${esc(t('admin.catalog.categoryEdit'))}</button>
+              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-cat-move="up" data-category-id="${esc(category.id)}"${orderIndex <= 0 || categoryBusy ? ' disabled' : ''}>${esc(t('admin.catalog.categoryMoveUp'))}</button>
+              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-cat-move="down" data-category-id="${esc(category.id)}"${orderIndex < 0 || orderIndex >= allCategories.length - 1 || categoryBusy ? ' disabled' : ''}>${esc(t('admin.catalog.categoryMoveDown'))}</button>
+              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-cat-visibility="${esc(category.id)}"${categoryBusy ? ' disabled' : ''}>${esc(category.visible === false ? t('admin.catalog.categoryShow') : t('admin.catalog.categoryHide'))}</button>
             </div>
             ${
               total === 0
@@ -1128,11 +1230,207 @@ export function mountCategories(container, ctx = {}) {
     container.innerHTML = `${introMarkup()}${noticeMarkup()}<div>${bodyMarkup()}</div>`;
   }
 
+  function categoryIdFor(name) {
+    const base = String(name || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'category';
+    const used = new Set(categoriesOf(store.state.content).map((category) => category.id));
+    let id = base;
+    let suffix = 2;
+    while (used.has(id)) id = `${base}-${suffix++}`;
+    return id;
+  }
+
+  function nextCategorySortOrder() {
+    return orderedCategories(categoriesOf(store.state.content)).reduce((highest, category, index) => {
+      const order = Number(category.sortOrder);
+      return Math.max(highest, Number.isFinite(order) ? order : index);
+    }, -1) + 1;
+  }
+
+  function openCategoryEditor(category = null) {
+    const editing = Boolean(category);
+    const proposedId = category?.id || categoryIdFor('category');
+    const body = `
+      <form id="categoryEditorForm" class="admin-product-form" novalidate>
+        <div class="admin-product-form__grid">
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.categoryId'))}</span>
+            <input class="admin-input" name="id" value="${esc(proposedId)}" ${editing ? 'readonly' : ''} required />
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.categoryEmoji'))}</span>
+            <input class="admin-input" name="emoji" value="${esc(category?.emoji || '')}" maxlength="8" />
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.nameEn'))}</span>
+            <input class="admin-input" name="nameEn" value="${esc(category?.name?.en || '')}" required />
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.nameAr'))}</span>
+            <input class="admin-input" name="nameAr" value="${esc(category?.name?.ar || '')}" dir="rtl" required />
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.categoryTaglineEn'))}</span>
+            <input class="admin-input" name="taglineEn" value="${esc(category?.tagline?.en || '')}" />
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.categoryTaglineAr'))}</span>
+            <input class="admin-input" name="taglineAr" value="${esc(category?.tagline?.ar || '')}" dir="rtl" />
+          </label>
+        </div>
+        <p class="admin-alert admin-alert--error" data-category-error role="alert" hidden></p>
+      </form>`;
+    const close = openDialog({
+      title: editing ? t('admin.catalog.categoryEdit') : t('admin.catalog.categoryAdd'),
+      subtitle: category?.id || '',
+      bodyHtml: body,
+      footerHtml: `
+        <button class="admin-btn admin-btn--ghost" type="button" data-dialog-close>${esc(t('admin.cancel'))}</button>
+        <button class="admin-btn admin-btn--primary" type="submit" form="categoryEditorForm">${esc(t('admin.save'))}</button>`,
+    });
+    const form = container.ownerDocument.querySelector('#categoryEditorForm');
+    if (!editing) {
+      const idInput = form?.elements.namedItem('id');
+      const nameInput = form?.elements.namedItem('nameEn');
+      let idWasEdited = false;
+      idInput?.addEventListener('input', () => {
+        idWasEdited = true;
+      });
+      nameInput?.addEventListener('input', () => {
+        if (!idWasEdited && idInput) idInput.value = categoryIdFor(nameInput.value);
+      });
+    }
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const error = form.querySelector('[data-category-error]');
+      const data = new FormData(form);
+      const id = String(data.get('id') || '').trim();
+      const nameEn = String(data.get('nameEn') || '').trim();
+      const nameAr = String(data.get('nameAr') || '').trim();
+      const submit = form.ownerDocument.querySelector('[type="submit"][form="categoryEditorForm"]');
+
+      if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id) || !nameEn || !nameAr) {
+        error.textContent = t('admin.catalog.categoryValidation');
+        error.hidden = false;
+        return;
+      }
+
+      categoryBusy = true;
+      render();
+      if (submit) submit.disabled = true;
+      try {
+        if (!editing && await getDocument(categoriesRef, id)) {
+          error.textContent = t('admin.catalog.categoryIdExists');
+          error.hidden = false;
+          categoryBusy = false;
+          render();
+          return;
+        }
+        const categoryData = {
+          name: { en: nameEn, ar: nameAr },
+          emoji: String(data.get('emoji') || '').trim(),
+          tagline: {
+            en: String(data.get('taglineEn') || '').trim(),
+            ar: String(data.get('taglineAr') || '').trim(),
+          },
+          sortOrder: editing
+            ? Number.isFinite(Number(category.sortOrder))
+              ? Number(category.sortOrder)
+              : orderedCategories(categoriesOf(store.state.content)).findIndex((entry) => entry.id === category.id)
+            : nextCategorySortOrder(),
+          visible: category?.visible !== false,
+        };
+        if (editing) {
+          await updateDocument(categoriesRef, category.id, categoryData);
+        } else {
+          await writeDocuments([{ type: 'set', collectionRef: categoriesRef, id, data: categoryData }]);
+        }
+        close();
+        showToast(t(editing ? 'admin.catalog.categorySaved' : 'admin.catalog.categoryCreated'));
+        await store.load();
+      } catch (errorValue) {
+        error.textContent = `${t('admin.catalog.categorySaveError')}${errorValue?.code ? ` (${errorValue.code})` : ''}`;
+        error.hidden = false;
+      } finally {
+        categoryBusy = false;
+        if (submit) submit.disabled = false;
+        render();
+      }
+    });
+  }
+
+  async function moveCategory(categoryId, direction) {
+    if (categoryBusy) return;
+    const list = orderedCategories(categoriesOf(store.state.content));
+    const index = list.findIndex((category) => category.id === categoryId);
+    const destination = index + (direction === 'up' ? -1 : 1);
+    if (index < 0 || destination < 0 || destination >= list.length) return;
+    [list[index], list[destination]] = [list[destination], list[index]];
+    categoryBusy = true;
+    render();
+    try {
+      await writeDocuments(list.map((category, sortOrder) => ({
+        type: 'update',
+        collectionRef: categoriesRef,
+        id: category.id,
+        data: { sortOrder },
+      })));
+      showToast(t('admin.catalog.categoryReordered'));
+      await store.load();
+    } catch (error) {
+      showToast(`${t('admin.catalog.categorySaveError')}${error?.code ? ` (${error.code})` : ''}`, 'error');
+    } finally {
+      categoryBusy = false;
+      render();
+    }
+  }
+
+  async function toggleCategoryVisibility(categoryId) {
+    if (categoryBusy) return;
+    const category = categoriesOf(store.state.content).find((entry) => entry.id === categoryId);
+    if (!category) return;
+    categoryBusy = true;
+    render();
+    try {
+      await updateDocument(categoriesRef, category.id, { visible: category.visible === false });
+      showToast(t(category.visible === false ? 'admin.catalog.categoryShown' : 'admin.catalog.categoryHiddenToast'));
+      await store.load();
+    } catch (error) {
+      showToast(`${t('admin.catalog.categorySaveError')}${error?.code ? ` (${error.code})` : ''}`, 'error');
+    } finally {
+      categoryBusy = false;
+      render();
+    }
+  }
+
   container.addEventListener(
     'click',
     (event) => {
       if (!(event.target instanceof Element)) return;
-      if (event.target.closest('[data-cat-refresh], [data-cat-retry]')) store.load();
+      if (event.target.closest('[data-cat-refresh], [data-cat-retry]')) {
+        store.load();
+        return;
+      }
+      if (event.target.closest('[data-cat-add]')) {
+        openCategoryEditor();
+        return;
+      }
+      const edit = event.target.closest('[data-cat-edit]');
+      if (edit) {
+        const category = categoriesOf(store.state.content).find((entry) => entry.id === edit.dataset.catEdit);
+        if (category) openCategoryEditor(category);
+        return;
+      }
+      const move = event.target.closest('[data-cat-move]');
+      if (move) {
+        moveCategory(move.dataset.categoryId, move.dataset.catMove);
+        return;
+      }
+      const visibility = event.target.closest('[data-cat-visibility]');
+      if (visibility) toggleCategoryVisibility(visibility.dataset.catVisibility);
     },
     { signal: listeners.signal },
   );

@@ -113,7 +113,11 @@ export async function writeDocuments(operations) {
   operations.forEach((op) => {
     const ref = doc(op.collectionRef, op.id);
     if (op.type === 'set') {
-      batch.set(ref, { ...op.data, updatedAt: serverTimestamp() });
+      batch.set(ref, {
+        ...op.data,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
     } else if (op.type === 'update') {
       batch.update(ref, { ...op.data, updatedAt: serverTimestamp() });
     } else if (op.type === 'delete') {

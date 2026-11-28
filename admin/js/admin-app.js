@@ -1,12 +1,11 @@
 /**
  * ROLLA DESSERTS — admin dashboard entry point.
  *
- * Stage (b): application shell, trusted auth guard and Module 01 Overview.
- * Remaining modules are listed in the sidebar and clearly marked "Soon";
- * they render an honest placeholder instead of fabricated data.
+ * Admin shell, trusted auth guard, Overview, Products and Categories modules.
+ * Remaining modules are marked "Soon" and render an honest placeholder.
  */
 
-import { getUserProfile } from '../../js/store/auth.js';
+import { getUserProfile, isOwnerAccount } from '../../js/store/auth.js';
 import { initI18n, t } from '../../js/core/i18n.js';
 import {
   authErrorMessage,
@@ -50,6 +49,7 @@ let signingIn = false;
 let currentRoute = DEFAULT_MODULE;
 let searchQuery = '';
 let signedInUser = null;
+let canImportCatalogue = false;
 
 /* --------------------------------------------------------------- gates */
 
@@ -148,6 +148,7 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
   if (module.ready && mount) {
     activeController = mount(els.view, {
       getQuery: () => searchQuery,
+      canImportCatalogue,
       onUnread: (count) => shell.setUnread(count),
       onClearSearch: () => {
         searchQuery = '';
@@ -173,6 +174,7 @@ async function handleAuthorized(user) {
   const wasVisible = authorized && signedInUser && signedInUser.uid === user.uid && !els.app.hidden;
   authorized = true;
   signedInUser = user;
+  canImportCatalogue = await isOwnerAccount(user);
 
   resetSignInForm();
   showGate('app');
@@ -194,6 +196,7 @@ async function handleAuthorized(user) {
 function handleSignedOut() {
   authorized = false;
   signedInUser = null;
+  canImportCatalogue = false;
   activeController?.destroy?.();
   activeController = null;
   if (els.view) els.view.innerHTML = '';
@@ -204,6 +207,7 @@ function handleSignedOut() {
 
 function handleDenied(user) {
   authorized = false;
+  canImportCatalogue = false;
   signedInUser = user;
   activeController?.destroy?.();
   activeController = null;
@@ -214,6 +218,7 @@ function handleDenied(user) {
 
 function handleError() {
   authorized = false;
+  canImportCatalogue = false;
   activeController?.destroy?.();
   activeController = null;
   if (els.view) els.view.innerHTML = '';

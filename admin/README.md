@@ -62,7 +62,7 @@ sample, demo or placeholder data anywhere in this module.
 | Figure | Source |
 | --- | --- |
 | Orders, statuses, revenue | `orders` collection (owner read) |
-| Total products | published `storeSettings/site` → `content.dishes` |
+| Total products | `products` collection |
 | Total customers | `users` collection |
 | Unread messages | `messages` collection (`read`/`isRead`/`status`) |
 
@@ -75,17 +75,18 @@ stated on the card itself. Cash on delivery is the only payment method; orders
 created by the storefront use `paymentMethod: 'confirm-with-team'`, which the
 details dialog labels as cash on delivery.
 
-The published catalogue lives in `storeSettings/site.content`, not in the legacy
-`products` collection, so the dashboard reads the same source the storefront
-uses.
+The Products page can import the bundled catalogue into `categories` and
+`products` using stable document IDs. Existing records are skipped; only the
+verified owner account is shown the import action. The Products and Categories
+pages then read and edit those same Firestore collections used by the storefront.
 
 ## Module status
 
 | # | Module | Status |
 | --- | --- | --- |
 | 01 | Overview | Implemented in stage (b) |
-| 02 | Products | Later stage |
-| 03 | Categories | Later stage |
+| 02 | Products | Implemented |
+| 03 | Categories | Implemented |
 | 04 | Orders | Later stage |
 | 05 | Order Requests & Approval | Later stage |
 | 06 | Customers | Later stage |
