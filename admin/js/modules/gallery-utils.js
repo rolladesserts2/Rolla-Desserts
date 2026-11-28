@@ -1,5 +1,7 @@
 import { estimateProductDocumentBytes, MAX_PRODUCT_DOCUMENT_BYTES } from './product-image.js';
 
+export { normalizeVideoUrl, officialVideoEmbedUrl } from '../../../js/core/video-embed.js';
+
 export function galleryFitsFirestoreDocument(existing, payload, id) {
   const documentData = {
     ...(existing || {}),
@@ -10,7 +12,6 @@ export function galleryFitsFirestoreDocument(existing, payload, id) {
   };
   return estimateProductDocumentBytes(documentData) <= MAX_PRODUCT_DOCUMENT_BYTES;
 }
-
 export function orderedGallery(items) {
   return [...items].sort((a, b) => {
     const orderDifference = Number(a.sortOrder || 0) - Number(b.sortOrder || 0);

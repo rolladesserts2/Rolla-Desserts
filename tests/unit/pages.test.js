@@ -87,6 +87,13 @@ for (const page of pages) {
     assert.match(html, new RegExp(`href="${page.counterpart}"`));
   });
 
+  test(`${page.file} exposes the Chef's Work section in desktop and mobile navigation`, () => {
+    assert.match(html, /<section[^>]+id="chefs-work"[^>]+data-chef-work/);
+    assert.equal((html.match(/href="#chefs-work"/g) || []).length, 2);
+    assert.match(html, /data-chef-work-grid/);
+    assert.match(html, /js\/ui\/chef-work\.js/);
+  });
+
   test(`${page.file} contains every required section`, () => {
     for (const id of ['home', 'menu', 'order']) {
       assert.match(html, new RegExp(`id="${id}"`), `missing section #${id}`);

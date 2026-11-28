@@ -102,6 +102,7 @@
         <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
           <a href="index.html" class="nav-link is-active" data-nav-link>Home</a>
           <a href="menu.html" class="nav-link" data-nav-link>Menu</a>
+          <a href="#chefs-work" class="nav-link" data-nav-link>Chef's Work</a>
           <a href="available.html" class="nav-link" data-nav-link>Available Now</a>
           <a href="index.html#order" class="nav-link" data-nav-link>Contact</a>
           <a href="account.html" class="nav-link">Account</a>
@@ -141,6 +142,7 @@
         <nav class="flex flex-col gap-1" aria-label="Mobile">
           <a href="index.html" class="nav-link">Home</a>
           <a href="menu.html" class="nav-link">Menu</a>
+          <a href="#chefs-work" class="nav-link">Chef's Work</a>
           <a href="available.html" class="nav-link">Available Now</a>
           <a href="index.html#order" class="nav-link">Contact</a>
           <a href="cart.html" class="nav-link">Cart</a>
@@ -266,6 +268,16 @@
               </svg>
             </a>
           </div>
+        </div>
+      </section>
+
+      <section id="chefs-work" class="chef-work-section relative border-t border-line/70 py-20 sm:py-24" data-chef-work hidden>
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="reveal max-w-2xl">
+            <span class="eyebrow">From our kitchen</span>
+            <h2 class="section-title font-display mt-4">Chef's Work</h2>
+          </div>
+          <div class="chef-work-grid mt-8" data-chef-work-grid aria-live="polite"></div>
         </div>
       </section>
 
@@ -635,6 +647,7 @@
     <script src="js/rolla.js"></script>
     <script type="module" src="js/ui/public-feedback.js"></script>
     <script type="module" src="js/store/owner-button.js"></script>
+    <script type="module" src="js/ui/chef-work.js"></script>
     <script type="module">
       import { getFeaturedProducts } from './js/data/catalog.js';
       import { renderDishCards } from './js/ui/render.js';

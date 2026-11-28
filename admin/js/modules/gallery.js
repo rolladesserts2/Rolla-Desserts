@@ -9,7 +9,7 @@ import {
 import { db } from '../../../js/store/firebase.js';
 import { createDocument, deleteDocument, galleryRef, updateDocument } from '../../../js/core/firestore.js';
 import { createProductImageDataUrl } from './product-image.js';
-import { galleryFitsFirestoreDocument, orderedGallery } from './gallery-utils.js';
+import { galleryFitsFirestoreDocument, normalizeVideoUrl, officialVideoEmbedUrl, orderedGallery } from './gallery-utils.js';
 import { formatDate, getLocale, t } from '../i18n-admin.js';
 import { emptyState, errorState, esc, icon, openDialog, showToast } from '../components/ui.js';
 import { writeAdminActivity } from './activity-log.js';
@@ -80,14 +80,20 @@ export function mountGallery(root, { user } = {}) {
   function cardMarkup(item, index, list) {
     const caption = item.caption?.[getLocale()] || item.caption?.en || '';
     const visible = item.visible !== false;
+    const type = item.type === 'video' ? 'video' : 'photo';
     return `
       <article class="admin-gallery-card">
-        <img class="admin-gallery-card__image" src="${esc(item.image || '')}" alt="${esc(caption)}" loading="lazy" />
+        ${
+          type === 'photo'
+            ? `<img class="admin-gallery-card__image" src="${esc(item.image || '')}" alt="${esc(caption)}" loading="lazy" />`
+            : `<div class="admin-gallery-card__image admin-gallery-card__video" aria-label="${esc(t('admin.galleryPage.video'))}">▶</div>`
+        }
         <div class="admin-gallery-card__body">
           <div class="admin-gallery-card__heading">
             <h2>${esc(caption || t('admin.galleryPage.untitled'))}</h2>
             <span class="admin-badge admin-badge--${visible ? 'accepted' : 'unknown'}">${esc(t(visible ? 'admin.galleryPage.visible' : 'admin.galleryPage.hidden'))}</span>
           </div>
+          <p class="admin-gallery-card__date">${esc(t(type === 'video' ? 'admin.galleryPage.video' : 'admin.galleryPage.photo'))}</p>
           <p class="admin-gallery-card__caption" dir="auto">${esc(item.caption?.en || '')}<br /><span>${esc(item.caption?.ar || '')}</span></p>
           <p class="admin-gallery-card__date">${esc(formatDate(item.createdAt))}</p>
           <div class="admin-gallery-card__actions">
@@ -129,15 +135,20 @@ export function mountGallery(root, { user } = {}) {
     let image = imageAtOpen;
     let processing = false;
     let taskId = 0;
+    const initialType = item?.type === 'video' ? 'video' : 'photo';
     const formId = 'galleryEditorForm';
     const body = `
       <form id="${formId}" class="admin-gallery-form" novalidate>
+        <label class="admin-field"><span class="admin-field__label">${esc(t('admin.galleryPage.type'))}</span><select class="admin-select" name="type" data-gallery-type><option value="photo"${initialType === 'photo' ? ' selected' : ''}>${esc(t('admin.galleryPage.photo'))}</option><option value="video"${initialType === 'video' ? ' selected' : ''}>${esc(t('admin.galleryPage.video'))}</option></select></label>
+        <div data-gallery-photo-fields${initialType === 'video' ? ' hidden' : ''}>
         <div class="admin-gallery-upload" data-gallery-drop tabindex="0" role="group" aria-label="${esc(t('admin.galleryPage.uploadHint'))}">
           <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-gallery-upload>${esc(t('admin.catalog.uploadImage'))}</button>
           <span>${esc(t('admin.galleryPage.uploadHint'))}</span>
           <input class="admin-image-upload__input" type="file" accept="image/*" data-gallery-file tabindex="-1" aria-hidden="true" />
         </div>
         <div class="admin-image-preview" data-gallery-preview>${image ? `<img src="${esc(image)}" alt="" />` : `<span>${esc(t('admin.catalog.noImage'))}</span>`}</div>
+        </div>
+        <label class="admin-field" data-gallery-video-fields${initialType === 'photo' ? ' hidden' : ''}><span class="admin-field__label">${esc(t('admin.galleryPage.videoUrl'))}</span><input class="admin-input" name="videoUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." value="${esc(item?.videoUrl || '')}" /></label>
         <label class="admin-field"><span class="admin-field__label">${esc(t('admin.catalog.nameEn'))}</span><input class="admin-input" name="captionEn" maxlength="120" required value="${esc(item?.caption?.en || '')}" /></label>
         <label class="admin-field"><span class="admin-field__label">${esc(t('admin.catalog.nameAr'))}</span><input class="admin-input" name="captionAr" maxlength="120" required dir="rtl" value="${esc(item?.caption?.ar || '')}" /></label>
         <p class="admin-alert admin-alert--error" data-gallery-error role="alert" hidden></p>
@@ -154,6 +165,16 @@ export function mountGallery(root, { user } = {}) {
     const preview = form.querySelector('[data-gallery-preview]');
     const errorEl = form.querySelector('[data-gallery-error]');
     const saveButton = document.querySelector('[data-gallery-save]');
+    const typeSelect = form.querySelector('[data-gallery-type]');
+    const photoFields = form.querySelector('[data-gallery-photo-fields]');
+    const videoFields = form.querySelector('[data-gallery-video-fields]');
+    const videoInput = form.elements.namedItem('videoUrl');
+    typeSelect.addEventListener('change', () => {
+      const photoSelected = typeSelect.value === 'photo';
+      photoFields.hidden = !photoSelected;
+      videoFields.hidden = photoSelected;
+      if (photoSelected) image = imageAtOpen || image;
+    });
     const paint = () => {
       preview.innerHTML = image ? `<img src="${esc(image)}" alt="" />` : `<span>${esc(t('admin.catalog.noImage'))}</span>`;
     };
@@ -210,13 +231,23 @@ export function mountGallery(root, { user } = {}) {
         en: String(new FormData(form).get('captionEn') || '').trim(),
         ar: String(new FormData(form).get('captionAr') || '').trim(),
       };
-      if (!image || !caption.en || !caption.ar) {
+      const type = typeSelect.value === 'video' ? 'video' : 'photo';
+      const videoUrl = normalizeVideoUrl(videoInput.value);
+      const validVideo = type === 'video' && officialVideoEmbedUrl(videoUrl);
+      if ((type === 'photo' && !image) || (type === 'video' && !videoUrl) || !caption.en || !caption.ar) {
         errorEl.textContent = t('admin.galleryPage.required');
         errorEl.hidden = false;
         return;
       }
+      if (type === 'video' && !validVideo) {
+        errorEl.textContent = t('admin.galleryPage.invalidVideoUrl');
+        errorEl.hidden = false;
+        return;
+      }
       const payload = {
-        image,
+        type,
+        image: type === 'photo' ? image : '',
+        videoUrl: type === 'video' ? videoUrl : '',
         caption,
         visible: item?.visible !== false,
         sortOrder: item?.sortOrder ?? items.length,
@@ -252,7 +283,12 @@ export function mountGallery(root, { user } = {}) {
     if (!item) return;
     const visible = item.visible === false;
     try {
-      await updateDocument(galleryRef, id, { visible });
+      await updateDocument(galleryRef, id, {
+        type: item.type === 'video' ? 'video' : 'photo',
+        image: item.type === 'video' ? '' : item.image || '',
+        videoUrl: item.type === 'video' ? item.videoUrl || '' : '',
+        visible,
+      });
       try {
         await logChange('gallery.visibilityChanged', item, visible ? 'visible' : 'hidden');
         showToast(t('admin.galleryPage.saved'));
@@ -270,8 +306,13 @@ export function mountGallery(root, { user } = {}) {
     const other = sorted[index + direction];
     if (index < 0 || !other) return;
     const batch = writeBatch(db);
-    batch.update(doc(galleryRef, id), { sortOrder: index + direction });
-    batch.update(doc(galleryRef, other.id), { sortOrder: index });
+    const schema = (item) => ({
+      type: item.type === 'video' ? 'video' : 'photo',
+      image: item.type === 'video' ? '' : item.image || '',
+      videoUrl: item.type === 'video' ? item.videoUrl || '' : '',
+    });
+    batch.update(doc(galleryRef, id), { ...schema(sorted[index]), sortOrder: index + direction });
+    batch.update(doc(galleryRef, other.id), { ...schema(other), sortOrder: index });
     try {
       await batch.commit();
       try {

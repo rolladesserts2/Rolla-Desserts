@@ -129,17 +129,15 @@ currency labels, dates and separators remain localised.
 
 These require the owner's approval and are **not** changed by the dashboard:
 
-1. **Firestore rules** — the current rules do not yet include all new
-   collections. Review and deploy the consolidated rules in
-   `docs/firebase-setup.md` before using the public message/review forms or new
-   owner dashboards.
+1. **Firestore rules** — review and deploy the candidate rules in the root
+   `firestore.rules` before using the public message/review forms or owner
+   dashboards. The file is not deployed automatically.
 2. **Contact messages** — the English and Arabic home pages now accept validated
    name, phone and message submissions. Deploy the updated Firestore rules
    before enabling this public write path.
-3. **Gallery photos** — resized JPEG data URLs are stored directly in Firestore
-   with an 800 KiB document-size safety limit, matching the product image
-   approach. No gallery/photo area exists on the public site, so these images
-   remain admin-only until a storefront section is approved.
+3. **Chef's Work** — resized JPEG data URLs and allowlisted YouTube, TikTok and
+   Instagram links are stored in Firestore. Visible items appear on both home
+   pages; hidden items are owner-only.
 4. **Review requests and activity logs** — customer reviews stay hidden until
    approved; the public list reads only approved entries. Activity entries are
    append-only under the proposed rules.

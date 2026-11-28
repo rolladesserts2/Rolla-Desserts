@@ -5,9 +5,9 @@ building. The following pieces must be configured in the Firebase console
 **with the owner's explicit approval** before accounts, orders and the owner
 dashboard can work against real data.
 
-No Firebase configuration or deployed rules were changed. The proposed rules
-below are documentation only; review and publish them in the Firebase console
-with the owner's approval.
+No Firebase configuration or deployed rules were changed. The repository-root
+`firestore.rules` file is the full candidate ruleset; review and publish it in
+the Firebase console with the owner's approval.
 
 ## 1. Firestore collections used
 
@@ -18,7 +18,7 @@ with the owner's approval.
 | `adminUsers/{uid}` | Trusted owner assignment: `{ role: 'owner', active: true }` | Firebase console / trusted admin only |
 | `storeSettings/site` | Published website content and business settings | owners only |
 | `storeSettings/siteDraft` | Draft website content | owners only |
-| `gallery/{photoId}` | Resized JPEG data URL, English/Arabic captions, visibility and order | owners only |
+| `gallery/{itemId}` | JPEG photo or allowlisted video link, English/Arabic captions, visibility and order | owners write; public reads visible items |
 | `messages/{messageId}` | Public contact form: name, phone, message and creation time; owners add read status | anyone may create a validated message; owners read/update/delete |
 | `activityLogs/{entryId}` | Actor, action type, description and creation time | owners may create/read; no updates or deletes |
 | `reviews/{reviewId}` | Public name, rating, text and pending/approved/hidden status | anyone may create a validated pending review; owners manage; only approved reviews are public |
@@ -73,12 +73,11 @@ Password recovery is deliberately handled by the team (see
 `forgot-password.html`) because there is no real email address to send a reset
 link to.
 
-## 4. Suggested Firestore rules (require approval before deployment)
+## 4. Firestore rules (require approval before deployment)
 
-This consolidated rules block keeps the existing `orders`, `products`,
-`categories`, `storeSettings`, `adminUsers` and `users` rules intact, and adds
-the four new collections. It is documentation only; review and publish it in
-the Firebase console yourself.
+The complete current candidate rules are in [`../firestore.rules`](../firestore.rules).
+The older example below is retained for reference only; use the repository-root
+file when reviewing or deploying rules.
 
 ```
 rules_version = '2';
@@ -331,14 +330,14 @@ Notes:
 - `storeSettings/site` is publicly readable so the storefront can render the
   published content; only owners can write it.
 - `products` and `categories` are publicly readable for the catalogue. Owners
-  may create/update products and categories once the proposed rules are
-  deployed; deletion is intentionally denied until a later explicit approval.
+  may create/update products and categories under the candidate rules;
+  deletion is intentionally denied until a later approval.
 - Product image fields may use repository-managed paths or resized JPEG data
   URLs. The UI does not use Firebase Storage or any paid/third-party image
   service.
-- Gallery images are a separate owner-only collection of resized JPEG data
-  URLs. There is no existing public gallery/photos area, so these images are
-  stored for future use and are not currently rendered on the public site.
+- Chef's Work uses a separate collection of resized JPEG data URLs and
+  allowlisted video links. Public reads are limited to documents with
+  `visible == true`; owners can manage all entries.
 - Contact messages can be created through the English and Arabic home-page
   forms; only owners can read, mark read/unread or delete them.
 - Public reviews can be created only in `pending` state. The public home page
