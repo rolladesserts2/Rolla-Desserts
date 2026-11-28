@@ -18,10 +18,10 @@ document only describes what is missing.
 | `storeSettings/site` | Published website content | owners only |
 | `storeSettings/siteDraft` | Draft website content | owners only |
 
-`products` and `categories` collections from the earlier scaffold are **not**
-used by the new storefront. The published catalogue lives inside
-`storeSettings/site.content` so that a single publish operation updates the
-whole page atomically.
+`products` and `categories` are the approved public catalogue collections for
+the implemented Products admin and storefront pages. No bundled catalogue
+documents are migrated automatically. An empty collection is intentionally
+rendered as an empty catalogue.
 
 ## 2. Owner authorisation
 
@@ -106,6 +106,18 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isOwner();
     }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isOwner();
+      allow delete: if false; // deletion remains disabled until separately approved
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update: if isOwner();
+      allow delete: if false;
+    }
   }
 }
 ```
@@ -114,6 +126,12 @@ Notes:
 
 - `storeSettings/site` is publicly readable so the storefront can render the
   published content; only owners can write it.
+- `products` and `categories` are publicly readable for the catalogue. Owners
+  may create/update products and categories once the proposed rules are
+  deployed; deletion is intentionally denied until a later explicit approval.
+- Product image fields must remain repository-managed paths or same-origin
+  `/assets/` or `/images/` URLs. The UI does not use Firebase Storage or any
+  paid/third-party image service.
 - Customers can never read another customer's order or any owner record.
 
 ## 5. Orders and payment

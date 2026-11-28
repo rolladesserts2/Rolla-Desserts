@@ -12,8 +12,10 @@ import {
   getFeaturedProducts,
   filterProducts,
   sortProducts,
+  setFirestoreCatalog,
 } from '../data/catalog.js';
 import { subscribeToCart, addToCart } from '../store/cart.js';
+import { loadPublicCatalog } from '../store/catalog.js';
 import { renderDishCards } from '../ui/render.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
@@ -327,6 +329,15 @@ function init() {
   $$('.modal-thumb', modal).forEach((thumb, i) => {
     thumb.addEventListener('click', () => switchPhoto(i));
   });
+
+  loadPublicCatalog()
+    .then((catalog) => {
+      setFirestoreCatalog(catalog);
+      products = getAllProducts();
+      buildCategoryTabs();
+      renderGrid();
+    })
+    .catch(() => {});
 
   modal?.addEventListener('click', (e) => {
     if (e.target === modal || e.target.dataset.closeModal) closeModal();

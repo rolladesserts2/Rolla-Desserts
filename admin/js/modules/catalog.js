@@ -12,11 +12,17 @@ import {
   dishById,
   dishesOf,
   featuredIdsOf,
-  readSiteContent,
   visibleDishesOf,
 } from '../data/site-content.js';
 import { formatCurrency, formatDate, formatNumber, t } from '../i18n-admin.js';
 import { emptyState, errorState, esc, icon, openDialog } from '../components/ui.js';
+import {
+  categoriesRef,
+  createDocument,
+  getCollection,
+  productsRef,
+  updateDocument,
+} from '../../../js/core/firestore.js';
 
 const PAGE_SIZE = 10;
 const PAGE_SIZES = [10, 25, 50];
@@ -54,6 +60,25 @@ function syncMarker(dish, content) {
   return Boolean(dish && content && dishesOf(content).includes(dish));
 }
 
+function normalizeAdminProduct(product) {
+  return {
+    ...product,
+    id: String(product.id || ''),
+    name: product.name && typeof product.name === 'object' ? product.name : { en: product.nameEn || '', ar: product.nameAr || '' },
+    desc: product.desc && typeof product.desc === 'object'
+      ? product.desc
+      : product.description && typeof product.description === 'object'
+        ? product.description
+        : { en: product.descriptionEn || '', ar: product.descriptionAr || '' },
+    category: product.categoryId || product.category || '',
+    img: product.imagePath || product.imageUrl || product.img || '',
+    price: Number(product.price || 0),
+    available: product.available !== false && product.inStock !== false,
+    visible: product.visible !== false && product.published !== false,
+    featured: product.featured === true,
+  };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Shared state + data                                                        */
 /* -------------------------------------------------------------------------- */
@@ -61,6 +86,8 @@ function syncMarker(dish, content) {
 function createCatalogStore(ctx) {
   const state = {
     content: null,
+    categories: [],
+    products: [],
     publishedAt: null,
     error: null,
     loading: true,
@@ -75,14 +102,34 @@ function createCatalogStore(ctx) {
     const run = (load.requestId = (load.requestId || 0) + 1);
     state.loading = true;
     render();
-    const result = await readSiteContent();
-    if (run !== load.requestId) return;
-    state.content = result.content;
-    state.publishedAt = result.publishedAt;
-    state.error = result.error;
-    state.loading = false;
-    state.loadedAt = Date.now();
-    render();
+    try {
+      const [products, categories] = await Promise.all([
+        getCollection(productsRef),
+        getCollection(categoriesRef),
+      ]);
+      if (run !== load.requestId) return;
+      state.products = products.map(normalizeAdminProduct);
+      state.categories = categories.map((category) => ({
+        ...category,
+        id: String(category.id || ''),
+      }));
+      state.content = {
+        dishes: state.products,
+        categories: state.categories,
+        featuredProductIds: state.products.filter((product) => product.featured).map((product) => product.id),
+      };
+      state.error = null;
+    } catch (error) {
+      if (run !== load.requestId) return;
+      state.content = null;
+      state.error = error;
+    } finally {
+      if (run === load.requestId) {
+        state.loading = false;
+        state.loadedAt = Date.now();
+        render();
+      }
+    }
   }
 
   return {
@@ -102,15 +149,10 @@ function publishNote(publishedAt) {
 function noticeMarkup() {
   return `
     <div class="admin-notice">
-      ${icon('i-lock')}
+      ${icon('i-box')}
       <div class="admin-notice__body">
-        <strong>${esc(t('admin.catalog.readOnlyTitle'))}</strong>
-        <p>${esc(t('admin.catalog.readOnlyText'))}</p>
-        <div class="admin-state__actions">
-          <a class="admin-btn admin-btn--ghost admin-btn--sm" href="../owner.html">
-            ${icon('i-external')} ${esc(t('admin.catalog.openEditor'))}
-          </a>
-        </div>
+        <strong>${esc(t('admin.catalog.firestoreTitle'))}</strong>
+        <p>${esc(t('admin.catalog.firestoreText'))}</p>
       </div>
     </div>`;
 }
@@ -224,6 +266,9 @@ export function mountProducts(container, ctx = {}) {
           }
           <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-cat-refresh>
             ${icon('i-refresh')} ${esc(t('admin.refresh'))}
+          </button>
+          <button class="admin-btn admin-btn--primary admin-btn--sm" type="button" data-product-add>
+            ${icon('i-edit')} ${esc(t('admin.addProduct'))}
           </button>
         </div>
       </section>`;
@@ -348,9 +393,14 @@ export function mountProducts(container, ctx = {}) {
               }
             </td>
             <td class="admin-table__action">
-              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-dish-id="${esc(
-                dish.id,
-              )}">${esc(t('admin.viewDetails'))}</button>
+              <div class="admin-table__actions">
+                <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-dish-edit="${esc(dish.id)}">
+                  ${icon('i-edit')} ${esc(t('admin.editProduct'))}
+                </button>
+                <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-dish-delete="${esc(dish.id)}">
+                  ${icon('i-trash')} ${esc(t('admin.deleteProduct'))}
+                </button>
+              </div>
             </td>
           </tr>`;
       })
@@ -463,6 +513,157 @@ export function mountProducts(container, ctx = {}) {
   }
 
   /* ------------------------------------------------------------- dialog */
+
+  function validImagePath(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return true;
+    if (/^(?:data:|blob:|javascript:)/i.test(raw)) return false;
+    if (/^https?:\/\//i.test(raw)) {
+      try {
+        const url = new URL(raw, window.location.origin);
+        return url.origin === window.location.origin && /^\/(?:assets\/|images\/)/.test(url.pathname);
+      } catch {
+        return false;
+      }
+    }
+    return /^\/?(?:assets\/|images\/)[^\s?#]+(?:[?#][^\s]*)?$/i.test(raw);
+  }
+
+  function openProductEditor(dish = null) {
+    const editing = Boolean(dish);
+    const nameEn = dish?.name?.en || '';
+    const nameAr = dish?.name?.ar || '';
+    const descEn = dish?.desc?.en || dish?.description?.en || '';
+    const descAr = dish?.desc?.ar || dish?.description?.ar || '';
+    const image = dish?.img || dish?.imagePath || dish?.imageUrl || '';
+    const categoryOptions = categories().map((category) =>
+      `<option value="${esc(category.id)}"${String(dish?.category || '') === String(category.id) ? ' selected' : ''}>${esc(localeName(category.name) || category.id)}</option>`,
+    ).join('');
+
+    const body = `
+      <form id="productEditorForm" class="admin-product-form" novalidate>
+        <div class="admin-product-form__grid">
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.nameEn'))}</span>
+            <input class="admin-input" name="nameEn" value="${esc(nameEn)}" required />
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.nameAr'))}</span>
+            <input class="admin-input" name="nameAr" value="${esc(nameAr)}" dir="rtl" required />
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.descriptionEn'))}</span>
+            <textarea class="admin-input" name="descEn" rows="3">${esc(descEn)}</textarea>
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.descriptionAr'))}</span>
+            <textarea class="admin-input" name="descAr" rows="3" dir="rtl">${esc(descAr)}</textarea>
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.tablePrice'))} (${esc(t('common.egp'))})</span>
+            <input class="admin-input" name="price" type="number" min="0" step="0.01" value="${esc(dish?.price ?? '')}" required />
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.categoryLabel'))}</span>
+            <select class="admin-select" name="category" required>
+              <option value="">${esc(t('admin.catalog.selectCategory'))}</option>${categoryOptions}
+            </select>
+          </label>
+          <label class="admin-field admin-product-form__wide">
+            <span class="admin-field__label">${esc(t('admin.catalog.imagePath'))}</span>
+            <input class="admin-input" name="image" value="${esc(image)}" placeholder="assets/images/rolla/example.jpg" />
+            <span class="admin-field__hint">${esc(t('admin.catalog.imageHint'))}</span>
+          </label>
+        </div>
+        <div class="admin-product-form__flags">
+          <label class="admin-check"><input type="checkbox" name="available"${isAvailable(dish || {}) ? ' checked' : ''} /> ${esc(t('admin.catalog.available'))}</label>
+          <label class="admin-check"><input type="checkbox" name="visible"${isVisible(dish || {}) ? ' checked' : ''} /> ${esc(t('admin.catalog.visible'))}</label>
+          <label class="admin-check"><input type="checkbox" name="featured"${dish?.featured === true ? ' checked' : ''} /> ${esc(t('admin.featured'))}</label>
+        </div>
+        <div class="admin-product-preview" data-product-preview>
+          ${image ? `<img src="${esc(image)}" alt="" />` : `<span>${esc(t('admin.catalog.noImage'))}</span>`}
+        </div>
+        <p class="admin-alert admin-alert--error" data-product-error role="alert" hidden></p>
+      </form>`;
+
+    const close = openDialog({
+      title: editing ? t('admin.editProduct') : t('admin.addProduct'),
+      subtitle: dish?.sku || dish?.id || '',
+      bodyHtml: body,
+      footerHtml: `
+        <button class="admin-btn admin-btn--ghost" type="button" data-dialog-close>${esc(t('admin.cancel'))}</button>
+        <button class="admin-btn admin-btn--primary" type="submit" form="productEditorForm">${esc(t('admin.save'))}</button>`,
+    });
+
+    const form = container.ownerDocument.querySelector('#productEditorForm');
+    const imageInput = form?.elements.namedItem('image');
+    const preview = form?.querySelector('[data-product-preview]');
+    imageInput?.addEventListener('input', () => {
+      const value = String(imageInput.value || '').trim();
+      if (preview) preview.innerHTML = value
+        ? `<img src="${esc(value)}" alt="" />`
+        : `<span>${esc(t('admin.catalog.noImage'))}</span>`;
+    });
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const nameEn = String(data.get('nameEn') || '').trim();
+      const nameAr = String(data.get('nameAr') || '').trim();
+      const descEn = String(data.get('descEn') || '').trim();
+      const descAr = String(data.get('descAr') || '').trim();
+      const price = Number(data.get('price'));
+      const category = String(data.get('category') || '').trim();
+      const imagePath = String(data.get('image') || '').trim();
+      const error = form.querySelector('[data-product-error]');
+
+      if (!nameEn || !nameAr || !category || !Number.isFinite(price) || price < 0) {
+        if (error) {
+          error.textContent = t('admin.catalog.validationRequired');
+          error.hidden = false;
+        }
+        return;
+      }
+      if (!validImagePath(imagePath)) {
+        if (error) {
+          error.textContent = t('admin.catalog.validationImage');
+          error.hidden = false;
+        }
+        return;
+      }
+
+      const payload = {
+        name: { en: nameEn, ar: nameAr },
+        desc: { en: descEn, ar: descAr },
+        description: { en: descEn, ar: descAr },
+        price,
+        category,
+        categoryId: category,
+        imagePath,
+        imageUrl: imagePath,
+        img: imagePath,
+        available: data.has('available'),
+        inStock: data.has('available'),
+        visible: data.has('visible'),
+        published: data.has('visible'),
+        featured: data.has('featured'),
+        featuredOrder: data.has('featured') ? (dish?.featuredOrder || 0) : 0,
+      };
+
+      try {
+        if (editing) await updateDocument(productsRef, dish.id, payload);
+        else await createDocument(productsRef, payload);
+        close();
+        showToast(editing ? t('admin.catalog.saved') : t('admin.catalog.created'), 'info');
+        await store.load();
+      } catch (saveError) {
+        if (error) {
+          error.textContent = `${t('admin.catalog.saveError')}${saveError?.code ? ` (${saveError.code})` : ''}`;
+          error.hidden = false;
+        }
+      }
+    });
+  }
 
   function openDish(dish) {
     const category = categoryLabel(categories(), dish.category);
@@ -592,6 +793,31 @@ export function mountProducts(container, ctx = {}) {
 
       if (event.target.closest('[data-cat-refresh], [data-cat-retry]')) {
         store.load();
+        return;
+      }
+
+      if (event.target.closest('[data-product-add]')) {
+        openProductEditor();
+        return;
+      }
+
+      const editButton = event.target.closest('[data-dish-edit]');
+      if (editButton) {
+        const dish = dishById(store.state.content, editButton.dataset.dishEdit);
+        if (dish) openProductEditor(dish);
+        return;
+      }
+
+      const deleteButton = event.target.closest('[data-dish-delete]');
+      if (deleteButton) {
+        const dish = dishById(store.state.content, deleteButton.dataset.dishDelete);
+        if (!dish) return;
+        openDialog({
+          title: t('admin.deleteProduct'),
+          subtitle: dishName(dish),
+          bodyHtml: `<p>${esc(t('admin.catalog.deleteBlockedText'))}</p>`,
+          footerHtml: `<button class="admin-btn admin-btn--primary" type="button" data-dialog-close>${esc(t('admin.closeDialog'))}</button>`,
+        });
         return;
       }
 

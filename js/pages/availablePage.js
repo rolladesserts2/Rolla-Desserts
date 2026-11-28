@@ -11,9 +11,9 @@ import {
   filterProducts,
   sortProducts,
   getUI,
-  setPublishedContent,
+  setFirestoreCatalog,
 } from '../data/catalog.js';
-import { loadPublishedContent } from '../store/content.js';
+import { loadPublicCatalog } from '../store/catalog.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
@@ -32,7 +32,7 @@ function esc(value) {
     .replace(/</g, '<')
     .replace(/>/g, '>')
     .replace(/"/g, '"')
-    .replace(/'/g, ''');
+    .replace(/'/g, '&#39;');
 }
 
 function $(sel, scope) {
@@ -303,9 +303,9 @@ function initSort() {
   });
 }
 
-function applyPublishedContent(content) {
-  if (!content) return;
-  setPublishedContent(content);
+function applyPublicCatalog(catalog) {
+  if (!catalog) return;
+  setFirestoreCatalog(catalog);
   state.products = getAvailableProducts();
   renderProductGrid();
 }
@@ -331,7 +331,7 @@ export function initAvailablePage() {
     });
   }
 
-  loadPublishedContent().then(applyPublishedContent).catch(() => {});
+  loadPublicCatalog().then(applyPublicCatalog).catch(() => {});
 
   const badge = $('#cartBadge');
   if (badge) {

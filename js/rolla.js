@@ -632,7 +632,7 @@
   function applyContent(content) {
     if (!content) return;
 
-    if (Array.isArray(content.categories) && content.categories.length) {
+    if (Array.isArray(content.categories)) {
       data.categories = content.categories;
     }
     if (Array.isArray(content.dishes)) {
@@ -664,10 +664,18 @@
   }
 
   try {
-    import("./store/content.js")
-      .then(function (mod) { return mod.loadPublishedContent(); })
-      .then(applyContent)
-      .catch(function () { /* keep the bundled defaults */ });
+    import("./store/catalog.js")
+      .then(function (mod) { return mod.loadPublicCatalog(); })
+      .then(function (catalog) {
+        applyContent({
+          categories: catalog.categories,
+          dishes: catalog.dishes,
+          heroSlides: data.heroSlides,
+          ui: data.ui,
+          featuredProductIds: catalog.dishes.filter(function (dish) { return dish.featured; }).map(function (dish) { return dish.id; }),
+        });
+      })
+      .catch(function () { /* keep the bundled defaults; never fabricate a Firestore fallback */ });
   } catch (err) { /* dynamic import unsupported — defaults remain */ }
 
   /* ------------------------------------------------------------------------
