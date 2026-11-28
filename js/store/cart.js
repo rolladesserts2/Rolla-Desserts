@@ -17,6 +17,7 @@ import {
 
 import { db } from './firebase.js';
 import { currentUser } from './auth.js';
+import { locationFields } from './location.js';
 
 const STORAGE_KEY = 'rolla.cart';
 const LEGACY_COUNT_KEY = 'rolla.cart.count';
@@ -192,6 +193,7 @@ export async function submitOrder(details) {
       address: String(details.address || '').trim(),
       landmark: String(details.landmark || '').trim(),
       notes: String(details.notes || '').trim(),
+      ...locationFields(details.location),
     },
     items: cartLines(lang).map((line) => ({
       productId: line.id,

@@ -18,6 +18,7 @@ import {
   clearCart,
 } from '../store/cart.js';
 import { watchAuth, getUserProfile } from '../store/auth.js';
+import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
 
 const WHATSAPP_NUMBER = '201286273755';
 
@@ -42,9 +43,15 @@ const successEl = document.getElementById('orderSuccess');
 const referenceEl = document.getElementById('orderReference');
 const whatsappLink = document.getElementById('whatsappLink');
 const signInNote = document.getElementById('signInNote');
+const useLocationBtn = document.getElementById('useLocationBtn');
+const locationStatus = document.getElementById('locationStatus');
+const removeLocationBtn = document.getElementById('removeLocationBtn');
 
 let submitting = false;
 let lastOrder = null;
+let selectedLocation = null;
+let locating = false;
+let locationMessageKey = '';
 
 function money(value) {
   return `${value} ${currency}`;
@@ -71,7 +78,62 @@ function readForm() {
 }
 
 function currentDetails() {
-  return readForm();
+  return {
+    ...readForm(),
+    ...(selectedLocation ? { location: { ...selectedLocation } } : {}),
+  };
+}
+
+function renderLocationState() {
+  if (!useLocationBtn || !locationStatus || !removeLocationBtn) return;
+  useLocationBtn.hidden = Boolean(selectedLocation);
+  useLocationBtn.disabled = locating;
+  useLocationBtn.textContent = t(locating ? 'cart.locationLoading' : 'cart.useCurrentLocation');
+  locationStatus.hidden = !selectedLocation && !locationMessageKey;
+  locationStatus.textContent = selectedLocation
+    ? t('cart.locationSaved')
+    : locationMessageKey
+      ? t(locationMessageKey)
+      : '';
+  locationStatus.dataset.state = selectedLocation ? 'saved' : locationMessageKey ? 'error' : '';
+  removeLocationBtn.hidden = !selectedLocation;
+}
+
+function requestLocation() {
+  if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
+    locationMessageKey = 'cart.locationUnsupported';
+    renderLocationState();
+    return;
+  }
+
+  locating = true;
+  locationMessageKey = '';
+  renderLocationState();
+
+  try {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        locating = false;
+        selectedLocation = normalizeLocation({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+        });
+        locationMessageKey = selectedLocation ? '' : 'cart.locationError';
+        renderLocationState();
+      },
+      (error) => {
+        locating = false;
+        locationMessageKey = geolocationErrorKey(error?.code);
+        renderLocationState();
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
+    );
+  } catch {
+    locating = false;
+    locationMessageKey = 'cart.locationError';
+    renderLocationState();
+  }
 }
 
 function renderReview(details) {
@@ -209,6 +271,13 @@ formEl.addEventListener('submit', (event) => {
 });
 
 placeBtn.addEventListener('click', placeOrder);
+useLocationBtn?.addEventListener('click', requestLocation);
+removeLocationBtn?.addEventListener('click', () => {
+  selectedLocation = null;
+  locationMessageKey = '';
+  renderLocationState();
+});
+renderLocationState();
 
 function validate(details) {
   if (!details.fullName || !details.phone || !details.address) {

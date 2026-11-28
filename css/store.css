@@ -248,6 +248,36 @@
   line-height: 1.5;
 }
 
+.cart-location__button {
+  justify-self: start;
+}
+
+.cart-location__button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.cart-location__feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.cart-location__message {
+  color: #a1a1aa;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.cart-location__message[data-state="saved"] {
+  color: #86efac;
+}
+
+.cart-location__message[data-state="error"] {
+  color: #fca5a5;
+}
+
 .store-error {
   display: none;
   border: 1px solid rgba(248, 113, 113, 0.4);

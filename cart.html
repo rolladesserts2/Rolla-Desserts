@@ -145,6 +145,24 @@
                     required
                   />
                 </label>
+                <div class="field field--full cart-location">
+                  <button
+                    class="mini-btn cart-location__button"
+                    id="useLocationBtn"
+                    type="button"
+                    data-i18n="cart.useCurrentLocation"
+                  >Use my current location</button>
+                  <div class="cart-location__feedback" aria-live="polite">
+                    <span id="locationStatus" class="cart-location__message" role="status" hidden></span>
+                    <button
+                      class="cart-line__remove cart-location__remove"
+                      id="removeLocationBtn"
+                      type="button"
+                      data-i18n="cart.removeLocation"
+                      hidden
+                    >Remove</button>
+                  </div>
+                </div>
                 <label class="field field--full">
                   <span data-i18n="cart.landmark">Building / floor / landmark</span>
                   <input class="input" type="text" name="landmark" autocomplete="address-line2" />
