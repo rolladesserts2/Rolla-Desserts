@@ -17,6 +17,7 @@ import { emptyState, errorState, esc, icon, openDialog, showToast } from '../com
 import {
   categoriesRef,
   createDocument,
+  deleteDocument,
   getDocument,
   getCollection,
   productsRef,
@@ -487,9 +488,13 @@ export function mountProducts(container, ctx = {}) {
                 <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-dish-edit="${esc(dish.id)}">
                   ${icon('i-edit')} ${esc(t('admin.editProduct'))}
                 </button>
-                <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-dish-delete="${esc(dish.id)}">
-                  ${icon('i-trash')} ${esc(t('admin.deleteProduct'))}
-                </button>
+                ${
+                  ctx.canImportCatalogue === true
+                    ? `<button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-dish-delete="${esc(dish.id)}">
+                        ${icon('i-trash')} ${esc(t('admin.deleteProduct'))}
+                      </button>`
+                    : ''
+                }
               </div>
             </td>
           </tr>`;
@@ -989,13 +994,37 @@ export function mountProducts(container, ctx = {}) {
 
       const deleteButton = event.target.closest('[data-dish-delete]');
       if (deleteButton) {
+        if (ctx.canImportCatalogue !== true) return;
         const dish = dishById(store.state.content, deleteButton.dataset.dishDelete);
         if (!dish) return;
-        openDialog({
+        const close = openDialog({
           title: t('admin.deleteProduct'),
           subtitle: dishName(dish),
-          bodyHtml: `<p>${esc(t('admin.catalog.deleteBlockedText'))}</p>`,
-          footerHtml: `<button class="admin-btn admin-btn--primary" type="button" data-dialog-close>${esc(t('admin.closeDialog'))}</button>`,
+          bodyHtml: `<p>${esc(t('admin.catalog.deleteConfirmText', { name: dishName(dish) }))}</p>
+            <p class="admin-alert admin-alert--error" data-product-delete-error role="alert" hidden></p>`,
+          footerHtml: `
+            <button class="admin-btn admin-btn--ghost" type="button" data-dialog-close>${esc(t('admin.cancel'))}</button>
+            <button class="admin-btn admin-btn--danger" type="button" data-product-delete-confirm>${icon('i-trash')} ${esc(t('admin.catalog.deleteConfirm'))}</button>`,
+        });
+        const dialogDocument = container.ownerDocument;
+        const confirmButton = dialogDocument.querySelector('[data-product-delete-confirm]');
+        const error = dialogDocument.querySelector('[data-product-delete-error]');
+        confirmButton?.addEventListener('click', async () => {
+          if (ctx.canImportCatalogue !== true || confirmButton.disabled) return;
+          confirmButton.disabled = true;
+          if (error) error.hidden = true;
+          try {
+            await deleteDocument(productsRef, dish.id);
+            close();
+            showToast(t('admin.catalog.productDeleted'));
+            await store.load();
+          } catch (deleteError) {
+            if (error) {
+              error.textContent = `${t('admin.catalog.deleteError')}${deleteError?.code ? ` (${deleteError.code})` : ''}`;
+              error.hidden = false;
+            }
+            confirmButton.disabled = false;
+          }
         });
         return;
       }

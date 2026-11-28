@@ -251,6 +251,17 @@ html[dir="rtl"] .admin-pager .admin-icon {
   color: var(--a-danger);
 }
 
+.admin-btn--danger {
+  border-color: transparent;
+  background: var(--a-danger);
+  color: #fff;
+}
+
+.admin-btn--danger:hover {
+  border-color: transparent;
+  background: #e56778;
+}
+
 .admin-product-form__flags {
   display: flex;
   flex-wrap: wrap;
