@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { featuredBadgeText, selectFeaturedProducts } from '../../js/core/featured-products.js';
-import { normalizePublicCatalog } from '../../js/core/public-catalog.js';
+import { normalizePublicCatalog, normalizePublicCategory } from '../../js/core/public-catalog.js';
 
 test('featured product badge text overrides the slide copy with localized fallback', () => {
   const product = { featuredBadge: { en: 'House favorite', ar: 'مفضلنا' } };
@@ -55,4 +55,15 @@ test('public catalog normalization returns localized categories and featured Fir
   assert.deepEqual(catalog.categories[0].name, { en: 'Rolls', ar: 'رولات' });
   assert.deepEqual(catalog.dishes.map((product) => product.id), ['first']);
   assert.equal(catalog.dishes[0].featured, true);
+});
+
+test('public catalog exports the category normalizer used by the store adapter', () => {
+  const category = normalizePublicCategory({
+    id: 'rolls',
+    name: { en: 'Rolls', ar: 'رولات' },
+    visible: true,
+  });
+
+  assert.equal(category.id, 'rolls');
+  assert.deepEqual(category.name, { en: 'Rolls', ar: 'رولات' });
 });

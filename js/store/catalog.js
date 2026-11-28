@@ -25,7 +25,7 @@ export async function loadPublicCatalog() {
   }
 }
 
-export function subscribePublicCatalog(onChange, onError) {
+export function subscribePublicCatalog(onChange, onError, options = {}) {
   let latestProducts = [];
   let latestCategories = [];
   let hasProducts = false;
@@ -41,7 +41,7 @@ export function subscribePublicCatalog(onChange, onError) {
 
   function publish() {
     if (stopped || !hasProducts || !hasCategories) return;
-    onChange(normalizePublicCatalog(latestProducts, latestCategories));
+    onChange(normalizePublicCatalog(latestProducts, latestCategories, options));
   }
 
   function fail(error) {

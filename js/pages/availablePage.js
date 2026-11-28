@@ -340,6 +340,7 @@ export function initAvailablePage() {
         grid.innerHTML = `<p role="status">${state.lang === 'ar' ? 'تعذّر تحميل المنتجات المتاحة.' : 'Available products could not be loaded.'}</p>`;
       }
     },
+    { includeHiddenCategoryProducts: true },
   );
 
   const badge = $('#cartBadge');

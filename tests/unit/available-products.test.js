@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { selectAvailableNowProducts } from '../../js/core/available-products.js';
+import { normalizePublicCatalog } from '../../js/core/public-catalog.js';
 import { normalizePublicProduct } from '../../js/core/public-product.js';
 
 test('Available Now contains only explicitly flagged, visible products', () => {
@@ -34,4 +35,24 @@ test('Firestore product normalization preserves Available Now and treats omitted
   assert.equal(product.availableNow, true);
   assert.equal(product.availableQuantity, null);
   assert.deepEqual(selectAvailableNowProducts([product]), [product]);
+});
+
+test('Available Now includes a visible flagged product in a hidden category', () => {
+  const products = [
+    {
+      id: 'banana-caramel-crepe',
+      sku: 'CRP-006',
+      categoryId: 'crepes',
+      availableNow: true,
+      visible: true,
+      availableQuantity: 2,
+    },
+  ];
+  const categories = [{ id: 'crepes', name: { en: 'Crepes', ar: 'كريب' }, visible: false }];
+
+  assert.deepEqual(normalizePublicCatalog(products, categories).dishes, []);
+  const catalog = normalizePublicCatalog(products, categories, { includeHiddenCategoryProducts: true });
+
+  assert.deepEqual(selectAvailableNowProducts(catalog.dishes).map(({ id }) => id), ['banana-caramel-crepe']);
+  assert.equal(catalog.dishes[0].availableQuantity, 2);
 });
