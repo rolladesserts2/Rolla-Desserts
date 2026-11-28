@@ -696,6 +696,8 @@ const ar = {
       replaceImage: 'استبدال الصورة',
       featuredOrder: 'ترتيب شريحة المميز',
       featuredOrderHint: 'تظهر الأرقام الأصغر أولاً في اختيار الشيف.',
+      featuredBadgeEn: 'نص الشارة (بالإنجليزية)',
+      featuredBadgeAr: 'نص الشارة (بالعربية)',
       imageDrop: 'أفلت صورة هنا أو الصقها باستخدام Ctrl+V',
       removeImage: 'إزالة الصورة',
       imageHint: 'استخدم مسار assets/ أو images/ داخل المستودع؛ عناوين الصور الخارجية غير مسموحة.',
