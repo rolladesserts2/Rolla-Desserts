@@ -21,6 +21,7 @@ import {
 } from '../i18n-admin.js';
 import { identityOf } from '../auth-guard.js';
 import { emptyState, errorState, esc, icon, openDialog, showToast } from '../components/ui.js';
+import { googleMapsUrl, normalizeLocation } from '../../../js/store/location.js';
 import {
   filterOrders,
   newOrdersCount,
@@ -37,6 +38,7 @@ function customerOf(order) {
     address: String(customer.address || '').trim(),
     landmark: String(customer.landmark || '').trim(),
     notes: String(customer.notes || '').trim(),
+    location: normalizeLocation(customer.location),
   };
 }
 
@@ -49,6 +51,30 @@ function orderTotal(order) {
     (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
     0,
   );
+}
+
+async function copyCoordinates(value) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      const input = document.createElement('textarea');
+      input.value = value;
+      input.setAttribute('readonly', '');
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      try {
+        document.body.append(input);
+        input.select();
+        if (!document.execCommand('copy')) throw new Error('clipboard-unavailable');
+      } finally {
+        input.remove();
+      }
+    }
+    showToast(t('admin.orderCoordinatesCopied'));
+  } catch {
+    showToast(t('admin.orderCoordinatesCopyFailed'), 'error');
+  }
 }
 
 function statusLabel(status) {
@@ -92,6 +118,21 @@ function statusSelect(order, scope) {
 function itemName(item) {
   const preferred = getLocale() === 'ar' ? item?.nameAr : item?.nameEn;
   return String(preferred || item?.name || item?.nameEn || item?.nameAr || item?.productId || '—');
+}
+
+function locationMarkup(location) {
+  const url = googleMapsUrl(location);
+  if (!url) return '';
+  const coordinates = `${location.lat},${location.lng}`;
+  return `
+    <div class="admin-order-location">
+      ${icon('i-pin')}
+      <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t('admin.orderOpenMaps'))}</a>
+      <code dir="ltr">${esc(coordinates)}</code>
+      <button class="admin-order-location__copy" type="button" data-copy-coordinates="${esc(
+        coordinates,
+      )}">${esc(t('admin.orderCopyCoordinates'))}</button>
+    </div>`;
 }
 
 export function mountOrders(container, ctx = {}) {
@@ -219,7 +260,16 @@ export function mountOrders(container, ctx = {}) {
             : String(order.paymentMethod || '—');
         return `
           <tr>
-            <td><span class="admin-table__ref">${esc(orderReference(order))}</span></td>
+            <td>
+              <span class="admin-table__ref">${esc(orderReference(order))}</span>
+              ${
+                customer.location
+                  ? `<span class="admin-orders__location-pin" role="img" aria-label="${esc(
+                      t('admin.orderHasLocation'),
+                    )}" title="${esc(t('admin.orderHasLocation'))}">${icon('i-pin')}</span>`
+                  : ''
+              }
+            </td>
             <td>
               <span class="admin-table__customer">
                 <strong>${esc(customer.name || t('admin.unknownCustomer'))}</strong>
@@ -396,6 +446,15 @@ export function mountOrders(container, ctx = {}) {
           </dl>
         </section>
 
+        ${
+          customer.location
+            ? `<section class="admin-order-detail__section">
+                <h3>${esc(t('admin.orderLocation'))}</h3>
+                ${locationMarkup(customer.location)}
+              </section>`
+            : ''
+        }
+
         <section class="admin-order-detail__section">
           <h3>${esc(t('admin.orderItemsTitle'))}</h3>
           ${detailItems(order)}
@@ -467,6 +526,8 @@ export function mountOrders(container, ctx = {}) {
     detailOverlay = document.querySelector('.admin-modal--drawer');
     detailOverlay?.addEventListener('click', (event) => {
       if (event.target.closest('[data-order-print]')) window.print();
+      const copyButton = event.target.closest('[data-copy-coordinates]');
+      if (copyButton) copyCoordinates(copyButton.dataset.copyCoordinates);
     });
     detailOverlay?.addEventListener('change', handleStatusChange);
   }

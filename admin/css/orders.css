@@ -61,6 +61,18 @@
   white-space: nowrap;
 }
 
+.admin-orders__location-pin {
+  display: inline-flex;
+  margin-inline-start: 0.35rem;
+  color: var(--a-gold);
+  vertical-align: middle;
+}
+
+.admin-orders__location-pin .admin-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
 .admin-orders__payment {
   display: block;
   max-width: 12rem;
@@ -237,6 +249,49 @@
   color: var(--a-text);
   font-size: 0.78rem;
   overflow-wrap: anywhere;
+}
+
+.admin-order-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--a-gold);
+  font-size: 0.74rem;
+}
+
+.admin-order-location > .admin-icon {
+  flex: 0 0 auto;
+  color: var(--a-gold);
+}
+
+.admin-order-location a {
+  color: var(--a-gold);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.admin-order-location code {
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--a-line);
+  border-radius: 0.35rem;
+  color: var(--a-muted);
+  font-size: 0.68rem;
+}
+
+.admin-order-location__copy {
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 0.4rem;
+  background: var(--a-bg-soft);
+  color: var(--a-muted);
+  font: inherit;
+  font-size: 0.66rem;
+  cursor: pointer;
+}
+
+.admin-order-location__copy:hover {
+  color: var(--a-text);
 }
 
 .admin-order-detail__items-wrap {
@@ -421,6 +476,14 @@
   .admin-order-detail__brand,
   .admin-order-detail__reference,
   .admin-order-detail__grand-total dd {
+    color: #111;
+  }
+
+  .admin-order-location,
+  .admin-order-location a,
+  .admin-order-location code,
+  .admin-order-location__copy {
+    border-color: #ccc;
     color: #111;
   }
 

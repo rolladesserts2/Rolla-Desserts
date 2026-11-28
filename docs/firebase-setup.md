@@ -90,15 +90,30 @@ service cloud.firestore {
       );
     }
 
+    function validOrderLocation(location) {
+      return location is map
+        && location.keys().hasOnly(['lat', 'lng', 'accuracy'])
+        && location.keys().hasAll(['lat', 'lng', 'accuracy'])
+        && location.lat is number
+        && location.lat >= -90
+        && location.lat <= 90
+        && location.lng is number
+        && location.lng >= -180
+        && location.lng <= 180
+        && location.accuracy is number
+        && location.accuracy >= 0;
+    }
+
     function validOrderCustomer(customer) {
       return customer is map
-        && customer.keys().hasOnly(['fullName', 'phone', 'address', 'landmark', 'notes'])
+        && customer.keys().hasOnly(['fullName', 'phone', 'address', 'landmark', 'notes', 'location'])
         && customer.keys().hasAll(['fullName', 'phone', 'address', 'landmark', 'notes'])
         && customer.fullName is string
         && customer.phone is string
         && customer.address is string
         && customer.landmark is string
-        && customer.notes is string;
+        && customer.notes is string
+        && (!('location' in customer) || validOrderLocation(customer.location));
     }
 
     function validOrder(data) {
@@ -193,6 +208,9 @@ Notes:
   queries. This also means the existing customer account page cannot read its
   order history under these rules; checkout remains guest-capable and can still
   create orders.
+- Customer `location` is optional. When provided, rules require a map containing
+  only numeric `lat`, `lng`, and `accuracy` values, with latitude and longitude
+  constrained to valid coordinate ranges.
 - `validOrder` enforces the checkout's exact top-level fields and customer
   fields. Firestore Rules cannot iterate through an arbitrary list to validate
   every item map; if item-level validation is required as a security boundary,
