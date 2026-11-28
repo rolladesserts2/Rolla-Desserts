@@ -2,7 +2,7 @@
  * ROLLA DESSERTS — admin dashboard entry point.
  *
  * Admin shell, trusted auth guard, and the implemented dashboard modules.
- * Remaining modules render an honest "coming soon" placeholder.
+ * Unbuilt modules render an honest "coming soon" placeholder.
  */
 
 import { getUserProfile, isOwnerAccount } from '../../js/store/auth.js';
@@ -23,6 +23,7 @@ import { mountOrders } from './modules/orders.js';
 import { mountCustomers } from './modules/customers.js';
 import { mountSettings } from './modules/settings.js';
 import { mountGallery } from './modules/gallery.js';
+import { mountMessages } from './modules/messages.js';
 import { DEFAULT_MODULE, findModule } from './modules/registry.js';
 import {
   collection,
@@ -63,6 +64,8 @@ let signedInUser = null;
 let signedInProfile = null;
 let unsubscribeOrderBadge = null;
 let orderBadgeErrorReported = false;
+let unsubscribeMessageBadge = null;
+let messageBadgeErrorReported = false;
 let canImportCatalogue = false;
 
 /* --------------------------------------------------------------- gates */
@@ -146,6 +149,7 @@ const MODULE_MOUNTS = {
   customers: mountCustomers,
   settings: mountSettings,
   gallery: mountGallery,
+  messages: mountMessages,
 };
 
 function renderRoute(routeId, { moveFocus = false } = {}) {
@@ -222,6 +226,31 @@ function watchNewOrderCount() {
   );
 }
 
+function watchUnreadMessageCount() {
+  unsubscribeMessageBadge?.();
+  unsubscribeMessageBadge = null;
+  messageBadgeErrorReported = false;
+  unsubscribeMessageBadge = onSnapshot(
+    collection(db, 'messages'),
+    (snapshot) => {
+      messageBadgeErrorReported = false;
+      const unread = snapshot.docs.reduce(
+        (count, entry) => count + (entry.data().isRead === true ? 0 : 1),
+        0,
+      );
+      shell.setUnread(unread);
+    },
+    (error) => {
+      shell.setUnread(0);
+      if (!messageBadgeErrorReported) {
+        const code = error?.code ? ` (${error.code})` : '';
+        showToast(`${t('admin.messagesPage.loadErrorText')}${code}`, 'error');
+        messageBadgeErrorReported = true;
+      }
+    },
+  );
+}
+
 /* --------------------------------------------------------- auth states */
 
 async function handleAuthorized(user) {
@@ -243,6 +272,7 @@ async function handleAuthorized(user) {
   signedInProfile = profile;
   shell.setIdentity(user, profile);
   watchNewOrderCount();
+  watchUnreadMessageCount();
 
   if (!wasVisible) {
     renderRoute(routeFromHash());
@@ -252,6 +282,8 @@ async function handleAuthorized(user) {
 function handleSignedOut() {
   unsubscribeOrderBadge?.();
   unsubscribeOrderBadge = null;
+  unsubscribeMessageBadge?.();
+  unsubscribeMessageBadge = null;
   authorized = false;
   signedInUser = null;
   signedInProfile = null;
@@ -267,6 +299,8 @@ function handleSignedOut() {
 function handleDenied(user) {
   unsubscribeOrderBadge?.();
   unsubscribeOrderBadge = null;
+  unsubscribeMessageBadge?.();
+  unsubscribeMessageBadge = null;
   authorized = false;
   signedInProfile = null;
   canImportCatalogue = false;
@@ -281,6 +315,8 @@ function handleDenied(user) {
 function handleError() {
   unsubscribeOrderBadge?.();
   unsubscribeOrderBadge = null;
+  unsubscribeMessageBadge?.();
+  unsubscribeMessageBadge = null;
   authorized = false;
   signedInProfile = null;
   canImportCatalogue = false;

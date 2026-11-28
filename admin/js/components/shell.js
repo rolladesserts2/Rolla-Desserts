@@ -72,6 +72,11 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
             ? `<span class="admin-nav__count" data-orders-new-count hidden></span>`
             : ''
         }
+        ${
+          module.id === 'messages'
+            ? `<span class="admin-nav__count" data-messages-unread-count hidden></span>`
+            : ''
+        }
       </a>`,
   ).join('');
 
@@ -231,6 +236,18 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
     if (!bellCount) return;
     bellCount.hidden = unread <= 0;
     bellCount.textContent = formatNumber(unread);
+    const messagesLink = nav.querySelector('[data-route="messages"]');
+    const messagesBadge = messagesLink?.querySelector('[data-messages-unread-count]');
+    if (messagesBadge) {
+      messagesBadge.hidden = unread <= 0;
+      messagesBadge.textContent = formatNumber(unread);
+      messagesLink?.setAttribute(
+        'aria-label',
+        unread > 0
+          ? `${t('admin.messages')} — ${t('admin.messagesPage.unreadBadge', { count: formatNumber(unread) })}`
+          : t('admin.messages'),
+      );
+    }
     if (bell) {
       bell.title =
         unread > 0

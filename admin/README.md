@@ -102,9 +102,9 @@ pages then read and edit those same Firestore collections used by the storefront
 | 04 | Orders | Implemented |
 | 05 | Order Requests & Approval | Later stage |
 | 06 | Customers | Implemented |
-| 07 | Contact Messages | Later stage |
+| 07 | Contact Messages | Implemented |
 | 08 | Offers & Discounts | Later stage |
-| 09 | Portfolio / Gallery | Later stage |
+| 09 | Portfolio / Gallery | Implemented |
 | 10 | Store Settings | Later stage |
 | 11 | Activity Logs | Later stage |
 | 12 | Admin Management | Later stage |
@@ -132,13 +132,13 @@ These require the owner's approval and are **not** changed by the dashboard:
    `users` and `messages`. The Customers directory needs only the existing
    owner read access to `orders`; the Overview customers KPI still reads
    `users`, and unread messages still read `messages`.
-2. **Contact messages have no write path** — no page currently creates a
-   `messages` document (the contact block hands off to WhatsApp). Module 07
-   needs an approved storefront contact form before it can show real messages.
-3. **Gallery image uploads** — Firebase Storage is not configured, so gallery
-   uploads still need an approved Storage setup. The product editor instead
-   embeds resized JPEG data URLs in each Firestore product document and blocks
-   saves above its conservative 800 KiB document-size limit.
+2. **Contact messages** — the English and Arabic home pages now accept validated
+   name, phone and message submissions. Deploy the updated Firestore rules
+   before enabling this public write path.
+3. **Gallery photos** — resized JPEG data URLs are stored directly in Firestore
+   with an 800 KiB document-size safety limit, matching the product image
+   approach. No gallery/photo area exists on the public site, so these images
+   remain admin-only until a storefront section is approved.
 
 ## Safety notes
 

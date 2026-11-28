@@ -1,0 +1,86 @@
+.admin-messages__intro {
+  align-items: flex-end;
+}
+
+.admin-messages__filter {
+  min-width: 12rem;
+  margin: 0;
+}
+
+.admin-messages__section {
+  margin-top: 1.2rem;
+}
+
+.admin-messages__list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.admin-message-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-surface);
+}
+
+.admin-message-card.is-unread {
+  border-inline-start: 3px solid var(--a-gold);
+}
+
+.admin-message-card__head,
+.admin-message-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.8rem;
+}
+
+.admin-message-card__identity {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.admin-message-card__identity h2 {
+  margin: 0;
+  color: var(--a-text);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-message-card__identity a,
+.admin-message-card__head time {
+  color: var(--a-muted);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-message-card__text {
+  margin: 0;
+  color: var(--a-text);
+  font-size: 0.8rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-message-card__actions {
+  justify-content: flex-start;
+}
+
+@media (max-width: 40em) {
+  .admin-messages__intro {
+    display: grid;
+  }
+
+  .admin-messages__filter {
+    width: 100%;
+  }
+
+  .admin-message-card__actions > button {
+    flex: 1 1 8rem;
+  }
+}

@@ -1277,6 +1277,27 @@ select.input {
   animation: fadeUp 0.35s ease both;
 }
 
+.form-error {
+  display: block;
+  margin-top: 0.85rem;
+  border: 1px solid rgba(248, 113, 113, 0.38);
+  border-radius: 0.8rem;
+  background: rgba(248, 113, 113, 0.08);
+  padding: 0.7rem 0.85rem;
+  color: #fca5a5;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+[data-contact-message-feedback][hidden] {
+  display: none;
+}
+
+.public-feedback-form button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 /* --------------------------------------------------------------------------
    Modal
    -------------------------------------------------------------------------- */

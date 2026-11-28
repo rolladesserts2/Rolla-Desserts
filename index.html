@@ -356,6 +356,24 @@
                 </li>
               </ul>
 
+              <form class="public-feedback-form mt-5" data-contact-message-form>
+                <h4 class="text-sm font-bold text-zinc-100">Send us a message</h4>
+                <label class="field mt-4">
+                  <span>Your name</span>
+                  <input class="input" type="text" name="name" autocomplete="name" maxlength="80" required />
+                </label>
+                <label class="field mt-3">
+                  <span>Phone number</span>
+                  <input class="input" type="tel" name="phone" autocomplete="tel" maxlength="25" required />
+                </label>
+                <label class="field mt-3">
+                  <span>Message</span>
+                  <textarea class="input" name="message" rows="3" maxlength="1000" required></textarea>
+                </label>
+                <button class="btn btn-primary mt-4 w-full" type="submit">Send message</button>
+                <p class="form-success" data-contact-message-feedback role="status" hidden></p>
+              </form>
+
               <a
                 href="https://chat.whatsapp.com/IOwWxnJOBhlCqrPHsBsKmy"
                 target="_blank"
@@ -574,6 +592,7 @@
 
     <script src="js/rolla-data.js"></script>
     <script src="js/rolla.js"></script>
+    <script type="module" src="js/ui/public-feedback.js"></script>
     <script type="module" src="js/store/owner-button.js"></script>
     <script type="module">
       import { getFeaturedProducts } from './js/data/catalog.js';
