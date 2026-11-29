@@ -1,4 +1,5 @@
 import { featuredBadgeText } from './core/featured-products.js';
+import { bestProductOffer, offerDiscount } from './core/offers.js';
 
 /* ==========================================================================
    ROLLA DESSERTS — homepage behaviour (EN + AR)
@@ -15,6 +16,7 @@ import { featuredBadgeText } from './core/featured-products.js';
   var ui = data.ui[lang];
   var currency = lang === "ar" ? "ج.م" : "EGP";
   var FALLBACK = "assets/images/rolla/og-rolla.jpg";
+  var activeOffers = [];
 
   var $ = function (sel, scope) { return (scope || document).querySelector(sel); };
   var $$ = function (sel, scope) {
@@ -32,6 +34,22 @@ import { featuredBadgeText } from './core/featured-products.js';
 
   function money(value) {
     return value + " " + currency;
+  }
+
+  function dishPrice(dish) {
+    var offer = bestProductOffer(dish, activeOffers);
+    if (!offer) return money(dish.price);
+    return '<span class="offer-price"><del class="offer-price__original">' +
+      esc(money(dish.price)) + '</del><strong class="offer-price__sale">' +
+      esc(money(dish.price - offerDiscount(dish.price, offer))) +
+      '</strong><small class="offer-price__label">' +
+      esc(offer.title && (offer.title[lang] || offer.title.en || offer.title.ar)) +
+      "</small></span>";
+  }
+
+  function dishSalePrice(dish) {
+    var offer = bestProductOffer(dish, activeOffers);
+    return offer ? dish.price - offerDiscount(dish.price, offer) : dish.price;
   }
 
   function dishById(id) {
@@ -189,7 +207,7 @@ import { featuredBadgeText } from './core/featured-products.js';
           '<span class="special-tag">' + esc(tag) + "</span>" +
           '<h3 class="special-name">' + esc(dish.name[lang] || dish.name.en) + "</h3>" +
           '<p class="special-desc">' + esc(description?.[lang] || description?.en || "") + "</p>" +
-          '<span class="special-price">' + esc(money(dish.price)) + "</span>" +
+          '<span class="special-price">' + dishPrice(dish) + "</span>" +
         "</div>";
       stage.appendChild(el);
       guardImage($("img", el));
@@ -295,7 +313,7 @@ import { featuredBadgeText } from './core/featured-products.js';
         '<span class="dish-media">' +
           '<img src="' + esc(dish.img) + '" alt="' + esc(dish.name[lang]) + '" loading="lazy" />' +
           '<span class="dish-badge" aria-hidden="true">' + esc(category ? category.emoji : "🍰") + "</span>" +
-          '<span class="dish-price">' + esc(money(dish.price)) + "</span>" +
+          '<span class="dish-price">' + dishPrice(dish) + "</span>" +
         "</span>" +
         '<span class="dish-body">' +
           '<span class="dish-name">' + esc(dish.name[lang]) + "</span>" +
@@ -410,10 +428,10 @@ import { featuredBadgeText } from './core/featured-products.js';
 
   function renderPrice() {
     if (!activeDish) return;
-    if (modalUnit) modalUnit.textContent = money(activeDish.price);
+    if (modalUnit) modalUnit.innerHTML = dishPrice(activeDish);
     if (modalTotal) {
       modalTotal.textContent =
-        (lang === "ar" ? "الإجمالي " : "Total ") + money(activeDish.price * qty);
+        (lang === "ar" ? "الإجمالي " : "Total ") + money(dishSalePrice(activeDish) * qty);
     }
     if (qtyValue) qtyValue.textContent = qty;
   }
@@ -586,6 +604,7 @@ import { featuredBadgeText } from './core/featured-products.js';
         name: { en: dish.name.en, ar: dish.name.ar },
         price: dish.price,
         image: dish.img,
+        category: dish.category,
         quantity: amount
       });
     }
@@ -655,6 +674,7 @@ import { featuredBadgeText } from './core/featured-products.js';
         return dish && dish.visible !== false;
       });
     }
+    activeOffers = Array.isArray(content.offers) ? content.offers : [];
     carouselProducts = Array.isArray(content.featuredProducts) ? content.featuredProducts : [];
     if (Array.isArray(content.heroSlides) && content.heroSlides.length) {
       data.heroSlides = content.heroSlides;
@@ -679,6 +699,7 @@ import { featuredBadgeText } from './core/featured-products.js';
       categories: catalog.categories || [],
       dishes: catalog.dishes || [],
       featuredProducts: catalog.featuredProducts || [],
+      offers: catalog.offers || [],
       heroSlides: data.heroSlides,
       ui: data.ui,
     });

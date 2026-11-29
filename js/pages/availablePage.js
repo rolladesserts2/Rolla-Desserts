@@ -14,6 +14,8 @@ import {
   setFirestoreCatalog,
 } from '../data/catalog.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
+import { setCartCatalog, setCartOffers } from '../store/cart.js';
+import { bestProductOffer, offerDiscount } from '../core/offers.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
@@ -24,6 +26,7 @@ let state = {
   sortBy: 'name',
   lang: 'en',
   ui: {},
+  offers: [],
 };
 
 function esc(value) {
@@ -96,17 +99,28 @@ function renderProductGrid() {
 
 function dishCard(dish, index) {
   const category = getCategory(dish.category);
+  const offer = bestProductOffer(dish, state.offers);
+  const discountedPrice = offer
+    ? Math.max(0, Number(dish.price) - offerDiscount(dish.price, offer))
+    : Number(dish.price);
+  const currency = state.lang === 'ar' ? 'ج.م' : 'EGP';
+  const price = offer
+    ? '<span class="dish-price dish-price--offer"><del>' + esc(money(dish.price, currency)) +
+      '</del><strong>' + esc(money(discountedPrice, currency)) + '</strong></span>'
+    : '<span class="dish-price">' + esc(money(dish.price, currency)) + '</span>';
+  const offerName = offer?.title?.[state.lang] || offer?.title?.en || '';
   return (
     '<button type="button" class="dish-card reveal" style="--d:' + (index % 3) * 70 + 'ms" ' +
       'data-dish-id="' + esc(dish.id) + '" aria-label="' + esc(dish.name[state.lang]) + '">' +
       '<span class="dish-media">' +
         '<img src="' + esc(dish.img) + '" alt="' + esc(dish.name[state.lang]) + '" loading="lazy" />' +
         '<span class="dish-badge" aria-hidden="true">' + esc(category ? category.emoji : '🍰') + '</span>' +
-        '<span class="dish-price">' + esc(money(dish.price, state.lang === 'ar' ? 'ج.م' : 'EGP')) + '</span>' +
+        price +
         '<span class="available-badge" aria-hidden="true">' + esc(state.ui.availableBadge || 'Available Now') + '</span>' +
       '</span>' +
       '<span class="dish-body">' +
         '<span class="dish-name">' + esc(dish.name[state.lang]) + '</span>' +
+        (offerName ? '<span class="dish-offer-label">' + esc(offerName) + '</span>' : '') +
         '<span class="dish-desc">' + esc(dish.desc[state.lang]) + '</span>' +
         '<span class="dish-foot">' +
           '<span class="dish-meta">' + esc(state.ui.twoPhotos) + '</span>' +
@@ -175,8 +189,17 @@ function openDish(id) {
 
   let qty = 1;
   const renderPrice = () => {
-    if (modalUnit) modalUnit.textContent = money(dish.price, currency);
-    if (modalTotal) modalTotal.textContent = (state.lang === 'ar' ? 'الإجمالي ' : 'Total ') + money(dish.price * qty, currency);
+    const offer = bestProductOffer(dish, state.offers);
+    const unitPrice = offer
+      ? Math.max(0, Number(dish.price) - offerDiscount(dish.price, offer))
+      : Number(dish.price);
+    const offerName = offer?.title?.[state.lang] || offer?.title?.en || '';
+    if (modalUnit) {
+      modalUnit.textContent = offer
+        ? `${offerName}: ${money(dish.price, currency)} → ${money(unitPrice, currency)}`
+        : money(dish.price, currency);
+    }
+    if (modalTotal) modalTotal.textContent = (state.lang === 'ar' ? 'الإجمالي ' : 'Total ') + money(unitPrice * qty, currency);
     if (qtyValue) qtyValue.textContent = qty;
   };
   renderPrice();
@@ -246,12 +269,15 @@ function addToCart(amount, dish) {
     const existing = cartItems.find((item) => item.id === dish.id);
     if (existing) {
       existing.quantity = Math.min(99, (Number(existing.quantity) || 0) + amount);
+      existing.category = dish.category;
+      existing.price = dish.price;
     } else {
       cartItems.push({
         id: dish.id,
         name: { en: dish.name.en, ar: dish.name.ar },
         price: dish.price,
         image: dish.img,
+        category: dish.category,
         quantity: amount,
       });
     }
@@ -306,6 +332,9 @@ function initSort() {
 function applyPublicCatalog(catalog) {
   if (!catalog) return;
   setFirestoreCatalog(catalog);
+  state.offers = catalog.offers || [];
+  setCartCatalog(catalog.dishes);
+  setCartOffers(state.offers);
   state.products = getAvailableProducts();
   renderProductGrid();
 }

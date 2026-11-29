@@ -1,3 +1,5 @@
+import { bestProductOffer, offerDiscount } from '../core/offers.js';
+
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
 function escapeHtml(value) {
@@ -15,12 +17,20 @@ function localized(value, lang) {
 }
 
 export function renderDishCards(dishes, container, options = {}) {
-  const { lang = 'en', currency = 'EGP', categories = [], ui = {} } = options;
+  const { lang = 'en', currency = 'EGP', categories = [], offers = [], ui = {} } = options;
 
   container.innerHTML = dishes.map((dish, index) => {
     const category = categories.find((entry) => entry.id === dish.category);
     const name = localized(dish.name, lang);
     const description = localized(dish.desc, lang);
+    const offer = bestProductOffer(dish, offers);
+    const discountedPrice = offer
+      ? Math.max(0, Number(dish.price) - offerDiscount(dish.price, offer))
+      : Number(dish.price);
+    const offerName = offer ? localized(offer.title, lang) : '';
+    const price = offer
+      ? `<span class="dish-price dish-price--offer"><del>${escapeHtml(dish.price + ' ' + currency)}</del><strong>${escapeHtml(discountedPrice + ' ' + currency)}</strong></span>`
+      : `<span class="dish-price">${escapeHtml(dish.price + ' ' + currency)}</span>`;
 
     return (
       '<button type="button" class="dish-card reveal is-visible" style="--d:' + (index % 3) * 70 + 'ms" ' +
@@ -28,10 +38,11 @@ export function renderDishCards(dishes, container, options = {}) {
         '<span class="dish-media">' +
           '<img src="' + escapeHtml(dish.img || FALLBACK_IMAGE) + '" alt="' + escapeHtml(name) + '" loading="lazy" />' +
           '<span class="dish-badge" aria-hidden="true">' + escapeHtml(category?.emoji || '🍰') + '</span>' +
-          '<span class="dish-price">' + escapeHtml(dish.price + ' ' + currency) + '</span>' +
+          price +
         '</span>' +
         '<span class="dish-body">' +
           '<span class="dish-name">' + escapeHtml(name) + '</span>' +
+          (offerName ? '<span class="dish-offer-label">' + escapeHtml(offerName) + '</span>' : '') +
           '<span class="dish-desc">' + escapeHtml(description) + '</span>' +
           '<span class="dish-foot">' +
             '<span class="dish-meta">' + escapeHtml(ui.twoPhotos || (lang === 'ar' ? 'صورتان' : '2 photos')) + '</span>' +

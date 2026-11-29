@@ -90,7 +90,7 @@ test('admin module registry lists all planned modules exactly once', () => {
 
 test('every implemented module is marked ready', () => {
   const ready = MODULES.filter((module) => module.ready).map((module) => module.id);
-  assert.deepEqual(ready, ['overview', 'products', 'categories', 'orders', 'customers', 'messages', 'reviews', 'gallery', 'settings', 'activity']);
+  assert.deepEqual(ready, ['overview', 'products', 'categories', 'orders', 'customers', 'messages', 'reviews', 'offers', 'gallery', 'settings', 'activity']);
 });
 
 test('admin markup never loads a bundler or the public Tailwind CDN', () => {

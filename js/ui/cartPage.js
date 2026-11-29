@@ -12,11 +12,16 @@ import {
   updateQuantity,
   removeFromCart,
   cartSubtotal,
+  cartDiscount,
+  cartTotal,
   cartLines,
+  setCartOffers,
+  setCartCatalog,
   submitOrder,
   buildWhatsAppMessage,
   clearCart,
 } from '../store/cart.js';
+import { subscribePublicCatalog } from '../store/catalog.js';
 import { watchAuth, getUserProfile } from '../store/auth.js';
 import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
 import { internationalPhoneDigits, orderEligibility } from '../store/settings-utils.js';
@@ -32,6 +37,8 @@ const flowEl = document.getElementById('cartFlow');
 const linesEl = document.getElementById('cartLines');
 const countLabel = document.getElementById('cartCountLabel');
 const subtotalEl = document.getElementById('cartSubtotal');
+const discountRow = document.getElementById('cartDiscountRow');
+const discountEl = document.getElementById('cartDiscount');
 const totalEl = document.getElementById('cartTotal');
 const reviewEl = document.getElementById('reviewBox');
 const formEl = document.getElementById('customerForm');
@@ -148,7 +155,8 @@ function renderReview(details) {
   ];
   if (details.landmark) rows.push([t('cart.landmark'), details.landmark]);
   if (details.notes) rows.push([t('cart.notes'), details.notes]);
-  rows.push([t('cart.total'), money(cartSubtotal())]);
+  if (cartDiscount() > 0) rows.push([t('cart.discount'), `−${money(cartDiscount())}`]);
+  rows.push([t('cart.total'), money(cartTotal())]);
 
   reviewEl.innerHTML = rows
     .map(
@@ -178,7 +186,7 @@ function updateWhatsApp(details) {
 
 function updateOrderPolicy() {
   if (!storeOrderNotice || !placeBtn) return;
-  const policy = policyReady ? orderEligibility(storeSettings, cartSubtotal()) : null;
+  const policy = policyReady ? orderEligibility(storeSettings, cartTotal()) : null;
   const closed = policy?.reason === 'closed';
   const belowMinimum = policy?.reason === 'minimum';
   const note = policyReady
@@ -216,7 +224,8 @@ function render() {
         : `${count} ${count === 1 ? 'item' : 'items'}`;
   }
 
-  linesEl.innerHTML = items
+  const lines = cartLines(lang);
+  linesEl.innerHTML = lines
     .map((item) => {
       const name = nameOf(item);
       const image = item.image
@@ -239,7 +248,7 @@ function render() {
                   lang === 'ar' ? 'زيادة الكمية' : 'Increase quantity'
                 }">+</button>
               </span>
-              <span class="ms-2">${money(item.price)} ${lang === 'ar' ? 'لكل صنف' : 'each'}</span>
+              <span class="ms-2">${item.originalPrice > item.price ? `<del>${money(item.originalPrice)}</del> <strong>${money(item.price)}</strong>` : money(item.price)} ${lang === 'ar' ? 'لكل صنف' : 'each'}</span>
             </div>
           </div>
           <div class="cart-line__side">
@@ -253,7 +262,9 @@ function render() {
     .join('');
 
   subtotalEl.textContent = money(cartSubtotal());
-  totalEl.textContent = money(cartSubtotal());
+  discountRow.hidden = cartDiscount() <= 0;
+  discountEl.textContent = `−${money(cartDiscount())}`;
+  totalEl.textContent = money(cartTotal());
 
   renderReview(currentDetails());
   updateWhatsApp(currentDetails());
@@ -266,6 +277,17 @@ subscribeToCart((cart) => {
   subscribeToCartSnapshot.items = cart.items;
   render();
 });
+
+subscribePublicCatalog(
+  (catalog) => {
+    setCartCatalog(catalog.dishes);
+    setCartOffers(catalog.offers);
+  },
+  (error) => {
+    console.error('Cart offers could not be loaded', error);
+    setCartOffers([]);
+  },
+);
 
 linesEl.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-action]');
@@ -313,7 +335,7 @@ async function placeOrder() {
   if (submitting) return;
   if (!subscribeToCartSnapshot.items.length) return;
   await storeSettingsReady;
-  if (!policyReady || !orderEligibility(storeSettings, cartSubtotal()).allowed) {
+  if (!policyReady || !orderEligibility(storeSettings, cartTotal()).allowed) {
     updateOrderPolicy();
     return;
   }

@@ -18,11 +18,13 @@ import {
 import { db } from './firebase.js';
 import { currentUser } from './auth.js';
 import { locationFields } from './location.js';
+import { calculateCartPricing } from '../core/offers.js';
 
 const STORAGE_KEY = 'rolla.cart';
 const LEGACY_COUNT_KEY = 'rolla.cart.count';
 
 const listeners = new Set();
+let activeOffers = [];
 
 function emptyCart() {
   return { items: [], currency: 'EGP' };
@@ -45,6 +47,7 @@ function readStorage() {
           },
           price: Number(item.price) || 0,
           image: item.image ? String(item.image) : null,
+          category: String(item.category || ''),
           quantity: Math.max(1, Math.min(99, Number(item.quantity) || 1)),
         })),
       currency: 'EGP',
@@ -97,11 +100,48 @@ export function cartSubtotal() {
   return cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 }
 
+export function cartPricing() {
+  return calculateCartPricing(cart.items, activeOffers);
+}
+
+export function cartDiscount() {
+  return cartPricing().discountTotal;
+}
+
+export function cartTotal() {
+  return cartPricing().total;
+}
+
+export function setCartOffers(offers) {
+  activeOffers = Array.isArray(offers) ? offers : [];
+  emit();
+}
+
+export function setCartCatalog(products) {
+  const categoriesById = new Map(
+    (products || []).map((product) => [String(product.id), String(product.category || '')]),
+  );
+  let changed = false;
+  for (const item of cart.items) {
+    const category = categoriesById.get(item.id);
+    if (category && category !== item.category) {
+      item.category = category;
+      changed = true;
+    }
+  }
+  if (changed) {
+    persist();
+    emit();
+  }
+}
+
 export function addToCart(product, quantity = 1) {
   const amount = Math.max(1, Math.min(99, Number(quantity) || 1));
   const existing = cart.items.find((item) => item.id === String(product.id));
   if (existing) {
     existing.quantity = Math.min(99, existing.quantity + amount);
+    existing.category = String(product.category || product.categoryId || existing.category || '');
+    existing.price = Number(product.price) || existing.price;
   } else {
     cart.items.push({
       id: String(product.id),
@@ -111,6 +151,7 @@ export function addToCart(product, quantity = 1) {
       },
       price: Number(product.price) || 0,
       image: product.image || product.img || null,
+      category: String(product.category || product.categoryId || ''),
       quantity: amount,
     });
   }
@@ -147,15 +188,18 @@ export function clearCart() {
 }
 
 export function cartLines(lang = 'en') {
-  return cart.items.map((item) => ({
+  return cartPricing().lines.map((item) => ({
     id: item.id,
     name: item.name[lang] || item.name.en,
     nameEn: item.name.en,
     nameAr: item.name.ar,
     price: item.price,
+    originalPrice: item.originalPrice,
+    discountTotal: item.discountTotal,
+    offer: item.appliedOffer,
     quantity: item.quantity,
     image: item.image,
-    lineTotal: item.price * item.quantity,
+    lineTotal: item.lineTotal,
   }));
 }
 
@@ -182,6 +226,7 @@ export async function submitOrder(details) {
   const user = currentUser();
   const reference = orderReference();
   const lang = details.lang === 'ar' ? 'ar' : 'en';
+  const pricing = cartPricing();
 
   const payload = {
     reference,
@@ -201,11 +246,15 @@ export async function submitOrder(details) {
       nameEn: line.nameEn,
       nameAr: line.nameAr,
       price: line.price,
+      originalPrice: line.originalPrice,
+      discountTotal: line.discountTotal,
+      offerId: line.offer?.id || null,
       quantity: line.quantity,
       lineTotal: line.lineTotal,
     })),
-    subtotal: cartSubtotal(),
-    total: cartSubtotal(),
+    subtotal: pricing.subtotal,
+    discountTotal: pricing.discountTotal,
+    total: pricing.total,
     currency: 'EGP',
     paymentMethod: 'confirm-with-team',
     channel: 'website',
@@ -226,7 +275,7 @@ export function buildWhatsAppMessage(details, lang = 'en') {
     '',
     ...lines.map((line) => `• ${line.name} × ${line.quantity} — ${line.lineTotal} ${currency}`),
     '',
-    `${lang === 'ar' ? 'الإجمالي' : 'Total'}: ${cartSubtotal()} ${currency}`,
+    `${lang === 'ar' ? 'الإجمالي' : 'Total'}: ${cartTotal()} ${currency}`,
     '',
     `${lang === 'ar' ? 'الاسم' : 'Name'}: ${details.fullName || '—'}`,
     `${lang === 'ar' ? 'الهاتف' : 'Phone'}: ${details.phone || '—'}`,

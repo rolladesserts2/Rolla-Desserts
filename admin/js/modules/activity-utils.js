@@ -11,6 +11,11 @@ export const ACTIVITY_TYPES = Object.freeze([
   { value: 'gallery.deleted', label: 'galleryDeleted' },
   { value: 'review.approved', label: 'reviewApproved' },
   { value: 'review.rejected', label: 'reviewRejected' },
+  { value: 'offer.created', label: 'offerCreated' },
+  { value: 'offer.edited', label: 'offerEdited' },
+  { value: 'offer.enabled', label: 'offerEnabled' },
+  { value: 'offer.disabled', label: 'offerDisabled' },
+  { value: 'offer.deleted', label: 'offerDeleted' },
 ]);
 
 export function filterActivityEntries(entries, type = 'all') {

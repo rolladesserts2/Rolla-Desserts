@@ -26,6 +26,7 @@ import { mountGallery } from './modules/gallery.js';
 import { mountMessages } from './modules/messages.js';
 import { mountActivity } from './modules/activity.js';
 import { mountReviews } from './modules/reviews.js';
+import { mountOffers } from './modules/offers.js';
 import { DEFAULT_MODULE, findModule } from './modules/registry.js';
 import {
   collection,
@@ -155,6 +156,7 @@ const MODULE_MOUNTS = {
   messages: mountMessages,
   activity: mountActivity,
   reviews: mountReviews,
+  offers: mountOffers,
 };
 
 function renderRoute(routeId, { moveFocus = false } = {}) {
@@ -185,6 +187,7 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
       getQuery: () => searchQuery,
       canImportCatalogue,
       canModerateReviews: canImportCatalogue,
+      canManage: canImportCatalogue,
       user: signedInUser,
       profile: signedInProfile,
       onUnread: (count) => shell.setUnread(count),
