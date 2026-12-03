@@ -4,6 +4,7 @@ import test from 'node:test';
 import ar from '../../js/i18n/ar.js';
 import en from '../../js/i18n/en.js';
 import { translate } from '../../js/core/i18n.js';
+import { getDict as getStoreDict } from '../../js/store/i18n.js';
 
 function flattenKeys(value, prefix = '', keys = []) {
   for (const [key, child] of Object.entries(value)) {
@@ -24,6 +25,12 @@ const enKeys = flattenKeys(en).sort();
 
 test('Arabic and English dictionaries expose exactly the same keys', () => {
   assert.deepEqual(arKeys, enKeys);
+});
+
+test('storefront utility dictionary has a full Arabic translation for every English key', () => {
+  const storeAr = getStoreDict('ar');
+  const storeEn = getStoreDict('en');
+  assert.deepEqual(flattenKeys(storeAr).sort(), flattenKeys(storeEn).sort());
 });
 
 test('no dictionary value is empty or whitespace only', () => {

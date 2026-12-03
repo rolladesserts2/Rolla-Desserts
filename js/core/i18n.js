@@ -155,14 +155,16 @@ export function initI18n() {
     }
 
     const control = target.closest('button[data-locale]');
-    if (!control) {
-      return;
+    if (control) {
+      const locale = control.getAttribute('data-locale');
+      if (isSupportedLocale(locale) && locale !== currentLocale) {
+        setLocale(locale);
+      }
     }
 
-    const locale = control.getAttribute('data-locale');
-    if (isSupportedLocale(locale) && locale !== currentLocale) {
-      setLocale(locale);
-    }
+    const languageLink = target.closest('a[hreflang]');
+    const linkLocale = languageLink?.getAttribute('hreflang');
+    if (isSupportedLocale(linkLocale)) persistLocale(linkLocale);
   });
 
   window.addEventListener('storage', (event) => {

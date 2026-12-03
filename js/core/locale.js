@@ -24,7 +24,19 @@ export function resolveLocale(storedLocale) {
 export function readStoredLocale(storage) {
   try {
     const target = storage ?? globalThis.localStorage;
-    return target?.getItem(LOCALE_STORAGE_KEY) ?? null;
+    const stored = target?.getItem(LOCALE_STORAGE_KEY);
+    if (isSupportedLocale(stored)) return stored;
+
+    const legacy = target?.getItem('rolla.lang');
+    if (isSupportedLocale(legacy)) {
+      try {
+        target?.setItem(LOCALE_STORAGE_KEY, legacy);
+      } catch {
+        // Keep honoring the legacy preference when storage is read-only.
+      }
+      return legacy;
+    }
+    return null;
   } catch {
     return null;
   }

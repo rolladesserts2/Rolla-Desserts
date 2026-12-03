@@ -6,7 +6,13 @@
  * number of files stays manageable.
  */
 
-const STORAGE_KEY = 'rolla.lang';
+import {
+  DEFAULT_LOCALE,
+  isSupportedLocale,
+  persistLocale,
+  readStoredLocale,
+  resolveLocale,
+} from '../core/locale.js';
 
 const DICT = {
   en: {
@@ -151,6 +157,7 @@ const DICT = {
       editorSub: 'Edit content and products, save a draft, then publish when ready.',
       contentTab: 'Homepage',
       menuTab: 'Menu & products',
+      footerTab: 'Footer',
       featuredTab: 'Featured Products',
       cartTab: 'Cart & order labels',
       saveDraft: 'Save draft',
@@ -536,25 +543,19 @@ export function getLang() {
   try {
     const params = new URLSearchParams(window.location.search);
     const query = params.get('lang');
-    if (query === 'ar' || query === 'en') {
-      localStorage.setItem(STORAGE_KEY, query);
+    if (isSupportedLocale(query)) {
+      persistLocale(query);
       return query;
     }
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === 'ar' || stored === 'en') return stored;
   } catch {
     /* storage unavailable */
   }
-  return document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  return resolveLocale(readStoredLocale());
 }
 
 export function setLang(lang) {
-  const next = lang === 'ar' ? 'ar' : 'en';
-  try {
-    localStorage.setItem(STORAGE_KEY, next);
-  } catch {
-    /* ignore */
-  }
+  const next = isSupportedLocale(lang) ? lang : DEFAULT_LOCALE;
+  persistLocale(next);
   return next;
 }
 
@@ -615,6 +616,13 @@ export function initI18n() {
       url.searchParams.set('lang', next);
       window.location.href = url.toString();
     });
+  });
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest('a[hreflang]');
+    const locale = link?.getAttribute('hreflang');
+    if (isSupportedLocale(locale)) setLang(locale);
   });
   return lang;
 }

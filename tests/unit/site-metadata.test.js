@@ -93,6 +93,20 @@ test('public page headers use the supplied logo without changing the existing br
   }
 });
 
+test('public documents declare Arabic RTL as their no-preference default', () => {
+  for (const page of htmlPages.filter((name) => name !== 'admin/index.html')) {
+    const html = readFileSync(resolve(page), 'utf8');
+    assert.match(html, /<html lang="ar" dir="rtl"/, `${page} default language`);
+  }
+  for (const page of ['index.html', 'ar.html', 'menu.html', 'menu-ar.html', 'available.html', 'available-ar.html']) {
+    assert.match(readFileSync(resolve(page), 'utf8'), /js\/core\/public-locale\.js/, `${page} saved locale routing`);
+  }
+  const bootstrap = readFileSync(resolve('js/core/public-locale.js'), 'utf8');
+  assert.match(bootstrap, /rolla\.locale/);
+  assert.match(bootstrap, /rolla\.lang/);
+  assert.doesNotMatch(bootstrap, /navigator\.language/);
+});
+
 test('all storefront pages link the install manifest and use a relative service worker', () => {
   for (const page of [
     'index.html',

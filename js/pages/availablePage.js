@@ -17,7 +17,7 @@ import { subscribePublicCatalog } from '../store/catalog.js';
 import { setCartCatalog, setCartOffers } from '../store/cart.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 import { formatAvailableNowBadge } from '../core/available-products.js';
-import { t } from '../store/i18n.js';
+import { initI18n, t, getLang } from '../store/i18n.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
@@ -60,12 +60,6 @@ function guardImage(img) {
 
 function money(value, currency) {
   return value + ' ' + currency;
-}
-
-function detectLang() {
-  const root = document.documentElement;
-  const lang = (root.getAttribute('lang') || 'en').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
-  return lang;
 }
 
 function renderProductGrid() {
@@ -348,7 +342,8 @@ function applyPublicCatalog(catalog) {
 }
 
 export function initAvailablePage() {
-  state.lang = detectLang();
+  initI18n();
+  state.lang = getLang();
   state.ui = getUI(state.lang);
 
   setFirestoreCatalog({ categories: [], dishes: [] });

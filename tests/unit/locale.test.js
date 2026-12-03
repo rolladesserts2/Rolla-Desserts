@@ -56,6 +56,18 @@ test('stored locale is read defensively', () => {
   assert.equal(readStoredLocale(), null);
 });
 
+test('legacy public locale preference is migrated without auto-detecting the browser language', () => {
+  const writes = [];
+  const storage = {
+    getItem: (key) => (key === 'rolla.lang' ? 'en' : null),
+    setItem: (key, value) => writes.push([key, value]),
+  };
+
+  assert.equal(readStoredLocale(storage), 'en');
+  assert.deepEqual(writes, [[LOCALE_STORAGE_KEY, 'en']]);
+  assert.equal(resolveLocale(null), DEFAULT_LOCALE);
+});
+
 test('persisting a locale validates and writes the value', () => {
   const writes = [];
   const storage = {

@@ -48,19 +48,17 @@ test('404.html describes a single page heading and a labelled main region', () =
    -------------------------------------------------------------------------- */
 
 const pages = [
-  { file: 'index.html', lang: 'en', dir: 'ltr', counterpart: 'ar.html' },
-  { file: 'ar.html', lang: 'ar', dir: 'rtl', counterpart: 'index.html' },
+  { file: 'index.html', counterpart: 'ar.html' },
+  { file: 'ar.html', counterpart: 'index.html' },
 ];
 
 for (const page of pages) {
   const html = readFileSync(resolve(page.file), 'utf8');
 
-  test(`${page.file} declares the ${page.lang} ${page.dir.toUpperCase()} document`, () => {
+  test(`${page.file} starts in Arabic RTL and resolves the saved public language`, () => {
     assert.match(html, /^<!doctype html>/i);
-    assert.match(html, new RegExp(`<html lang="${page.lang}"`));
-    if (page.dir === 'rtl') {
-      assert.match(html, /<html[^>]+dir="rtl"/);
-    }
+    assert.match(html, /<html lang="ar" dir="rtl"/);
+    assert.match(html, /js\/core\/public-locale\.js/);
     assert.match(html, /<meta charset="utf-8"/);
     assert.match(html, /name="viewport"/);
     assert.match(html, /<title>[^<]+<\/title>/);
