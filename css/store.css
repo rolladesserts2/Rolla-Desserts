@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ROLLA DESSERTS — account, cart and owner pages
+   ROLLA DESSERTS — account and cart pages
    Loaded after css/rolla.css so shared buttons/inputs keep the approved look.
    ========================================================================== */
 
@@ -29,6 +29,7 @@
    -------------------------------------------------------------------------- */
 
 .store-topbar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -111,6 +112,59 @@
   color: #fff;
   background: rgba(255, 255, 255, 0.08);
   border-color: var(--line);
+}
+
+.store-nav-toggle {
+  display: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font: inherit;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.store-cart-badge {
+  display: inline-grid;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  margin-inline-start: 0.25rem;
+  padding-inline: 0.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+.store-cart-badge[hidden] {
+  display: none;
+}
+
+@media (max-width: 48em) {
+  .store-topbar {
+    flex-wrap: wrap;
+  }
+
+  .store-nav-toggle {
+    display: inline-grid;
+    place-items: center;
+    margin-inline-start: auto;
+  }
+
+  .store-nav {
+    display: none;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .store-nav.is-open {
+    display: flex;
+  }
 }
 
 /* --------------------------------------------------------------------------

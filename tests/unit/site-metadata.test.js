@@ -17,27 +17,28 @@ const htmlPages = [
   'index.html',
   'menu-ar.html',
   'menu.html',
-  'owner.html',
   'products.html',
   'sign-in.html',
   'sign-up.html',
   'admin/index.html',
 ];
 
-test('every HTML page links root-absolute favicon assets', () => {
+test('HTML pages use subpath-safe relative favicon assets', () => {
   for (const page of htmlPages) {
     const html = readFileSync(resolve(page), 'utf8');
+    const prefix = page === 'admin/index.html' ? '../' : '';
     for (const asset of [
-      '/favicon.ico',
-      '/assets/brand/favicon.ico',
-      '/assets/brand/favicon-16x16.png',
-      '/assets/brand/favicon-32x32.png',
-      '/assets/brand/apple-touch-icon.png',
-      '/assets/brand/android-chrome-192x192.png',
-      '/assets/brand/android-chrome-512x512.png',
+      `${prefix}favicon.ico`,
+      `${prefix}assets/brand/favicon.ico`,
+      `${prefix}assets/brand/favicon-16x16.png`,
+      `${prefix}assets/brand/favicon-32x32.png`,
+      `${prefix}assets/brand/apple-touch-icon.png`,
+      `${prefix}assets/brand/android-chrome-192x192.png`,
+      `${prefix}assets/brand/android-chrome-512x512.png`,
     ]) {
       assert.ok(html.includes(`href="${asset}"`), `${page} is missing ${asset}`);
     }
+    assert.doesNotMatch(html, /(?:href|src)="\//, `${page} has a root-absolute URL`);
   }
 });
 
@@ -83,13 +84,29 @@ test('public page headers use the supplied logo without changing the existing br
     'account.html',
     'cart.html',
     'forgot-password.html',
-    'owner.html',
     'sign-in.html',
     'sign-up.html',
   ]) {
     const html = readFileSync(resolve(page), 'utf8');
     const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] || '';
     assert.match(header, /<img class="store-brand__mark" src="assets\/brand\/rolla-logo\.jpg"/, `${page} header logo`);
+  }
+});
+
+test('all storefront pages link the install manifest and use a relative service worker', () => {
+  for (const page of [
+    'index.html',
+    'ar.html',
+    'menu.html',
+    'menu-ar.html',
+    'available.html',
+    'available-ar.html',
+    'cart.html',
+    'account.html',
+  ]) {
+    const html = readFileSync(resolve(page), 'utf8');
+    assert.match(html, /<link rel="manifest" href="manifest\.webmanifest"/, page);
+    assert.match(html, /js\/ui\/pwa\.js/, page);
   }
 });
 

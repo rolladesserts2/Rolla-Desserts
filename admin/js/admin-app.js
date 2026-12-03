@@ -167,6 +167,10 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
     window.history.replaceState(null, '', `#/${currentRoute}`);
     return;
   }
+  if (module.id !== currentRoute) {
+    searchQuery = '';
+    shell.setSearchValue('');
+  }
   currentRoute = module.id;
 
   if (String(window.location.hash || '') !== `#/${module.id}`) {
@@ -177,11 +181,14 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
   activeController = null;
 
   shell.setRoute(module.id);
-  els.view.innerHTML = '';
+  els.view.innerHTML =
+    '<div class="admin-search-filter" id="adminSearchFilter" hidden></div>' +
+    '<div id="adminRouteView"></div>';
+  renderSearchFilter();
 
   const mount = MODULE_MOUNTS[module.id];
   if (module.ready && mount) {
-    activeController = mount(els.view, {
+    activeController = mount(document.getElementById('adminRouteView'), {
       getQuery: () => searchQuery,
       canImportCatalogue,
       user: signedInUser,
@@ -191,6 +198,7 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
       onClearSearch: () => {
         searchQuery = '';
         shell.setSearchValue('');
+        renderSearchFilter();
       },
     });
   } else {
@@ -204,6 +212,19 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
     // of leaving focus on a link inside the closed mobile drawer.
     document.getElementById('adminMain')?.focus({ preventScroll: true });
   }
+}
+
+function renderSearchFilter() {
+  const chip = document.getElementById('adminSearchFilter');
+  if (!chip) return;
+  const query = searchQuery.trim();
+  chip.hidden = !query;
+  chip.innerHTML = query
+    ? `<span>${esc(t('admin.filteredBy'))}: <strong>${esc(query)}</strong></span>
+       <button class="admin-search-filter__clear" type="button" data-admin-clear-search>${esc(
+         t('admin.clearSearch'),
+       )}</button>`
+    : '';
 }
 
 function watchNewOrderCount() {
@@ -398,6 +419,14 @@ function bindEvents() {
     if (authorized) renderRoute(routeFromHash(), { moveFocus: true });
   });
 
+  els.view?.addEventListener('click', (event) => {
+    if (!event.target.closest('[data-admin-clear-search]')) return;
+    searchQuery = '';
+    shell.setSearchValue('');
+    renderSearchFilter();
+    activeController?.setQuery?.('');
+  });
+
   document.addEventListener('localechange', () => {
     shell?.refreshLabels();
     if (authorized) {
@@ -422,6 +451,7 @@ function start() {
     onSignOut: handleSignOut,
     onSearch: (value) => {
       searchQuery = value;
+      renderSearchFilter();
       activeController?.setQuery?.(value);
     },
   });

@@ -284,6 +284,11 @@ html[lang="ar"] .admin-body {
   padding: 0 0.5rem;
 }
 
+.admin-sidebar__close {
+  display: none;
+  margin-inline-start: auto;
+}
+
 .admin-brand__mark {
   display: grid;
   place-items: center;
@@ -491,6 +496,40 @@ html[lang="ar"] .admin-topbar__crumb {
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease;
+}
+
+.admin-search-filter {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+  padding: 0.4rem 0.55rem 0.4rem 0.75rem;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 999px;
+  background: var(--a-surface);
+  color: var(--a-muted);
+  font-size: 0.72rem;
+}
+
+.admin-search-filter[hidden] {
+  display: none;
+}
+
+.admin-search-filter strong {
+  color: var(--a-text);
+  overflow-wrap: anywhere;
+}
+
+.admin-search-filter__clear {
+  padding: 0.2rem 0.45rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  color: var(--a-text);
+  font: inherit;
+  cursor: pointer;
 }
 
 .admin-search:focus-within {
@@ -756,8 +795,9 @@ html[lang="ar"] .admin-user__role {
   position: fixed;
   inset: 0;
   z-index: 55;
-  background: rgb(4 3 3 / 0.6);
+  background: rgb(4 3 3 / 0.72);
   backdrop-filter: blur(3px);
+  cursor: pointer;
 }
 
 /* Page intro */
@@ -1795,7 +1835,7 @@ html[lang="ar"] .admin-items th {
     position: fixed;
     inset-block: 0;
     inset-inline-start: 0;
-    width: min(19rem, 86vw);
+    width: min(304px, 82vw);
     height: 100vh;
     height: 100dvh;
     transform: translateX(-100%);
@@ -1814,6 +1854,11 @@ html[lang="ar"] .admin-items th {
 
   .admin-menu-btn {
     display: inline-grid;
+  }
+
+  .admin-sidebar__close {
+    display: inline-grid;
+    color: var(--a-text);
   }
 
   .admin-main {

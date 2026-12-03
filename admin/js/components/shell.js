@@ -14,6 +14,12 @@ const MOBILE_QUERY = '(max-width: 64em)';
 
 /** Modules whose screen offers the topbar search field. */
 const SEARCH_MODULES = new Set(['overview', 'products', 'categories', 'orders']);
+const SEARCH_PLACEHOLDERS = {
+  overview: 'admin.searchOverview',
+  products: 'admin.searchProducts',
+  categories: 'admin.searchCategories',
+  orders: 'admin.searchOrders',
+};
 
 function initialsOf(name) {
   const parts = String(name || '')
@@ -32,6 +38,7 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
   const nav = document.getElementById('adminNav');
   const scrim = document.getElementById('adminScrim');
   const menuToggle = document.getElementById('adminMenuToggle');
+  const sidebarClose = document.getElementById('adminSidebarClose');
   const crumb = document.getElementById('adminCrumb');
   const pageTitle = document.getElementById('adminPageTitle');
   const searchWrap = document.getElementById('adminSearchWrap');
@@ -134,6 +141,7 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
   });
 
   scrim.addEventListener('click', () => closeDrawer({ restoreFocus: true }));
+  sidebarClose?.addEventListener('click', () => closeDrawer({ restoreFocus: true }));
 
   nav.addEventListener('click', (event) => {
     if (event.target.closest('a[data-route]')) {
@@ -143,11 +151,7 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
 
   mobile.addEventListener('change', () => {
     if (!mobile.matches) {
-      drawerOpen = false;
-      sidebar.classList.remove('is-open');
-      scrim.hidden = true;
-      menuToggle.setAttribute('aria-expanded', 'false');
-      document.body.classList.remove('admin-nav-open');
+      closeDrawer();
     }
     syncSidebarInert();
   });
@@ -216,7 +220,11 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
     crumb.textContent = t(module.i18n);
     pageTitle.textContent = t(module.i18n);
     setActiveLink(module.id);
-    if (searchWrap) searchWrap.hidden = !SEARCH_MODULES.has(module.id);
+    const hasSearch = SEARCH_MODULES.has(module.id);
+    if (searchWrap) searchWrap.hidden = !hasSearch;
+    if (searchInput && hasSearch) {
+      searchInput.placeholder = t(SEARCH_PLACEHOLDERS[module.id]);
+    }
     closeDrawer();
   }
 
@@ -276,6 +284,9 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
     const module = findModule(currentRoute) || findModule('overview');
     crumb.textContent = t(module.i18n);
     pageTitle.textContent = t(module.i18n);
+    if (searchInput && SEARCH_MODULES.has(module.id)) {
+      searchInput.placeholder = t(SEARCH_PLACEHOLDERS[module.id]);
+    }
     menuToggle.setAttribute('aria-label', drawerOpen ? t('admin.closeMenu') : t('admin.openMenu'));
     setUnread(unread);
     setNewOrders(newOrders);

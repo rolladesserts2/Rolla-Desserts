@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" href="/assets/brand/favicon.ico" />
-    <link rel="icon" href="/assets/brand/favicon-32x32.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="/assets/brand/favicon-16x16.png" sizes="16x16" type="image/png" />
-    <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" sizes="180x180" />
-    <link rel="icon" href="/assets/brand/android-chrome-192x192.png" sizes="192x192" type="image/png" />
-    <link rel="icon" href="/assets/brand/android-chrome-512x512.png" sizes="512x512" type="image/png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="assets/brand/favicon.ico" />
+    <link rel="icon" href="assets/brand/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="assets/brand/favicon-16x16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" sizes="180x180" />
+    <link rel="icon" href="assets/brand/android-chrome-192x192.png" sizes="192x192" type="image/png" />
+    <link rel="icon" href="assets/brand/android-chrome-512x512.png" sizes="512x512" type="image/png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#09090B" />
     <title>رولا ديزرتس | حلويات محضّرة بشغف</title>
     <meta
@@ -239,7 +240,7 @@
                 </span>
                 <a
                   class="font-semibold text-amber hover:text-amber-300"
-                  href="https://chat.whatsapp.com/IOwWxnJOBhlCqrPHsBsKmy"
+                  href="https://wa.me/201286273755"
                   target="_blank"
                   rel="noopener noreferrer"
                   >تواصل معنا</a
@@ -391,7 +392,7 @@
               </form>
 
               <a
-                href="https://chat.whatsapp.com/IOwWxnJOBhlCqrPHsBsKmy"
+                href="https://wa.me/201286273755"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn btn-amber mt-6 w-full"
@@ -487,7 +488,7 @@
               </a>
               <a
                 class="social-btn"
-                href="https://chat.whatsapp.com/IOwWxnJOBhlCqrPHsBsKmy"
+                href="https://wa.me/201286273755"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="مجموعة واتساب رولا ديزرتس"
@@ -542,7 +543,7 @@
               <li>
                 <a
                   class="footer-link"
-                  href="https://chat.whatsapp.com/IOwWxnJOBhlCqrPHsBsKmy"
+                  href="https://wa.me/201286273755"
                   target="_blank"
                   rel="noopener noreferrer"
                   >مجموعة واتساب</a
@@ -638,22 +639,10 @@
       <span id="toastText"></span>
     </div>
 
-    <!-- Owner-only floating edit button (hidden unless an authorised owner is signed in) -->
-    <a
-      id="ownerEditButton"
-      class="owner-edit-btn"
-      href="owner.html#editor"
-      hidden
-      aria-label="فتح محرر المالك"
-    >
-      <span aria-hidden="true">✎</span>
-      <span class="owner-edit-btn__label">تعديل</span>
-    </a>
-
     <script src="js/rolla-data.js"></script>
     <script type="module" src="js/rolla.js"></script>
+    <script type="module" src="js/ui/pwa.js"></script>
     <script type="module" src="js/ui/public-feedback.js"></script>
-    <script type="module" src="js/store/owner-button.js"></script>
     <script type="module" src="js/ui/chef-work.js"></script>
     <script type="module" src="js/ui/homepage-catalog.js"></script>
     <script type="module" src="js/ui/site-settings.js"></script>

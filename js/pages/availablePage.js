@@ -256,6 +256,7 @@ function addToCart(amount, dish) {
       });
     }
     window.localStorage.setItem(CART_KEY, JSON.stringify({ items: cartItems, currency: 'EGP' }));
+    window.dispatchEvent(new Event('rolla:cart-updated'));
 
     const badge = $('#cartBadge');
     if (badge) {

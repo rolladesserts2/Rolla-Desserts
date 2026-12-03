@@ -74,6 +74,9 @@ function emit() {
       /* a broken listener must not break the cart */
     }
   });
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('rolla:cart-updated'));
+  }
 }
 
 export function subscribeToCart(callback) {

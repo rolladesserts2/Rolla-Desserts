@@ -187,12 +187,14 @@ export function mountOrders(container, ctx = {}) {
   }
 
   function statusOptions() {
-    return ORDER_STATUSES.map(
+    return `<option value="all"${selectedStatus === 'all' ? ' selected' : ''}>${esc(
+      t('admin.ordersStatusAll'),
+    )}</option>${ORDER_STATUSES.map(
       (entry) =>
         `<option value="${entry.id}"${entry.id === selectedStatus ? ' selected' : ''}>${esc(
           t(entry.key),
         )}</option>`,
-    ).join('');
+    ).join('')}`;
   }
 
   function dateOptions() {

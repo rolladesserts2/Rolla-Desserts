@@ -15,11 +15,11 @@ import { featuredBadgeText } from './core/featured-products.js';
   var ui = data.ui[lang];
   var currency = lang === "ar" ? "ج.م" : "EGP";
   var FALLBACK = "assets/images/rolla/og-rolla.jpg";
-
   var $ = function (sel, scope) { return (scope || document).querySelector(sel); };
   var $$ = function (sel, scope) {
     return Array.prototype.slice.call((scope || document).querySelectorAll(sel));
   };
+  var featuredGrid = $("#featuredGrid");
 
   function esc(value) {
     return String(value == null ? "" : value)
@@ -444,6 +444,7 @@ import { featuredBadgeText } from './core/featured-products.js';
         '<span aria-hidden="true">' + esc(category ? category.emoji : "🍰") + "</span> " +
         esc(category ? category.name[lang] : "");
     }
+
     if (modalTitle) modalTitle.textContent = dish.name[lang];
     if (modalIngredients) modalIngredients.textContent = dish.ingredients[lang];
     if (modalDesc) modalDesc.textContent = dish.desc[lang];
@@ -471,6 +472,13 @@ import { featuredBadgeText } from './core/featured-products.js';
     activeDish = null;
     unlockScroll();
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  if (featuredGrid) {
+    featuredGrid.addEventListener("click", function (event) {
+      var card = event.target.closest(".dish-card[data-id]");
+      if (card && featuredGrid.contains(card)) openDish(card.getAttribute("data-id"));
+    });
   }
 
   if (modal) {

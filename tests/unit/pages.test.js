@@ -98,7 +98,7 @@ for (const page of pages) {
     for (const id of ['home', 'featured', 'order']) {
       assert.match(html, new RegExp(`id="${id}"`), `missing section #${id}`);
     }
-    for (const id of ['splash', 'featuredGrid', 'specialStage', 'dishModal', 'cartBadge', 'navToggle', 'mobileNav', 'ownerEditButton']) {
+    for (const id of ['splash', 'featuredGrid', 'specialStage', 'dishModal', 'cartBadge', 'navToggle', 'mobileNav']) {
       assert.match(html, new RegExp(`id="${id}"`), `missing element #${id}`);
     }
   });
@@ -189,7 +189,7 @@ test('hero slides reference real dishes and both UI languages exist', () => {
    Functional pages (cart, auth, account, owner).
    -------------------------------------------------------------------------- */
 
-const storePages = ['cart.html', 'sign-in.html', 'sign-up.html', 'account.html', 'owner.html'];
+const storePages = ['cart.html', 'sign-in.html', 'sign-up.html', 'account.html'];
 
 for (const file of storePages) {
   test(`${file} exists and only references local files that exist`, () => {
@@ -216,6 +216,16 @@ test('cart page collects the required customer fields and confirms before orderi
   assert.match(html, /id="orderSuccess"/);
 });
 
+test('cart and account headers expose the shared cart badge outside the mobile nav', () => {
+  for (const file of ['cart.html', 'account.html']) {
+    const html = readFileSync(resolve(file), 'utf8');
+    assert.match(html, /id="cartPill"[^>]*class="cart-pill"/);
+    assert.match(html, /id="cartBadge"[^>]*class="store-cart-badge"/);
+    assert.match(html, /js\/ui\/public-header\.js/);
+    assert.equal((html.match(/id="cartBadge"/g) || []).length, 1);
+  }
+});
+
 test('sign-in page asks for a username, never an email address', () => {
   const html = readFileSync(resolve('sign-in.html'), 'utf8');
   assert.match(html, /name="username"/);
@@ -223,10 +233,9 @@ test('sign-in page asks for a username, never an email address', () => {
   assert.doesNotMatch(html, /type="email"/);
 });
 
-test('owner dashboard is a separate protected page', () => {
-  const html = readFileSync(resolve('owner.html'), 'utf8');
-  assert.match(html, /id="accessDenied"/);
-  assert.match(html, /id="dashboard"/);
-  assert.match(html, /js\/ui\/ownerPage\.js/);
-  assert.doesNotMatch(html, /localStorage\.setItem\([^)]*owner/i);
+test('the legacy owner editor is not deployed or linked', () => {
+  assert.equal(existsSync(resolve('owner.html')), false);
+  for (const file of ['index.html', 'ar.html', 'menu.html', 'menu-ar.html', 'available.html', 'available-ar.html', 'account.html']) {
+    assert.doesNotMatch(readFileSync(resolve(file), 'utf8'), /owner\.html/);
+  }
 });

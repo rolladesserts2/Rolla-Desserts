@@ -431,4 +431,4 @@ Pages:
 - `/cart.html` — cart, delivery details, review, order submission
 - `/sign-in.html`, `/sign-up.html` — username + password
 - `/account.html` — profile and order history
-- `/owner.html` — protected owner dashboard and website editor
+- `/admin/index.html` — protected admin dashboard

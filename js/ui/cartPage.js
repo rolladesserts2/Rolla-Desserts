@@ -61,7 +61,10 @@ function money(value) {
 }
 
 function nameOf(item) {
-  return item.name?.[lang] || item.name?.en || item.id;
+  const savedName = item.name?.[lang] || item.name?.en;
+  const catalogDish = window.ROLLA_DATA?.dishes?.find((dish) => dish.id === item.id);
+  if (savedName && savedName !== item.id) return savedName;
+  return catalogDish?.name?.[lang] || catalogDish?.name?.en || savedName || item.id;
 }
 
 function show(el, visible) {

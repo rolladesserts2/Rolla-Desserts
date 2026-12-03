@@ -133,9 +133,10 @@ async function loadOrders(user) {
   }
 }
 
-function fillProfile(profile) {
-  usernameField.value = profile?.username || '';
-  fullNameInput.value = profile?.fullName || '';
+function fillProfile(profile, user = null) {
+  const authUsername = String(user?.email || '').split('@')[0];
+  usernameField.value = profile?.username || authUsername || '';
+  fullNameInput.value = profile?.fullName || user?.displayName || '';
   phoneInput.value = profile?.phone || '';
   addressInput.value = profile?.address || '';
   landmarkInput.value = profile?.landmark || '';
@@ -160,17 +161,15 @@ watchAuth(async (user) => {
   signedInEl.hidden = false;
   profileError.classList.remove('is-visible');
   profileMsg.classList.remove('is-visible');
-  fillProfile(null);
+  fillProfile(null, user);
 
   try {
     const profile = await getUserProfile(user.uid);
     if (loadId !== profileLoad || currentUid !== user.uid) return;
     if (profile) {
-      fillProfile(profile);
+      fillProfile(profile, user);
     } else {
-      usernameField.value = '';
-      profileError.textContent = t('account.profileMissing', lang);
-      profileError.classList.add('is-visible');
+      fillProfile(null, user);
     }
   } catch {
     if (loadId !== profileLoad || currentUid !== user.uid) return;
