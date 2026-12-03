@@ -54,6 +54,8 @@
   var queryLocale = new URLSearchParams(window.location.search).get('lang');
   if (isLocale(queryLocale)) saveLocale(queryLocale);
   var locale = isLocale(queryLocale) ? queryLocale : getSavedLocale();
+  document.documentElement.lang = locale;
+  document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
   var targetPage = pairing[locale];
   if (targetPage && targetPage !== page) {
     var target = new URL(targetPage, window.location.href);
