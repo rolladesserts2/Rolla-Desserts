@@ -81,16 +81,23 @@ test('every translation key used by the admin dashboard exists in both dictionar
 
 test('admin module registry lists all planned modules exactly once', () => {
   const ids = MODULES.map((module) => module.id);
-  assert.equal(ids.length, 13);
-  assert.equal(new Set(ids).size, 13);
+  assert.equal(ids.length, 14);
+  assert.equal(new Set(ids).size, 14);
   assert.ok(ids.includes('overview'));
   assert.ok(ids.includes('order-requests'));
   assert.ok(ids.includes('admins'));
+  assert.ok(ids.includes('bot-chat'));
 });
 
 test('every implemented module is marked ready', () => {
   const ready = MODULES.filter((module) => module.ready).map((module) => module.id);
-  assert.deepEqual(ready, ['overview', 'products', 'categories', 'orders', 'order-requests', 'customers', 'messages', 'reviews', 'offers', 'gallery', 'settings', 'activity', 'admins']);
+  assert.deepEqual(ready, ['overview', 'products', 'categories', 'orders', 'order-requests', 'customers', 'messages', 'bot-chat', 'reviews', 'offers', 'gallery', 'settings', 'activity', 'admins']);
+});
+
+test('Bot chat is mounted as an admin route', () => {
+  const source = readFileSync(join(ADMIN_DIR, 'js', 'admin-app.js'), 'utf8');
+  assert.match(source, /import \{ mountBotChat \} from '\.\/modules\/bot-chat\.js'/);
+  assert.match(source, /['"]bot-chat['"]:\s*mountBotChat/);
 });
 
 test('admin markup never loads a bundler or the public Tailwind CDN', () => {

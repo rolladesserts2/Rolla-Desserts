@@ -2143,3 +2143,221 @@ html[lang="ar"] .admin-items th {
     animation: none;
   }
 }
+
+/* Bot chat */
+.admin-bot-chat,
+.admin-bot-chat__link,
+.admin-bot-chat__conversation-section,
+.admin-bot-chat__inbox-section,
+.admin-bot-chat__composer {
+  min-width: 0;
+}
+
+.admin-bot-chat {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+}
+
+.admin-bot-chat__link-head,
+.admin-bot-chat__link-actions,
+.admin-bot-chat__composer-foot,
+.admin-bot-chat__request-head,
+.admin-bot-chat__confirmation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.admin-bot-chat__link-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.admin-bot-chat__code-panel {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--a-line-strong);
+  border-radius: var(--a-radius-sm);
+  background: var(--a-bg-soft);
+}
+
+.admin-bot-chat__code-panel p,
+.admin-bot-chat__confirmation p,
+.admin-bot-chat__confirmation h3,
+.admin-bot-chat__request-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-bot-chat__code-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.admin-bot-chat__code-row code {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 0.5rem;
+  color: var(--a-gold);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-bot-chat__countdown,
+.admin-bot-chat__link-message {
+  color: var(--a-muted);
+  font-size: 0.8rem;
+}
+
+.admin-bot-chat__conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  max-height: min(60vh, 38rem);
+  overflow: auto;
+  padding: 0.25rem;
+}
+
+.admin-bot-chat__row {
+  display: flex;
+  min-width: 0;
+}
+
+.admin-bot-chat__row--user {
+  justify-content: flex-end;
+}
+
+.admin-bot-chat__row--model {
+  justify-content: flex-start;
+}
+
+.admin-bot-chat__bubble {
+  width: fit-content;
+  max-width: min(85%, 42rem);
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--a-line);
+  border-radius: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-bot-chat__bubble--user {
+  border-color: rgb(165 42 66 / 0.55);
+  background: rgb(165 42 66 / 0.17);
+}
+
+.admin-bot-chat__bubble--model {
+  background: var(--a-surface-2);
+}
+
+.admin-bot-chat__bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-bot-chat__bubble footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.45rem;
+  color: var(--a-subtle);
+  font-size: 0.66rem;
+}
+
+.admin-bot-chat__sending {
+  color: var(--a-warning);
+}
+
+.admin-bot-chat__requests {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.admin-bot-chat__request {
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius-sm);
+  background: var(--a-bg-soft);
+}
+
+.admin-bot-chat__request-head {
+  align-items: flex-start;
+}
+
+.admin-bot-chat__request > time {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--a-subtle);
+  font-size: 0.7rem;
+}
+
+.admin-bot-chat__confirmation {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  padding: 0.75rem;
+  border-inline-start: 3px solid var(--a-warning);
+  border-radius: 0.4rem;
+  background: rgb(224 169 59 / 0.07);
+}
+
+.admin-bot-chat__confirmation h3 {
+  color: var(--a-warning);
+  font-size: 0.82rem;
+}
+
+.admin-bot-chat__confirmation-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.admin-bot-chat__composer {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.admin-bot-chat__textarea {
+  min-height: 6rem;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+
+.admin-bot-chat__composer-foot {
+  flex-wrap: wrap;
+}
+
+.admin-bot-chat__reply-note {
+  color: var(--a-muted);
+  font-size: 0.74rem;
+}
+
+@media (max-width: 40em) {
+  .admin-bot-chat__link-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-bot-chat__link-actions {
+    justify-content: flex-start;
+  }
+
+  .admin-bot-chat__request-head {
+    flex-direction: column;
+  }
+
+  .admin-bot-chat__bubble {
+    max-width: 94%;
+  }
+}

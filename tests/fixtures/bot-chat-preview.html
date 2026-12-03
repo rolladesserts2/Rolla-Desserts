@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bot chat UI preview</title>
+    <link rel="stylesheet" href="../../css/tokens.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/rtl.css" />
+    <link rel="stylesheet" href="../../admin/css/admin.css" />
+    <style>
+      #previewRoot {
+        width: min(390px, 100%);
+        margin-inline: auto;
+        padding: 1rem;
+        box-sizing: border-box;
+      }
+
+      .admin-bot-chat-preview-nav {
+        margin-bottom: 1rem;
+      }
+    </style>
+  </head>
+  <body class="admin-body">
+    <main id="previewRoot">
+      <nav class="admin-bot-chat-preview-nav">
+        <a class="admin-btn admin-btn--ghost" href="#/bot-chat" data-i18n="admin.navBotChat">Bot chat</a>
+      </nav>
+      <div id="botChatView"></div>
+    </main>
+    <div class="admin-toast" id="adminToast" role="status" hidden></div>
+    <script type="module">
+      import { initI18n, setLocale } from '../../js/core/i18n.js';
+      import { mountBotChat } from '../../admin/js/modules/bot-chat.js';
+
+      const params = new URLSearchParams(location.search);
+      const locale = params.get('lang') === 'en' ? 'en' : 'ar';
+      const state = params.get('state') || 'empty';
+      const previewUid = `preview-${state}-${locale}-${Date.now()}`;
+      window.botChatPreviewErrors = [];
+      window.botChatPreviewSubscriptions = {};
+      window.addEventListener('error', (event) => {
+        window.botChatPreviewErrors.push(event.message || 'window-error');
+      });
+      window.addEventListener('unhandledrejection', (event) => {
+        window.botChatPreviewErrors.push(String(event.reason || 'unhandled-rejection'));
+      });
+      const deliver = (callback, value) => {
+        try {
+          callback(value);
+        } catch (error) {
+          window.botChatPreviewErrors.push(String(error?.stack || error));
+        }
+      };
+      initI18n();
+      setLocale(locale, { persist: false });
+
+      let conversationListener = null;
+      let inboxListener = null;
+      let linkListener = null;
+      let linkRecord = null;
+      let requests = state === 'confirm'
+        ? [{
+          id: 'confirm-preview',
+          text: locale === 'ar' ? 'هل تريد إغلاق المتجر الآن؟' : 'Change the shop status to closed?',
+          status: 'needs-confirm',
+          reply: locale === 'ar' ? 'سيؤدي ذلك إلى إيقاف استقبال الطلبات الجديدة.' : 'This will stop new orders.',
+          confirmLabel: locale === 'ar' ? 'إيقاف الطلبات عبر الإنترنت' : 'Close online ordering',
+          createdAt: new Date(),
+        }]
+        : [];
+      const turns = state === 'conversation' || state === 'confirm'
+        ? locale === 'ar'
+          ? [
+            { r: 'user', t: 'مرحبًا من تيليجرام', via: 'telegram', at: new Date(Date.now() - 60000).toISOString() },
+            { r: 'model', t: 'أهلًا بك، كيف يمكنني مساعدتك؟', via: 'telegram', at: new Date(Date.now() - 50000).toISOString() },
+            { r: 'user', t: 'اعرض طلبات اليوم', via: 'dashboard', at: new Date(Date.now() - 30000).toISOString() },
+            { r: 'model', t: 'لا توجد طلبات بانتظار المراجعة.', via: 'dashboard', at: new Date(Date.now() - 20000).toISOString() },
+          ]
+          : [
+            { r: 'user', t: 'Hello from Telegram', via: 'telegram', at: new Date(Date.now() - 60000).toISOString() },
+            { r: 'model', t: 'Welcome. How can I help?', via: 'telegram', at: new Date(Date.now() - 50000).toISOString() },
+            { r: 'user', t: 'Show today’s orders', via: 'dashboard', at: new Date(Date.now() - 30000).toISOString() },
+            { r: 'model', t: 'There are no pending orders.', via: 'dashboard', at: new Date(Date.now() - 20000).toISOString() },
+          ]
+        : [];
+
+      const store = {
+        watchConversation(uid, onData, onError) {
+          conversationListener = { onData, onError };
+          window.botChatPreviewSubscriptions.conversation = true;
+          setTimeout(() => {
+            if (state === 'error') onError(new Error('stubbed-read-error'));
+            else deliver(onData, state === 'empty' || state === 'link' ? null : { turns });
+          }, 0);
+          return () => { conversationListener = null; };
+        },
+        watchInbox(uid, onData, onError) {
+          inboxListener = { onData, onError };
+          window.botChatPreviewSubscriptions.inbox = true;
+          setTimeout(() => {
+            if (state === 'error') onError(new Error('stubbed-read-error'));
+            else deliver(onData, requests);
+          }, 0);
+          return () => { inboxListener = null; };
+        },
+        async getLinkCode(code) {
+          return linkRecord?.id === code ? linkRecord : null;
+        },
+        watchLinkCode(code, onData, onError) {
+          linkListener = { code, onData, onError };
+          if (linkRecord) queueMicrotask(() => onData(linkRecord));
+          return () => { linkListener = null; };
+        },
+        async createLinkCode({ code, adminUid, expiresAt }) {
+          linkRecord = { id: code, adminUid, used: false, expiresAt };
+          if (linkListener?.code === code) linkListener.onData(linkRecord);
+        },
+        async createInboxMessage({ adminUid, text }) {
+          const id = `preview-${Date.now()}`;
+          requests = [{
+            id,
+            adminUid,
+            text,
+            status: 'pending',
+            createdAt: new Date(),
+          }, ...requests];
+          inboxListener?.onData(requests);
+          return { id };
+        },
+        async setDecision(id, decision) {
+          requests = requests.map((entry) => (
+            entry.id === id ? { ...entry, decision } : entry
+          ));
+          inboxListener?.onData(requests);
+        },
+      };
+
+      const mount = () => {
+        window.botChatPreviewController?.destroy();
+        window.botChatPreviewController = mountBotChat(document.getElementById('botChatView'), {
+          user: { uid: previewUid },
+          store,
+        });
+      };
+      window.addEventListener('hashchange', () => {
+        if (location.hash === '#/bot-chat') mount();
+      });
+      window.botChatPreviewCheck = () => {
+        const root = document.getElementById('botChatView');
+        return {
+          viewportWidth: window.innerWidth,
+          pageScrollWidth: document.documentElement.scrollWidth,
+          viewportOverflow: document.documentElement.scrollWidth > window.innerWidth,
+          containerWidth: document.getElementById('previewRoot').clientWidth,
+          moduleWidth: root.clientWidth,
+          moduleScrollWidth: root.scrollWidth,
+          horizontalOverflow: root.scrollWidth > root.clientWidth,
+          lang: document.documentElement.lang,
+          state,
+          routeOpen: location.hash === '#/bot-chat',
+        };
+      };
+    </script>
+  </body>
+</html>

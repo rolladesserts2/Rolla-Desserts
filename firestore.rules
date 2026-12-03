@@ -13,6 +13,18 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true;
     }
 
+    function activeStaff() {
+      return signedIn() && (
+        request.auth.token.get('owner', false) == true
+        || request.auth.token.get('admin', false) == true
+        || (
+          exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+          && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true
+          && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role in ['owner', 'admin']
+        )
+      );
+    }
+
     function hasPerm(p) {
       return signedIn()
         && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
@@ -408,6 +420,43 @@ service cloud.firestore {
         && validOffer(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if hasPerm('offers');
+    }
+
+    match /botConversations/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /botInbox/{id} {
+      allow get, list: if signedIn() && resource.data.adminUid == request.auth.uid;
+      allow create: if activeStaff()
+        && request.resource.data.keys().hasOnly(['adminUid', 'text', 'status', 'createdAt'])
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn()
+        && resource.data.adminUid == request.auth.uid
+        && resource.data.status == 'needs-confirm'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['decision'])
+        && request.resource.data.decision in ['ok', 'no'];
+      allow delete: if false;
+    }
+
+    match /botLinkCodes/{code} {
+      allow get: if signedIn() && resource.data.adminUid == request.auth.uid;
+      allow list, update, delete: if false;
+      allow create: if activeStaff()
+        && code.matches('[A-HJ-NP-Z2-9]{8}')
+        && request.resource.data.keys().hasOnly(['adminUid', 'used', 'createdAt', 'expiresAt'])
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.used == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(11, 'm');
     }
   }
 }

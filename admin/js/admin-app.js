@@ -29,6 +29,7 @@ import { mountReviews } from './modules/reviews.js';
 import { mountOrderRequests } from './modules/order-requests.js';
 import { mountAdmins } from './modules/admins.js';
 import { mountOffers } from './modules/offers.js';
+import { mountBotChat } from './modules/bot-chat.js';
 import { DEFAULT_MODULE, findModule } from './modules/registry.js';
 import { canAccessModule } from './modules/admins-utils.js';
 import {
@@ -163,6 +164,7 @@ const MODULE_MOUNTS = {
   'order-requests': mountOrderRequests,
   admins: mountAdmins,
   offers: mountOffers,
+  'bot-chat': mountBotChat,
 };
 
 function renderRoute(routeId, { moveFocus = false } = {}) {

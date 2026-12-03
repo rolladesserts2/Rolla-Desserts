@@ -8,6 +8,7 @@ import {
   normalizePermissions,
   pendingOrders,
 } from '../../admin/js/modules/admins-utils.js';
+import { hasOwnerAccessClaim } from '../../js/core/admin-access.js';
 
 test('permission checks require an active account and its assigned permission', () => {
   const permissions = normalizePermissions({ orders: true, messages: 1, unknown: true });
@@ -29,7 +30,16 @@ test('module access maps sidebar modules to permissions and keeps management own
   assert.equal(canAccessModule(access, 'products'), false);
   assert.equal(canAccessModule(access, 'admins'), false);
   assert.equal(canAccessModule(access, 'activity'), false);
+  assert.equal(canAccessModule(access, 'bot-chat'), true);
+  assert.equal(canAccessModule({ ...access, active: false }, 'bot-chat'), false);
   assert.equal(canAccessModule({ ...access, role: 'owner' }, 'admins'), true);
+});
+
+test('owner custom claims grant owner access without an adminUsers document', () => {
+  assert.equal(hasOwnerAccessClaim({ owner: true }), true);
+  assert.equal(hasOwnerAccessClaim({ admin: true }), true);
+  assert.equal(hasOwnerAccessClaim({ owner: false, admin: false }), false);
+  assert.equal(hasOwnerAccessClaim(null), false);
 });
 
 test('pending requests include only pending orders, newest first', () => {

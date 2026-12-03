@@ -37,6 +37,7 @@ export function canAccessModule(access, moduleId) {
   if (!access?.active) return false;
   if (moduleId === 'overview') return true;
   if (moduleId === 'admins' || moduleId === 'activity') return access.role === 'owner';
+  if (moduleId === 'bot-chat') return access.role === 'owner' || access.role === 'admin';
   const permission = MODULE_PERMISSIONS[moduleId];
   return permission ? hasPermission(access, permission) : false;
 }

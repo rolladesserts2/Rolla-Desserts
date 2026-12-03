@@ -33,6 +33,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { auth, db } from './firebase.js';
+import { hasOwnerAccessClaim } from '../core/admin-access.js';
 import { normalizeUserProfile, userProfileWriteData } from '../core/user-profile.js';
 
 const USERNAME_DOMAIN = 'users.rolla-desserts.app';
@@ -185,6 +186,16 @@ export async function saveUserProfile(uid, data) {
  */
 export async function getAdminAccess(user = auth.currentUser) {
   if (!user) return null;
+  const tokenResult = typeof user.getIdTokenResult === 'function'
+    ? await user.getIdTokenResult()
+    : null;
+  if (hasOwnerAccessClaim(tokenResult?.claims)) {
+    return {
+      role: 'owner',
+      active: true,
+      permissions: {},
+    };
+  }
   const snap = await getDoc(doc(db, 'adminUsers', user.uid));
   if (!snap.exists()) return null;
   const data = snap.data() || {};

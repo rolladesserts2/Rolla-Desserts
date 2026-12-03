@@ -6,6 +6,14 @@
   "description": "ROLLA DESSERTS website — Phase 1 foundation (HTML, CSS, Vanilla JavaScript).",
   "scripts": {
     "start": "node tools/dev-server.js",
-    "test": "node --test \"tests/unit/**/*.test.js\""
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:rules": "node --test tests/firestore/bot-chat.rules.test.js"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.13.6"
   }
 }
