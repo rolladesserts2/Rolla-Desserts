@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#c2410c">
+<meta name="organizer-api" content="https://rolla-owner-bot.ahmedelamrawy100.workers.dev">
+<title>مرتّب الرسايل - رولا</title>
+<style>
+  :root { --brand:#c2410c; --brand-d:#9a3412; --bg:#fff7ed; --card:#fff; --ink:#292524; --mut:#78716c; --line:#fed7aa; --wa:#128c7e; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 18px; }
+  body { margin:0; font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.35rem; margin: 8px 0 2px; color: var(--brand-d); }
+  .sub { color: var(--mut); margin: 0 0 14px; font-size: .9rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  label { display:block; font-weight:700; margin-bottom: 6px; }
+  textarea { width:100%; min-height: 170px; border:1px solid var(--line); border-radius: 12px; padding: 12px; font: inherit; background:#fffdfb; resize: vertical; color: var(--ink); }
+  textarea:focus { outline: 3px solid #fdba74; border-color: var(--brand); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top: 10px; }
+  button { font: inherit; font-weight:700; border:0; border-radius: 14px; padding: 12px 16px; min-height: 48px; cursor:pointer; flex:1 1 140px; }
+  .primary { background: var(--brand); color:#fff; font-size: 1.05rem; }
+  .primary:active { background: var(--brand-d); }
+  .ghost { background:#ffedd5; color: var(--brand-d); }
+  .wa { background: var(--wa); color:#fff; }
+  button[disabled] { opacity:.55; cursor: default; }
+  .count { color: var(--mut); font-size:.8rem; text-align:left; margin-top:4px; }
+  .msg { white-space: pre-wrap; background:#dcf8c6; border-radius: 12px 12px 12px 4px; padding: 12px 14px; border:1px solid #bde5a5; word-break: break-word; }
+  .hint { color: var(--mut); font-size: .85rem; margin: 6px 0 0; }
+  .err { background:#fee2e2; border:1px solid #fecaca; color:#7f1d1d; border-radius:12px; padding:10px 12px; margin-bottom:14px; }
+  .ok { color:#166534; font-weight:700; }
+  .spin { display:inline-block; width:1em; height:1em; border:3px solid #fff; border-top-color:transparent; border-radius:50%; animation: s .8s linear infinite; vertical-align: -2px; margin-inline-start:6px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🍰 مرتّب رسايل رولا</h1>
+  <p class="sub">اكتبي اللي في دماغك زي ما هو، وهرتبهولك رسالة حلوة وجاهزة للواتساب.</p>
+
+  <div id="err" class="err" hidden role="alert"></div>
+
+  <section class="card">
+    <label for="inp">اكتبي كلامك هنا</label>
+    <textarea id="inp" maxlength="3000" placeholder="مثلاً: عندنا النهارده تشيز كيك فراولة بـ 180 وبراوني بـ 60 والطلب لحد 5 العصر عشان التوصيل بكرة، وكلموني على الواتس"></textarea>
+    <div class="count" dir="ltr"><span id="cnt">0</span> / 3000</div>
+    <div class="row">
+      <button id="go" class="primary" type="button">رتّبلي الرسالة ✨</button>
+    </div>
+  </section>
+
+  <section id="res" class="card" hidden>
+    <label>الرسالة جاهزة 👇</label>
+    <div id="prev" class="msg" aria-live="polite"></div>
+    <p class="hint">ده شكلها في واتساب. تقدري تعدلي الكلام تحت لو عايزة.</p>
+    <textarea id="raw" aria-label="نص الرسالة للتعديل" style="min-height:130px;margin-top:8px"></textarea>
+    <div class="row">
+      <button id="copy" class="primary" type="button">📋 نسخ الرسالة</button>
+      <button id="wa" class="wa" type="button">💬 افتح واتساب</button>
+      <button id="again" class="ghost" type="button">🔄 نسخة تانية</button>
+    </div>
+    <p id="copied" class="ok" hidden>اتنسخت ✅ الصقيها في الواتساب</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var API = (document.querySelector('meta[name="organizer-api"]').content || '').replace(/\/$/, '');
+  var $ = function (id) { return document.getElementById(id); };
+  // The link carries a secret (#k=...). Keep it on this phone and remove it from the address bar.
+  try {
+    var m = /[#&]k=([^&]+)/.exec(location.hash);
+    if (m) { localStorage.setItem('rolla-org-key', decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); }
+  } catch (e) {}
+  function key() { try { return localStorage.getItem('rolla-org-key') || ''; } catch (e) { return ''; } }
+
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  // Same look as WhatsApp: *bold* and _italic_
+  function preview(t) {
+    return esc(t).replace(/\*([^\s*](?:[^*\n]*[^\s*])?)\*/g, '<b>$1</b>').replace(/(^|[\s(«"'.,:;!?؟،])_([^\s_](?:[^_\n]*[^\s_])?)_(?=$|[\s)»"'.,:;!?؟،])/g, '$1<i>$2</i>');
+  }
+  function showErr(t) { var e = $('err'); e.textContent = t; e.hidden = !t; if (t) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function setBusy(b) { $('go').disabled = b; $('again').disabled = b; $('go').innerHTML = b ? 'بجهّزها <span class="spin"></span>' : 'رتّبلي الرسالة ✨'; }
+  function setResult(t) { $('raw').value = t; $('prev').innerHTML = preview(t); $('res').hidden = false; $('copied').hidden = true; }
+
+  var ERR = {
+    401: 'اللينك ده مش مظبوط أو قديم. اطلبي من أحمد يبعتلك اللينك تاني.',
+    403: 'الصفحة دي مش متظبطة صح. كلمي أحمد.',
+    413: 'الكلام طويل شوية، قصّريه وجربي تاني.',
+    429: 'خلصت المحاولات بتاعة النهارده، جربي بكرة 🌙',
+    503: 'الخدمة مشغولة دلوقتي، جربي كمان دقيقة.',
+    400: 'اكتبي كلامك الأول وبعدين دوسي الزرار.'
+  };
+  function run(again) {
+    var text = $('inp').value.trim();
+    if (!text) { showErr(ERR[400]); return; }
+    if (!API || API.indexOf('__') === 0) { showErr('الصفحة لسه مش متظبطة. كلمي أحمد.'); return; }
+    if (!key()) { showErr(ERR[401]); return; }
+    showErr(''); setBusy(true);
+    var ctl = new AbortController(); var to = setTimeout(function () { ctl.abort(); }, 45000);
+    fetch(API + '/organize', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: key(), text: text, again: !!again }), signal: ctl.signal })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (x) {
+        if (x.s === 200 && x.j.text) { setResult(x.j.text); $('res').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        else showErr(ERR[x.s] || 'حصلت مشكلة، جربي تاني بعد شوية.');
+      })
+      .catch(function () { showErr('مفيش اتصال بالنت أو الخدمة مش بترد. جربي تاني.'); })
+      .then(function () { clearTimeout(to); setBusy(false); });
+  }
+  $('go').onclick = function () { run(false); };
+  $('again').onclick = function () { run(true); };
+  $('inp').addEventListener('input', function () { $('cnt').textContent = $('inp').value.length; });
+  $('raw').addEventListener('input', function () { $('prev').innerHTML = preview($('raw').value); $('copied').hidden = true; });
+  $('copy').onclick = function () {
+    var t = $('raw').value; var done = function () { $('copied').hidden = false; };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+    function fallback() { var r = $('raw'); r.focus(); r.select(); r.setSelectionRange(0, t.length + 1); try { document.execCommand('copy'); done(); } catch (e) { showErr('معرفتش أنسخ لوحدي. اضغطي مطوّلاً على النص وانسخي.'); } }
+  };
+  $('wa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent($('raw').value), '_blank', 'noopener'); };
+})();
+</script>
+</body>
+</html>
