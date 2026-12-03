@@ -81,6 +81,12 @@ function renderProductGrid() {
 
   filtered = sortProducts(filtered, state.sortBy);
 
+  if (!filtered.length) {
+    const message = state.searchQuery ? 'common.noResults' : 'common.noAvailableProducts';
+    grid.innerHTML = '<p class="available-empty" role="status">' + esc(t(message, state.lang)) + '</p>';
+    return;
+  }
+
   grid.innerHTML = filtered.map((dish, i) => dishCard(dish, i)).join('');
   $$('img', grid).forEach(guardImage);
 

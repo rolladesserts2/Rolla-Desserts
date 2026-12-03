@@ -2006,6 +2006,13 @@ select.input {
   color: var(--amber);
 }
 
+.available-empty {
+  grid-column: 1 / -1;
+  padding: 3rem 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
 .pwa-install-button,
 .pwa-install-hint {
   position: fixed;

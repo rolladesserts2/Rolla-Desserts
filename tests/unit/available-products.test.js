@@ -26,6 +26,8 @@ test('Available Now contains only explicitly flagged, visible products', () => {
 
 test('Available Now selector handles an absent catalog', () => {
   assert.deepEqual(selectAvailableNowProducts(null), []);
+  assert.equal(t('common.noAvailableProducts', 'en'), 'No products are available right now.');
+  assert.equal(t('common.noAvailableProducts', 'ar'), 'لا توجد منتجات متاحة الآن.');
 });
 
 test('Available Now badge shows configured stock and leaves unlimited stock unnumbered', () => {

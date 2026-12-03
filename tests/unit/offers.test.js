@@ -114,6 +114,28 @@ test('public product cards display the original and discounted price with a loca
   assert.match(container.innerHTML, /Product special/);
 });
 
+test('missing or inactive offers leave product cards and cart prices unchanged', () => {
+  const product = {
+    id: 'cake',
+    category: 'desserts',
+    name: { en: 'Cake', ar: 'كيك' },
+    desc: { en: 'Rich cake', ar: 'كيك غني' },
+    price: 100,
+  };
+  const container = { innerHTML: '', querySelectorAll: () => [] };
+  renderDishCards([product], container, {
+    offers: [{ ...productOffer, enabled: false }],
+    categories: [],
+    lang: 'en',
+    currency: 'EGP',
+  });
+
+  assert.match(container.innerHTML, /100 EGP/);
+  assert.doesNotMatch(container.innerHTML, /dish-price--offer|Product special/);
+  assert.equal(bestProductOffer(product, [], today), null);
+  assert.equal(calculateCartPricing([{ ...product, quantity: 2 }], [], today).total, 200);
+});
+
 test('product and category offers choose the best matching discount per item', () => {
   const offers = [
     productOffer,
