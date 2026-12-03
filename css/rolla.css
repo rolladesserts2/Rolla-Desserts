@@ -2036,13 +2036,6 @@ select.input {
   display: none;
 }
 
-@media (min-width: 48em) {
-  .pwa-install-button,
-  .pwa-install-hint {
-    display: none;
-  }
-}
-
 /* Chef's Work */
 .chef-work-grid {
   display: grid;

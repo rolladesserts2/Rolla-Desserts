@@ -1,6 +1,8 @@
 {
   "name": "Rolla Desserts",
   "short_name": "Rolla",
+  "lang": "ar",
+  "dir": "auto",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

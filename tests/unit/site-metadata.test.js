@@ -126,9 +126,11 @@ test('all storefront pages link the install manifest and use a relative service 
 
 test('service worker refreshes JavaScript modules and invalidates the previous cache', () => {
   const serviceWorker = readFileSync(resolve('sw.js'), 'utf8');
-  assert.match(serviceWorker, /const CACHE_NAME = 'rolla-shell-v5'/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'rolla-shell-v6'/);
   assert.match(serviceWorker, /request\.destination === 'script' \|\| request\.destination === 'style'/);
   assert.match(serviceWorker, /fetch\(request,\s*\{\s*cache: 'no-store'\s*\}\)[\s\S]*?cache\.put\(request, response\.clone\(\)\)/);
+  assert.match(serviceWorker, /url\.hostname\.endsWith\('\.googleapis\.com'\)[\s\S]*?return;/);
+  assert.match(serviceWorker, /manifest\.webmanifest/);
 });
 
 test('only the home pages include the hero intro tagline', () => {

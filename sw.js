@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rolla-shell-v5';
+const CACHE_NAME = 'rolla-shell-v6';
 const APP_SHELL = [
   './index.html',
   './ar.html',
@@ -8,6 +8,9 @@ const APP_SHELL = [
   './available-ar.html',
   './cart.html',
   './account.html',
+  './manifest.webmanifest',
+  './js/core/public-locale.js',
+  './js/ui/pwa.js',
   './css/rolla.css',
   './css/store.css',
   './assets/brand/android-chrome-192x192.png',
@@ -33,23 +36,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
-  const apiRequest = /(?:firestore\.googleapis\.com|firebasestorage\.googleapis\.com|firebaseio\.com)$/.test(url.hostname);
 
-  if (apiRequest) {
-    event.respondWith(
-      fetch(request)
-        .then(async (response) => {
-          if (request.method === 'GET' && response.ok) {
-            await caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
-          }
-          return response;
-        })
-        .catch(async () =>
-          request.method === 'GET' ? (await caches.match(request)) || Response.error() : Response.error(),
-        ),
-    );
-    return;
-  }
+  if (url.hostname.endsWith('.googleapis.com') || url.hostname === 'firebaseio.com' || url.hostname.endsWith('.firebaseio.com')) return;
 
   if (request.method !== 'GET') return;
 
