@@ -105,6 +105,7 @@ export async function signUpWithUsername({ username, password, fullName, phone }
   try {
     await setDoc(doc(db, 'users', user.uid), {
       username: normalizeUsername(username),
+      email: String(user.email || '').trim().toLowerCase(),
       fullName: displayName,
       phone: String(phone || '').trim(),
       address: '',
@@ -131,7 +132,27 @@ export async function signOutUser() {
 }
 
 export function watchAuth(callback) {
-  return onAuthStateChanged(auth, callback);
+  return onAuthStateChanged(auth, (user) => {
+    if (user?.email) {
+      const profileRef = doc(db, 'users', user.uid);
+      getDoc(profileRef)
+        .then((profile) => {
+          if (profile.exists() && profile.data()?.email) return;
+          return setDoc(
+            profileRef,
+            {
+              email: String(user.email).trim().toLowerCase(),
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true },
+          );
+        })
+        .catch((error) => {
+          console.warn('Could not save the signed-in email to the user profile.', error);
+        });
+    }
+    callback(user);
+  });
 }
 
 export function currentUser() {
@@ -162,41 +183,31 @@ export async function saveUserProfile(uid, data) {
  * document is read. Firestore rules must make adminUsers writable only by
  * trusted administrators (see docs/firebase-setup.md).
  */
-export async function isOwner(user = auth.currentUser) {
-  if (!user) return false;
-  try {
-    const token = await user.getIdTokenResult();
-    if (token.claims && (token.claims.owner === true || token.claims.admin === true)) {
-      return true;
-    }
-  } catch {
-    /* fall through to the adminUsers document */
-  }
+export async function getAdminAccess(user = auth.currentUser) {
+  if (!user) return null;
+  const snap = await getDoc(doc(db, 'adminUsers', user.uid));
+  if (!snap.exists()) return null;
+  const data = snap.data() || {};
+  if (data.active !== true || !['owner', 'admin'].includes(data.role)) return null;
+  return {
+    role: data.role,
+    active: true,
+    permissions: data.permissions || {},
+  };
+}
 
+export async function isOwner(user = auth.currentUser) {
   try {
-    const snap = await getDoc(doc(db, 'adminUsers', user.uid));
-    if (!snap.exists()) return false;
-    const data = snap.data() || {};
-    return data.active !== false && (data.role === 'owner' || data.role === 'admin');
+    return Boolean(await getAdminAccess(user));
   } catch {
     return false;
   }
 }
 
 export async function isOwnerAccount(user = auth.currentUser) {
-  if (!user) return false;
   try {
-    const token = await user.getIdTokenResult();
-    if (token.claims?.owner === true) return true;
-  } catch {
-    /* Check the trusted adminUsers document if token claims are unavailable. */
-  }
-
-  try {
-    const snap = await getDoc(doc(db, 'adminUsers', user.uid));
-    if (!snap.exists()) return false;
-    const data = snap.data() || {};
-    return data.active !== false && data.role === 'owner';
+    const access = await getAdminAccess(user);
+    return access?.role === 'owner';
   } catch {
     return false;
   }

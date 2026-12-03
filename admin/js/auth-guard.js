@@ -1,8 +1,8 @@
 /**
  * ROLLA DESSERTS — admin authentication guard.
  *
- * Access is decided only by the trusted owner check in js/store/auth.js:
- * a Firebase custom claim, or an active adminUsers/{uid} document.
+ * Access is decided only by the trusted adminUsers/{uid} document check in
+ * js/store/auth.js. Browser-supplied state is never trusted.
  * No role is ever read from localStorage or from browser-supplied state.
  */
 

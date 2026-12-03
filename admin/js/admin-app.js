@@ -5,7 +5,7 @@
  * Unbuilt modules render an honest "coming soon" placeholder.
  */
 
-import { getUserProfile, isOwnerAccount } from '../../js/store/auth.js';
+import { getAdminAccess, getUserProfile, isOwnerAccount } from '../../js/store/auth.js';
 import { initI18n, t } from '../../js/core/i18n.js';
 import {
   authErrorMessage,
@@ -16,7 +16,7 @@ import {
   startAuthGuard,
 } from './auth-guard.js';
 import { initShell } from './components/shell.js';
-import { esc, icon, showToast } from './components/ui.js';
+import { emptyState, esc, icon, showToast } from './components/ui.js';
 import { mountOverview } from './modules/overview.js';
 import { mountCategories, mountProducts } from './modules/catalog.js';
 import { mountOrders } from './modules/orders.js';
@@ -26,7 +26,10 @@ import { mountGallery } from './modules/gallery.js';
 import { mountMessages } from './modules/messages.js';
 import { mountActivity } from './modules/activity.js';
 import { mountReviews } from './modules/reviews.js';
+import { mountOrderRequests } from './modules/order-requests.js';
+import { mountAdmins } from './modules/admins.js';
 import { DEFAULT_MODULE, findModule } from './modules/registry.js';
+import { canAccessModule } from './modules/admins-utils.js';
 import {
   collection,
   onSnapshot,
@@ -65,6 +68,7 @@ let currentRoute = DEFAULT_MODULE;
 let searchQuery = '';
 let signedInUser = null;
 let signedInProfile = null;
+let signedInAccess = null;
 let unsubscribeOrderBadge = null;
 let orderBadgeErrorReported = false;
 let unsubscribeMessageBadge = null;
@@ -155,6 +159,8 @@ const MODULE_MOUNTS = {
   messages: mountMessages,
   activity: mountActivity,
   reviews: mountReviews,
+  'order-requests': mountOrderRequests,
+  admins: mountAdmins,
 };
 
 function renderRoute(routeId, { moveFocus = false } = {}) {
@@ -187,14 +193,22 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
   renderSearchFilter();
 
   const mount = MODULE_MOUNTS[module.id];
-  if (module.ready && mount) {
+  if (!canAccessModule(signedInAccess, module.id) && module.id !== 'admins') {
+    document.getElementById('adminRouteView').innerHTML = emptyState({
+      iconName: 'i-lock',
+      title: t('admin.moduleNotAllowedTitle'),
+      text: t('admin.moduleNotAllowedText'),
+    });
+  } else if (module.ready && mount) {
     activeController = mount(document.getElementById('adminRouteView'), {
       getQuery: () => searchQuery,
       canImportCatalogue,
       user: signedInUser,
       profile: signedInProfile,
+      access: signedInAccess,
       onUnread: (count) => shell.setUnread(count),
       onNewCount: (count) => shell.setNewOrders(count),
+      onPendingCount: (count) => shell.setPendingRequests(count),
       onClearSearch: () => {
         searchQuery = '';
         shell.setSearchValue('');
@@ -240,9 +254,13 @@ function watchNewOrderCount() {
     (snapshot) => {
       orderBadgeErrorReported = false;
       shell.setNewOrders(snapshot.size);
+      shell.setPendingRequests(
+        snapshot.docs.filter((entry) => entry.data().status === 'pending').length,
+      );
     },
     (error) => {
       shell.setNewOrders(0);
+      shell.setPendingRequests(0);
       if (!orderBadgeErrorReported) {
         const code = error?.code ? ` (${error.code})` : '';
         showToast(`${t('admin.ordersErrorText')}${code}`, 'error');
@@ -283,10 +301,16 @@ async function handleAuthorized(user) {
   const wasVisible = authorized && signedInUser && signedInUser.uid === user.uid && !els.app.hidden;
   authorized = true;
   signedInUser = user;
+  signedInAccess = await getAdminAccess(user);
+  if (!signedInAccess) {
+    handleDenied(user);
+    return;
+  }
   canImportCatalogue = await isOwnerAccount(user);
 
   resetSignInForm();
   showGate('app');
+  shell.setAccess(signedInAccess);
 
   let profile = null;
   try {
@@ -297,8 +321,21 @@ async function handleAuthorized(user) {
   }
   signedInProfile = profile;
   shell.setIdentity(user, profile);
-  watchNewOrderCount();
-  watchUnreadMessageCount();
+  if (signedInAccess.role === 'owner' || signedInAccess.permissions?.orders === true) {
+    watchNewOrderCount();
+  } else {
+    unsubscribeOrderBadge?.();
+    unsubscribeOrderBadge = null;
+    shell.setNewOrders(0);
+    shell.setPendingRequests(0);
+  }
+  if (signedInAccess.role === 'owner' || signedInAccess.permissions?.messages === true) {
+    watchUnreadMessageCount();
+  } else {
+    unsubscribeMessageBadge?.();
+    unsubscribeMessageBadge = null;
+    shell.setUnread(0);
+  }
 
   if (!wasVisible) {
     renderRoute(routeFromHash());
@@ -313,6 +350,8 @@ function handleSignedOut() {
   authorized = false;
   signedInUser = null;
   signedInProfile = null;
+  signedInAccess = null;
+  shell?.setAccess(null);
   canImportCatalogue = false;
   activeController?.destroy?.();
   activeController = null;
@@ -329,6 +368,8 @@ function handleDenied(user) {
   unsubscribeMessageBadge = null;
   authorized = false;
   signedInProfile = null;
+  signedInAccess = null;
+  shell?.setAccess(null);
   canImportCatalogue = false;
   signedInUser = user;
   activeController?.destroy?.();
@@ -345,6 +386,8 @@ function handleError() {
   unsubscribeMessageBadge = null;
   authorized = false;
   signedInProfile = null;
+  signedInAccess = null;
+  shell?.setAccess(null);
   canImportCatalogue = false;
   activeController?.destroy?.();
   activeController = null;

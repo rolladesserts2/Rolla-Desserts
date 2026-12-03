@@ -9,6 +9,7 @@ import { formatNumber, t } from '../i18n-admin.js';
 import { MODULES, findModule } from '../modules/registry.js';
 import { identityOf } from '../auth-guard.js';
 import { esc, icon } from './ui.js';
+import { canAccessModule } from '../modules/admins-utils.js';
 
 const MOBILE_QUERY = '(max-width: 64em)';
 
@@ -61,6 +62,8 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
   let currentRoute = 'overview';
   let unread = 0;
   let newOrders = 0;
+  let pendingRequests = 0;
+  let access = null;
 
   /* ---------------------------------------------------------------- nav */
 
@@ -77,6 +80,11 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
         ${
           module.id === 'orders'
             ? `<span class="admin-nav__count" data-orders-new-count hidden></span>`
+            : ''
+        }
+        ${
+          module.id === 'order-requests'
+            ? `<span class="admin-nav__count" data-order-requests-count hidden></span>`
             : ''
         }
         ${
@@ -228,6 +236,13 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
     closeDrawer();
   }
 
+  function setAccess(nextAccess) {
+    access = nextAccess;
+    for (const link of navLinks) {
+      link.hidden = !canAccessModule(access, link.dataset.route);
+    }
+  }
+
   function setIdentity(user, profile) {
     const name =
       (profile && String(profile.fullName || '').trim()) ||
@@ -280,6 +295,15 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
     );
   }
 
+  function setPendingRequests(count) {
+    pendingRequests = Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0;
+    const link = nav.querySelector('[data-route="order-requests"]');
+    const badge = link?.querySelector('[data-order-requests-count]');
+    if (!badge) return;
+    badge.hidden = pendingRequests === 0;
+    badge.textContent = formatNumber(pendingRequests);
+  }
+
   function refreshLabels() {
     const module = findModule(currentRoute) || findModule('overview');
     crumb.textContent = t(module.i18n);
@@ -290,6 +314,7 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
     menuToggle.setAttribute('aria-label', drawerOpen ? t('admin.closeMenu') : t('admin.openMenu'));
     setUnread(unread);
     setNewOrders(newOrders);
+    setPendingRequests(pendingRequests);
   }
 
   function setSearchValue(value) {
@@ -298,9 +323,11 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
 
   return {
     setRoute,
+    setAccess,
     setIdentity,
     setUnread,
     setNewOrders,
+    setPendingRequests,
     refreshLabels,
     setSearchValue,
     closeDrawer,

@@ -13,14 +13,84 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true;
     }
 
-    function isOwner() {
-      return signedIn() && (
-        request.auth.token.owner == true ||
-        request.auth.token.admin == true ||
-        (exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
-         && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner'
-         && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true)
-      );
+    function hasPerm(p) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true
+        && (
+          get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'owner'
+          || (
+            get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'admin'
+            && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.permissions is map
+            && p in get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.permissions
+            && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.permissions[p] == true
+          )
+        );
+    }
+
+    function validAdminPermissions(permissions) {
+      return permissions is map
+        && permissions.keys().hasOnly([
+          'orders', 'products', 'messages', 'reviews',
+          'gallery', 'offers', 'settings', 'customers'
+        ])
+        && permissions.keys().hasAll([
+          'orders', 'products', 'messages', 'reviews',
+          'gallery', 'offers', 'settings', 'customers'
+        ])
+        && permissions.orders is bool
+        && permissions.products is bool
+        && permissions.messages is bool
+        && permissions.reviews is bool
+        && permissions.gallery is bool
+        && permissions.offers is bool
+        && permissions.settings is bool
+        && permissions.customers is bool;
+    }
+
+    function validAdminUser(data) {
+      return data.keys().hasOnly([
+          'email', 'displayName', 'role', 'active', 'permissions',
+          'createdAt', 'updatedAt', 'createdBy'
+        ])
+        && data.keys().hasAll([
+          'email', 'displayName', 'role', 'active', 'permissions',
+          'createdAt', 'updatedAt', 'createdBy'
+        ])
+        && data.email is string
+        && data.email.size() > 0
+        && data.email.size() <= 254
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 100
+        && data.role == 'admin'
+        && data.active is bool
+        && validAdminPermissions(data.permissions)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.createdBy == request.auth.uid;
+    }
+
+    function activityPermission(type) {
+      return (
+          type in ['product.created', 'product.edited', 'product.deleted']
+          && hasPerm('products')
+        )
+        || (
+          type == 'order.statusChanged'
+          && hasPerm('orders')
+        )
+        || (
+          type in [
+            'gallery.created', 'gallery.edited', 'gallery.visibilityChanged',
+            'gallery.reordered', 'gallery.deleted'
+          ]
+          && hasPerm('gallery')
+        )
+        || (
+          type == 'settings.saved'
+          && hasPerm('settings')
+        );
     }
 
     function validOrderLocation(location) {
@@ -169,7 +239,8 @@ service cloud.firestore {
           'product.created', 'product.edited', 'product.deleted',
           'order.statusChanged', 'settings.saved',
           'gallery.created', 'gallery.edited', 'gallery.visibilityChanged',
-          'gallery.reordered', 'gallery.deleted'
+          'gallery.reordered', 'gallery.deleted',
+          'admin.added', 'admin.updated', 'admin.removed'
         ]
         && data.targetId is string
         && data.targetId.size() <= 120
@@ -179,20 +250,33 @@ service cloud.firestore {
     }
 
     match /adminUsers/{uid} {
-      allow read: if isOwner();
-      allow write: if false;
+      allow get, list: if (signedIn() && request.auth.uid == uid) || activeOwner();
+      allow create: if activeOwner()
+        && request.auth.uid != uid
+        && validAdminUser(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update: if activeOwner()
+        && request.auth.uid != uid
+        && resource.data.role == 'admin'
+        && validAdminUser(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdBy == resource.data.createdBy;
+      allow delete: if activeOwner()
+        && request.auth.uid != uid
+        && resource.data.role == 'admin';
     }
 
     match /users/{uid} {
-      allow read, update: if signedIn() && request.auth.uid == uid;
+      allow read: if (signedIn() && request.auth.uid == uid) || activeOwner();
+      allow update: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid;
       allow delete: if false;
     }
 
     match /orders/{id} {
       allow create: if validOrder(request.resource.data);
-      allow get, list: if activeOwner();
-      allow update: if activeOwner()
+      allow get, list: if hasPerm('orders') || hasPerm('customers');
+      allow update: if hasPerm('orders')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'updatedBy', 'updatedAt', 'statusHistory'
         ])
@@ -207,49 +291,52 @@ service cloud.firestore {
 
     match /storeSettings/{docId} {
       allow read: if true;
-      allow write: if isOwner();
+      allow write: if hasPerm('settings');
     }
 
     match /products/{productId} {
       allow read: if true;
-      allow create, update, delete: if isOwner();
+      allow create, update, delete: if hasPerm('products');
     }
 
     match /categories/{categoryId} {
       allow read: if true;
-      allow create, update: if isOwner();
-      allow delete: if false;
+      allow create, update, delete: if hasPerm('products');
     }
 
     match /gallery/{itemId} {
-      allow get, list: if isOwner() || resource.data.visible == true;
-      allow create: if isOwner() && validGallery(request.resource.data);
-      allow update: if isOwner()
+      allow get, list: if hasPerm('gallery') || resource.data.visible == true;
+      allow create: if hasPerm('gallery') && validGallery(request.resource.data);
+      allow update: if hasPerm('gallery')
         && validGallery(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if isOwner();
+      allow delete: if hasPerm('gallery');
     }
 
     match /messages/{messageId} {
       allow create: if validContactMessage(request.resource.data);
-      allow get, list: if isOwner();
-      allow update: if isOwner()
+      allow get, list: if hasPerm('messages');
+      allow update: if hasPerm('messages')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'updatedAt'])
         && request.resource.data.isRead is bool
         && request.resource.data.updatedAt is timestamp;
-      allow delete: if isOwner();
+      allow delete: if hasPerm('messages');
     }
 
     match /activityLogs/{entryId} {
-      allow get, list: if isOwner();
-      allow create: if isOwner() && validActivityLog(request.resource.data);
+      allow get, list: if activeOwner();
+      allow create: if validActivityLog(request.resource.data)
+        && (
+          activeOwner()
+          || activityPermission(request.resource.data.type)
+        );
       allow update, delete: if false;
     }
 
     match /reviews/{reviewId} {
-      allow get, list: if isOwner() || resource.data.status == 'approved';
+      allow get, list: if hasPerm('reviews') || resource.data.status == 'approved';
       allow create: if validReview(request.resource.data);
-      allow update: if isOwner()
+      allow update: if hasPerm('reviews')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'reviewedBy', 'reviewedAt', 'updatedAt'
         ])
@@ -257,7 +344,12 @@ service cloud.firestore {
         && request.resource.data.reviewedBy == request.auth.uid
         && request.resource.data.reviewedAt is timestamp
         && request.resource.data.updatedAt is timestamp;
-      allow delete: if isOwner();
+      allow delete: if hasPerm('reviews');
+    }
+
+    match /offers/{offerId} {
+      allow read: if true;
+      allow create, update, delete: if hasPerm('offers');
     }
   }
 }

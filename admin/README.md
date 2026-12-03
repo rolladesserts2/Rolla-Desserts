@@ -39,18 +39,18 @@ npm test
 
 The dashboard never trusts a role stored in the browser. Access is granted only
 when Firebase Auth reports a signed-in user **and** `isOwner()` in
-`js/store/auth.js` confirms one of:
+`js/store/auth.js` confirms an active `adminUsers/{uid}` document with role
+`owner` or `admin`:
 
-- a custom claim `owner: true` or `admin: true`, or
-- a document `adminUsers/{uid}` with `role: 'owner'` (or `'admin'`) and
-  `active !== false`.
+- Owners have all permissions; active admins receive only the permissions
+  selected in their `adminUsers/{uid}.permissions` map.
 
 To create the first owner:
 
 1. Create the account through `sign-up.html` (username + password).
 2. Copy its UID from Firebase Authentication → Users.
 3. Add `adminUsers/{uid}` with `{ role: "owner", active: true }` in the
-   Firebase console (or with the Admin SDK).
+   Firebase console. Client rules deliberately prohibit creating owners.
 
 If the account is signed in but not authorised, the dashboard shows an
 "access denied" gate with the signed-in identity and a sign-out action. If the

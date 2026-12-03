@@ -10,7 +10,7 @@ export const MODULES = Object.freeze([
   { id: 'products', i18n: 'admin.products', icon: 'i-box', ready: true },
   { id: 'categories', i18n: 'admin.categories', icon: 'i-tag', ready: true },
   { id: 'orders', i18n: 'admin.orders', icon: 'i-receipt', ready: true },
-  { id: 'order-requests', i18n: 'admin.navOrderRequests', icon: 'i-clipboard', ready: false },
+  { id: 'order-requests', i18n: 'admin.navOrderRequests', icon: 'i-clipboard', ready: true },
   { id: 'customers', i18n: 'admin.customers', icon: 'i-users', ready: true },
   { id: 'messages', i18n: 'admin.messages', icon: 'i-mail', ready: true },
   { id: 'reviews', i18n: 'admin.reviews', icon: 'i-star', ready: true },
@@ -18,7 +18,7 @@ export const MODULES = Object.freeze([
   { id: 'gallery', i18n: 'admin.navGallery', icon: 'i-image', ready: true },
   { id: 'settings', i18n: 'admin.settings', icon: 'i-settings', ready: true },
   { id: 'activity', i18n: 'admin.activityLogs', icon: 'i-history', ready: true },
-  { id: 'admins', i18n: 'admin.navAdmins', icon: 'i-shield', ready: false },
+  { id: 'admins', i18n: 'admin.navAdmins', icon: 'i-shield', ready: true },
 ]);
 
 export const DEFAULT_MODULE = 'overview';

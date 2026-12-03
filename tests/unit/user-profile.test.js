@@ -31,11 +31,22 @@ test('user profile fields map from a Firestore document and write back consisten
   });
 });
 
-test('Firestore user profiles can only be read and written by their account owner', () => {
+test('Firestore user profiles stay self-readable and writable, with owner directory reads', () => {
   const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
   const userRules = rules.match(/match \/users\/\{uid\} \{[\s\S]*?\n    \}/)?.[0] || '';
 
-  assert.match(userRules, /allow read, update: if signedIn\(\) && request\.auth\.uid == uid;/);
+  assert.match(userRules, /allow read: if \(signedIn\(\) && request\.auth\.uid == uid\) \|\| activeOwner\(\);/);
+  assert.match(userRules, /allow update: if signedIn\(\) && request\.auth\.uid == uid;/);
   assert.match(userRules, /allow create: if signedIn\(\) && request\.auth\.uid == uid;/);
   assert.match(userRules, /allow delete: if false;/);
+});
+
+test('admin management rules never allow client-created or client-edited owner documents', () => {
+  const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
+  const adminRules = rules.match(/match \/adminUsers\/\{uid\} \{[\s\S]*?\n    \}/)?.[0] || '';
+
+  assert.match(adminRules, /allow get, list: if \(signedIn\(\) && request\.auth\.uid == uid\) \|\| activeOwner\(\);/);
+  assert.match(adminRules, /allow create: if activeOwner\(\)[\s\S]*?request\.auth\.uid != uid[\s\S]*?validAdminUser\(request\.resource\.data\)/);
+  assert.match(adminRules, /allow update: if activeOwner\(\)[\s\S]*?resource\.data\.role == 'admin'[\s\S]*?validAdminUser\(request\.resource\.data\)/);
+  assert.match(adminRules, /allow delete: if activeOwner\(\)[\s\S]*?resource\.data\.role == 'admin'/);
 });
