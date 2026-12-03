@@ -30,9 +30,10 @@ test('module access maps sidebar modules to permissions and keeps management own
   assert.equal(canAccessModule(access, 'products'), false);
   assert.equal(canAccessModule(access, 'admins'), false);
   assert.equal(canAccessModule(access, 'activity'), false);
-  assert.equal(canAccessModule(access, 'bot-chat'), true);
+  assert.equal(canAccessModule(access, 'bot-chat'), false);
   assert.equal(canAccessModule({ ...access, active: false }, 'bot-chat'), false);
   assert.equal(canAccessModule({ ...access, role: 'owner' }, 'admins'), true);
+  assert.equal(canAccessModule({ role: 'owner', active: true }, 'bot-chat'), true);
 });
 
 test('owner custom claims grant owner access without an adminUsers document', () => {
