@@ -90,6 +90,13 @@ service cloud.firestore {
         || (
           type == 'settings.saved'
           && hasPerm('settings')
+        )
+        || (
+          type in [
+            'offer.created', 'offer.edited', 'offer.enabled',
+            'offer.disabled', 'offer.deleted'
+          ]
+          && hasPerm('offers')
         );
     }
 
@@ -121,7 +128,7 @@ service cloud.firestore {
 
     function validOrder(data) {
       return data.keys().hasOnly([
-          'reference', 'status', 'userId', 'customer', 'items', 'subtotal',
+          'reference', 'status', 'userId', 'customer', 'items', 'subtotal', 'discountTotal',
           'total', 'currency', 'paymentMethod', 'channel', 'locale',
           'createdAt', 'updatedAt'
         ])
@@ -141,7 +148,16 @@ service cloud.firestore {
         && data.subtotal is number
         && data.subtotal >= 0
         && data.total is number
-        && data.total == data.subtotal
+        && (
+          (!('discountTotal' in data) && data.total == data.subtotal)
+          || (
+            'discountTotal' in data
+            && data.discountTotal is number
+            && data.discountTotal >= 0
+            && data.discountTotal <= data.subtotal
+            && data.total == data.subtotal - data.discountTotal
+          )
+        )
         && data.currency == 'EGP'
         && data.paymentMethod == 'confirm-with-team'
         && data.channel == 'website'
@@ -224,6 +240,42 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function validOffer(data) {
+      return data.keys().hasOnly([
+          'title', 'discountType', 'discountValue', 'startDate', 'endDate',
+          'appliesTo', 'targetId', 'enabled', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'title', 'discountType', 'discountValue', 'startDate', 'endDate',
+          'appliesTo', 'targetId', 'enabled', 'createdAt', 'updatedAt'
+        ])
+        && data.title is map
+        && data.title.keys().hasOnly(['en', 'ar'])
+        && data.title.keys().hasAll(['en', 'ar'])
+        && data.title.en is string
+        && data.title.en.size() > 0
+        && data.title.en.size() <= 100
+        && data.title.ar is string
+        && data.title.ar.size() > 0
+        && data.title.ar.size() <= 100
+        && data.discountType in ['percentage', 'fixed']
+        && data.discountValue is number
+        && data.discountValue > 0
+        && (data.discountType != 'percentage' || data.discountValue <= 100)
+        && data.startDate is string
+        && data.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.endDate is string
+        && data.endDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.startDate <= data.endDate
+        && data.appliesTo in ['product', 'category', 'order']
+        && data.targetId is string
+        && data.targetId.size() <= 120
+        && (data.appliesTo == 'order' ? data.targetId == '' : data.targetId.size() > 0)
+        && data.enabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function validActivityLog(data) {
       return data.keys().hasOnly([
           'actorId', 'actorName', 'type', 'targetId', 'description', 'createdAt'
@@ -240,7 +292,9 @@ service cloud.firestore {
           'order.statusChanged', 'settings.saved',
           'gallery.created', 'gallery.edited', 'gallery.visibilityChanged',
           'gallery.reordered', 'gallery.deleted',
-          'admin.added', 'admin.updated', 'admin.removed'
+          'admin.added', 'admin.updated', 'admin.removed',
+          'offer.created', 'offer.edited', 'offer.enabled',
+          'offer.disabled', 'offer.deleted'
         ]
         && data.targetId is string
         && data.targetId.size() <= 120
@@ -348,8 +402,12 @@ service cloud.firestore {
     }
 
     match /offers/{offerId} {
-      allow read: if true;
-      allow create, update, delete: if hasPerm('offers');
+      allow get, list: if hasPerm('offers') || resource.data.enabled == true;
+      allow create: if hasPerm('offers') && validOffer(request.resource.data);
+      allow update: if hasPerm('offers')
+        && validOffer(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if hasPerm('offers');
     }
   }
 }

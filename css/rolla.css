@@ -941,6 +941,62 @@ body.is-locked {
   box-shadow: 0 10px 22px -10px rgba(225, 29, 72, 0.95);
 }
 
+.offer-price {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.1;
+}
+
+.offer-price__original {
+  color: currentColor;
+  font-size: 0.72em;
+  opacity: 0.78;
+  text-decoration: line-through;
+}
+
+.offer-price__sale {
+  color: #b83e28;
+  font-size: 1em;
+}
+
+.offer-price__label {
+  font-size: 0.55em;
+  font-weight: 700;
+}
+
+.special-price .offer-price {
+  align-items: flex-end;
+}
+
+.special-price .offer-price__sale {
+  color: inherit;
+}
+
+.dish-price--offer {
+  display: grid;
+  gap: 0.05rem;
+  align-items: end;
+}
+
+.dish-price--offer del {
+  font-size: 0.58rem;
+  opacity: 0.78;
+}
+
+.dish-price--offer strong {
+  font: inherit;
+}
+
+.dish-offer-label {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  color: var(--amber);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
 .dish-body {
   display: flex;
   flex: 1;

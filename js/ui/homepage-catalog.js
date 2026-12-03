@@ -13,6 +13,7 @@ function publish(catalog) {
       lang,
       currency: lang === 'ar' ? 'ج.م' : 'EGP',
       categories: catalog.categories,
+      offers: catalog.offers,
       ui: window.ROLLA_DATA?.ui?.[lang] || {},
     });
   }

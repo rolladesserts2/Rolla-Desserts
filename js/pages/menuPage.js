@@ -14,8 +14,10 @@ import {
   setFirestoreCatalog,
 } from '../data/catalog.js';
 import { subscribeToCart, addToCart } from '../store/cart.js';
+import { setCartCatalog, setCartOffers } from '../store/cart.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { renderDishCards } from '../ui/render.js';
+import { bestProductOffer, offerDiscount } from '../core/offers.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
@@ -52,6 +54,7 @@ let state = {
   modalDish: null,
   modalQty: 1,
   modalPhoto: 0,
+  offers: [],
 };
 
 const ui = {
@@ -206,6 +209,7 @@ function renderGrid() {
     lang,
     currency,
     categories: getCategories(),
+    offers: state.offers,
     ui: state.ui,
   });
 
@@ -230,7 +234,14 @@ function openModal(dish) {
 
   modalCat.textContent = dish.category;
   modalTitle.textContent = esc(dish.name?.[lang] || dish.name?.en || dish.id);
-  modalUnit.textContent = money(dish.price, state.ui.unit || currency);
+  const offer = bestProductOffer(dish, state.offers);
+  const discountedPrice = offer
+    ? Math.max(0, Number(dish.price) - offerDiscount(dish.price, offer))
+    : Number(dish.price);
+  const offerTitle = offer?.title?.[lang] || offer?.title?.en || '';
+  modalUnit.textContent = offer
+    ? `${offerTitle}: ${money(dish.price, state.ui.unit || currency)} → ${money(discountedPrice, state.ui.unit || currency)}`
+    : money(dish.price, state.ui.unit || currency);
   modalTotal.textContent = '';
   modalIngredients.textContent = esc(dish.ingredients?.[lang] || dish.ingredients?.en || '');
   modalDesc.textContent = esc(dish.desc?.[lang] || dish.desc?.en || '');
@@ -261,7 +272,11 @@ function closeModal() {
 
 function updateModalTotal() {
   if (!state.modalDish) return;
-  const total = state.modalDish.price * state.modalQty;
+  const offer = bestProductOffer(state.modalDish, state.offers);
+  const unitPrice = offer
+    ? Math.max(0, Number(state.modalDish.price) - offerDiscount(state.modalDish.price, offer))
+    : Number(state.modalDish.price);
+  const total = unitPrice * state.modalQty;
   modalTotal.textContent = state.ui.total + ': ' + money(total, state.ui.unit || currency);
 }
 
@@ -343,6 +358,9 @@ function init() {
   subscribePublicCatalog(
     (catalog) => {
       setFirestoreCatalog(catalog);
+      state.offers = catalog.offers || [];
+      setCartCatalog(catalog.dishes);
+      setCartOffers(state.offers);
       products = getAllProducts();
       buildCategoryTabs();
       renderGrid();

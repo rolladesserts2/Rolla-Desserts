@@ -1,0 +1,116 @@
+.admin-offers__form {
+  margin-top: 1.1rem;
+  padding: 1rem;
+}
+
+.admin-offers__form-head,
+.admin-offers__section .admin-section__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.admin-offers__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+
+.admin-offers__enabled {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: end;
+  min-height: 2.5rem;
+  color: var(--a-text);
+  font-size: 0.78rem;
+}
+
+.admin-offers__form-actions,
+.admin-offers__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.admin-offers__list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.admin-offer-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-surface);
+}
+
+.admin-offer-card__main {
+  min-width: 0;
+}
+
+.admin-offer-card__heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-offer-card__heading h3 {
+  margin: 0;
+  color: var(--a-text);
+  font-size: 0.9rem;
+}
+
+.admin-offer-card__main > p {
+  margin: 0.3rem 0 0;
+  color: var(--a-muted);
+  font-size: 0.7rem;
+}
+
+.admin-offer-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-top: 0.55rem;
+  color: var(--a-muted);
+  font-size: 0.7rem;
+}
+
+.admin-offer-card__meta strong {
+  color: var(--a-gold);
+  font-size: 0.85rem;
+}
+
+.admin-offer-card__meta time {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.admin-offers__actions {
+  flex: none;
+  margin: 0;
+}
+
+@media (max-width: 48em) {
+  .admin-offers__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-offer-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-offers__actions > button {
+    flex: 1 1 6rem;
+  }
+}
