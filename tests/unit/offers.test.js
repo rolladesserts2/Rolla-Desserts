@@ -7,9 +7,11 @@ import {
   bestProductOffer,
   calculateCartPricing,
   isOfferActive,
+  normalizeOffer,
   offerDiscount,
   validateOffer,
 } from '../../js/core/offers.js';
+import { normalizePublicProduct } from '../../js/core/public-product.js';
 import { MODULES } from '../../admin/js/modules/registry.js';
 import { renderDishCards } from '../../js/ui/render.js';
 
@@ -32,6 +34,31 @@ test('offers are active only while enabled and within the inclusive date window'
   assert.equal(isOfferActive({ ...productOffer, enabled: false }, today), false);
   assert.equal(isOfferActive({ ...productOffer, startDate: '2026-03-11' }, today), false);
   assert.equal(isOfferActive({ ...productOffer, endDate: '2026-03-09' }, today), false);
+});
+
+test('date-only offers use the current calendar day in Africa/Cairo at both boundaries', () => {
+  const cairoDayOffer = {
+    ...productOffer,
+    startDate: '2026-03-10',
+    endDate: '2026-03-10',
+  };
+
+  assert.equal(isOfferActive(cairoDayOffer, new Date('2026-03-09T21:59:59Z')), false);
+  assert.equal(isOfferActive(cairoDayOffer, new Date('2026-03-09T22:00:00Z')), true);
+  assert.equal(isOfferActive(cairoDayOffer, new Date('2026-03-10T21:59:59Z')), true);
+  assert.equal(isOfferActive(cairoDayOffer, new Date('2026-03-10T22:00:00Z')), false);
+});
+
+test('an admin-selected Firestore product ID matches its normalized storefront product', () => {
+  const product = normalizePublicProduct({
+    id: 42,
+    categoryId: 'desserts',
+    price: 100,
+  });
+  const offer = normalizeOffer({ ...productOffer, targetId: '42' });
+
+  assert.equal(product.id, '42');
+  assert.equal(bestProductOffer(product, [offer], today), offer);
 });
 
 test('offer validation enforces bilingual titles, valid targets, positive discounts, and date order', () => {

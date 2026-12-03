@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rolla-shell-v3';
+const CACHE_NAME = 'rolla-shell-v4';
 const APP_SHELL = [
   './index.html',
   './ar.html',
@@ -67,7 +67,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.origin === self.location.origin && request.destination === 'script') {
+  if (
+    url.origin === self.location.origin
+    && (request.destination === 'script' || request.destination === 'style')
+  ) {
     event.respondWith(
       fetch(request, { cache: 'no-store' })
         .then(async (response) => {

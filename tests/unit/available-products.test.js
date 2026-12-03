@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { selectAvailableNowProducts } from '../../js/core/available-products.js';
+import {
+  formatAvailableNowBadge,
+  selectAvailableNowProducts,
+} from '../../js/core/available-products.js';
 import { normalizePublicCatalog } from '../../js/core/public-catalog.js';
 import { normalizePublicProduct } from '../../js/core/public-product.js';
+import { t } from '../../js/store/i18n.js';
 
 test('Available Now contains only explicitly flagged, visible products', () => {
   const selected = selectAvailableNowProducts([
@@ -22,6 +26,16 @@ test('Available Now contains only explicitly flagged, visible products', () => {
 
 test('Available Now selector handles an absent catalog', () => {
   assert.deepEqual(selectAvailableNowProducts(null), []);
+});
+
+test('Available Now badge shows configured stock and leaves unlimited stock unnumbered', () => {
+  const englishLabel = t('common.availableNow', 'en');
+  const arabicLabel = t('common.availableNow', 'ar');
+
+  assert.equal(formatAvailableNowBadge(englishLabel, 4), 'Available Now · 4');
+  assert.equal(formatAvailableNowBadge(arabicLabel, 4, 'ar'), 'متاح الآن · ٤');
+  assert.equal(formatAvailableNowBadge(englishLabel, null), 'Available Now');
+  assert.equal(formatAvailableNowBadge(englishLabel, ''), 'Available Now');
 });
 
 test('Firestore product normalization preserves Available Now and treats omitted quantity as unlimited', () => {

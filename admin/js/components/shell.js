@@ -50,6 +50,7 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
   const userMenu = document.getElementById('adminUserMenu');
   const userName = document.getElementById('adminUserName');
   const userIdentity = document.getElementById('adminUserIdentity');
+  const userRole = document.getElementById('adminUserRole');
   const avatar = document.getElementById('adminAvatar');
   const signOutButton = document.getElementById('adminSignOut');
 
@@ -241,6 +242,18 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
     for (const link of navLinks) {
       link.hidden = !canAccessModule(access, link.dataset.route);
     }
+    refreshRoleLabel();
+  }
+
+  function refreshRoleLabel() {
+    if (!userRole) return;
+    const roleKey = access?.role === 'owner'
+      ? 'admin.ownerRole'
+      : access?.role === 'admin'
+        ? 'admin.adminRole'
+        : '';
+    userRole.textContent = roleKey ? t(roleKey) : '';
+    userRole.hidden = !roleKey;
   }
 
   function setIdentity(user, profile) {
@@ -315,6 +328,7 @@ export function initShell({ onNavigate, onSignOut, onSearch } = {}) {
     setUnread(unread);
     setNewOrders(newOrders);
     setPendingRequests(pendingRequests);
+    refreshRoleLabel();
   }
 
   function setSearchValue(value) {

@@ -5,7 +5,7 @@
  * Unbuilt modules render an honest "coming soon" placeholder.
  */
 
-import { getAdminAccess, getUserProfile, isOwnerAccount } from '../../js/store/auth.js';
+import { getUserProfile } from '../../js/store/auth.js';
 import { initI18n, t } from '../../js/core/i18n.js';
 import {
   authErrorMessage,
@@ -301,16 +301,16 @@ function watchUnreadMessageCount() {
 
 /* --------------------------------------------------------- auth states */
 
-async function handleAuthorized(user) {
+async function handleAuthorized(user, access) {
   const wasVisible = authorized && signedInUser && signedInUser.uid === user.uid && !els.app.hidden;
   authorized = true;
   signedInUser = user;
-  signedInAccess = await getAdminAccess(user);
+  signedInAccess = access;
   if (!signedInAccess) {
     handleDenied(user);
     return;
   }
-  canImportCatalogue = await isOwnerAccount(user);
+  canImportCatalogue = signedInAccess.role === 'owner';
 
   resetSignInForm();
   showGate('app');
@@ -403,7 +403,7 @@ async function retryAccess() {
   showGate('boot');
   const result = await recheckAccess();
   if (result.status === 'authorized') {
-    await handleAuthorized(result.user);
+    await handleAuthorized(result.user, result.access);
   } else if (result.status === 'denied') {
     handleDenied(result.user);
   } else if (result.status === 'signed-out') {
@@ -510,8 +510,8 @@ function start() {
     onChecking: () => {
       if (!authorized) showGate('boot');
     },
-    onAuthorized: (user) => {
-      handleAuthorized(user).catch(() => handleError());
+    onAuthorized: (user, access) => {
+      handleAuthorized(user, access).catch(() => handleError());
     },
     onSignedOut: handleSignedOut,
     onDenied: handleDenied,

@@ -2075,7 +2075,19 @@ html[lang="ar"] .admin-items th {
   }
 
   .admin-user__meta {
+    display: flex;
+    max-width: none;
+  }
+
+  .admin-user__name {
     display: none;
+  }
+
+  .admin-user__role {
+    padding: 0.12rem 0.38rem;
+    border: 1px solid var(--a-line-strong);
+    border-radius: 999px;
+    white-space: nowrap;
   }
 
   .admin-user__button {

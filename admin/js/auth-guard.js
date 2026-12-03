@@ -8,7 +8,7 @@
 
 import {
   currentUser,
-  isOwner,
+  getAdminAccess,
   signInWithUsername,
   signOutUser,
   watchAuth,
@@ -20,7 +20,7 @@ import { t } from './i18n-admin.js';
  *
  * handlers:
  *   onChecking()          — an access check has started
- *   onAuthorized(user)    — signed in and confirmed as owner/admin
+ *   onAuthorized(user, access) — signed in and verified against adminUsers/{uid}
  *   onSignedOut()         — no Firebase user
  *   onDenied(user)        — signed in, but not an owner/admin
  *   onError(error)        — the check itself failed (for example rules)
@@ -35,9 +35,9 @@ export function startAuthGuard(handlers = {}) {
     handlers.onChecking?.();
 
     try {
-      const owner = await isOwner(user);
-      if (owner) {
-        handlers.onAuthorized?.(user);
+      const access = await getAdminAccess(user);
+      if (access) {
+        handlers.onAuthorized?.(user, access);
       } else {
         handlers.onDenied?.(user);
       }
@@ -53,8 +53,8 @@ export async function recheckAccess() {
   if (!user) return { status: 'signed-out', user: null };
 
   try {
-    const owner = await isOwner(user);
-    return { status: owner ? 'authorized' : 'denied', user };
+    const access = await getAdminAccess(user);
+    return { status: access ? 'authorized' : 'denied', user, access };
   } catch (error) {
     return { status: 'error', user, error };
   }

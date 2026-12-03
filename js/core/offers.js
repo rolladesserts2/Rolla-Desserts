@@ -1,13 +1,25 @@
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const CAIRO_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Africa/Cairo',
+  calendar: 'gregory',
+  numberingSystem: 'latn',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
 function roundCurrency(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 }
 
 function dateKey(value) {
-  if (typeof value === 'string') return value.slice(0, 10);
+  if (typeof value === 'string' && DATE_PATTERN.test(value)) return value;
   const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+  if (Number.isNaN(date.getTime())) return '';
+  const parts = Object.fromEntries(
+    CAIRO_DATE_FORMATTER.formatToParts(date).map(({ type, value: part }) => [type, part]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 export function normalizeOffer(raw) {

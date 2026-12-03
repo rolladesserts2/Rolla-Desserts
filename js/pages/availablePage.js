@@ -16,6 +16,8 @@ import {
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { setCartCatalog, setCartOffers } from '../store/cart.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
+import { formatAvailableNowBadge } from '../core/available-products.js';
+import { t } from '../store/i18n.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
@@ -99,6 +101,11 @@ function renderProductGrid() {
 
 function dishCard(dish, index) {
   const category = getCategory(dish.category);
+  const availableBadge = formatAvailableNowBadge(
+    state.ui.availableBadge || t('common.availableNow', state.lang),
+    dish.availableQuantity,
+    state.lang,
+  );
   const offer = bestProductOffer(dish, state.offers);
   const discountedPrice = offer
     ? Math.max(0, Number(dish.price) - offerDiscount(dish.price, offer))
@@ -111,12 +118,12 @@ function dishCard(dish, index) {
   const offerName = offer?.title?.[state.lang] || offer?.title?.en || '';
   return (
     '<button type="button" class="dish-card reveal" style="--d:' + (index % 3) * 70 + 'ms" ' +
-      'data-dish-id="' + esc(dish.id) + '" aria-label="' + esc(dish.name[state.lang]) + '">' +
+      'data-dish-id="' + esc(dish.id) + '" aria-label="' + esc(dish.name[state.lang] + ' — ' + availableBadge) + '">' +
       '<span class="dish-media">' +
         '<img src="' + esc(dish.img) + '" alt="' + esc(dish.name[state.lang]) + '" loading="lazy" />' +
         '<span class="dish-badge" aria-hidden="true">' + esc(category ? category.emoji : '🍰') + '</span>' +
         price +
-        '<span class="available-badge" aria-hidden="true">' + esc(state.ui.availableBadge || 'Available Now') + '</span>' +
+        '<span class="available-badge">' + esc(availableBadge) + '</span>' +
       '</span>' +
       '<span class="dish-body">' +
         '<span class="dish-name">' + esc(dish.name[state.lang]) + '</span>' +

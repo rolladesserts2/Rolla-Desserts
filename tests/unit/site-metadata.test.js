@@ -112,8 +112,8 @@ test('all storefront pages link the install manifest and use a relative service 
 
 test('service worker refreshes JavaScript modules and invalidates the previous cache', () => {
   const serviceWorker = readFileSync(resolve('sw.js'), 'utf8');
-  assert.match(serviceWorker, /const CACHE_NAME = 'rolla-shell-v3'/);
-  assert.match(serviceWorker, /request\.destination === 'script'/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'rolla-shell-v4'/);
+  assert.match(serviceWorker, /request\.destination === 'script' \|\| request\.destination === 'style'/);
   assert.match(serviceWorker, /fetch\(request,\s*\{\s*cache: 'no-store'\s*\}\)[\s\S]*?cache\.put\(request, response\.clone\(\)\)/);
 });
 

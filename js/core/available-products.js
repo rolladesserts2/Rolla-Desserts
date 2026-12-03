@@ -8,3 +8,12 @@ export function selectAvailableNowProducts(products) {
     },
   );
 }
+
+export function formatAvailableNowBadge(label, quantity, lang = 'en') {
+  const availableLabel = String(label || '');
+  if (quantity == null || quantity === '') return availableLabel;
+  const count = Number(quantity);
+  if (!Number.isInteger(count) || count <= 0) return availableLabel;
+  const locale = lang === 'ar' ? 'ar-EG' : 'en';
+  return `${availableLabel} · ${new Intl.NumberFormat(locale).format(count)}`;
+}
