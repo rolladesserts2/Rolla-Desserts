@@ -618,7 +618,10 @@ const en = {
     },
     reviewsPage: {
       intro: 'Review customer feedback and publish only the reviews you approve.',
+      readOnly: 'Your account can view reviews but cannot change them.',
       filterLabel: 'Filter reviews',
+      searchLabel: 'Search reviews',
+      searchPlaceholder: 'Search by customer or review text',
       filters: {
         all: 'All reviews',
         pending: 'Awaiting approval',
@@ -632,6 +635,8 @@ const en = {
       unknownReviewer: 'Customer',
       ratingLabel: '{rating} out of 5 stars',
       approve: 'Approve',
+      reject: 'Reject',
+      rejectConfirm: 'Reject this review and remove it from the public site?',
       hide: 'Hide',
       delete: 'Delete',
       hideConfirm: 'Hide this review from the public site?',

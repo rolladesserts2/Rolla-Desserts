@@ -618,7 +618,10 @@ const ar = {
     },
     reviewsPage: {
       intro: 'راجع آراء العملاء ولا تنشر إلا التقييمات التي توافق عليها.',
+      readOnly: 'يمكن لحسابك عرض التقييمات، لكن لا يمكنه تعديلها.',
       filterLabel: 'تصفية التقييمات',
+      searchLabel: 'البحث في التقييمات',
+      searchPlaceholder: 'ابحث باسم العميل أو نص التقييم',
       filters: {
         all: 'كل التقييمات',
         pending: 'بانتظار الموافقة',
@@ -632,6 +635,8 @@ const ar = {
       unknownReviewer: 'عميل',
       ratingLabel: '{rating} من ٥ نجوم',
       approve: 'موافقة',
+      reject: 'رفض',
+      rejectConfirm: 'هل تريد رفض هذا التقييم وإزالته من الموقع العام؟',
       hide: 'إخفاء',
       delete: 'حذف',
       hideConfirm: 'هل تريد إخفاء هذا التقييم من الموقع العام؟',

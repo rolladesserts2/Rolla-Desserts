@@ -40,6 +40,12 @@ service cloud.firestore {
         );
     }
 
+    function canManageReviews() {
+      return hasPerm('reviews')
+        || activeOwner()
+        || (signedIn() && request.auth.token.get('owner', false) == true);
+    }
+
     function validAdminPermissions(permissions) {
       return permissions is map
         && permissions.keys().hasOnly([
@@ -109,6 +115,10 @@ service cloud.firestore {
             'offer.disabled', 'offer.deleted'
           ]
           && hasPerm('offers')
+        )
+        || (
+          type in ['review.approved', 'review.rejected']
+          && canManageReviews()
         );
     }
 
@@ -305,6 +315,7 @@ service cloud.firestore {
           'gallery.created', 'gallery.edited', 'gallery.visibilityChanged',
           'gallery.reordered', 'gallery.deleted',
           'admin.added', 'admin.updated', 'admin.removed',
+          'review.approved', 'review.rejected',
           'offer.created', 'offer.edited', 'offer.enabled',
           'offer.disabled', 'offer.deleted'
         ]
@@ -400,17 +411,17 @@ service cloud.firestore {
     }
 
     match /reviews/{reviewId} {
-      allow get, list: if hasPerm('reviews') || resource.data.status == 'approved';
+      allow get, list: if canManageReviews() || resource.data.status == 'approved';
       allow create: if validReview(request.resource.data);
-      allow update: if hasPerm('reviews')
+      allow update: if canManageReviews()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'reviewedBy', 'reviewedAt', 'updatedAt'
         ])
-        && request.resource.data.status in ['approved', 'hidden']
+        && request.resource.data.status in ['approved', 'rejected']
         && request.resource.data.reviewedBy == request.auth.uid
         && request.resource.data.reviewedAt is timestamp
         && request.resource.data.updatedAt is timestamp;
-      allow delete: if hasPerm('reviews');
+      allow delete: if false;
     }
 
     match /offers/{offerId} {

@@ -99,6 +99,8 @@ for (const page of pages) {
     for (const id of ['splash', 'featuredGrid', 'specialStage', 'dishModal', 'cartBadge', 'navToggle', 'mobileNav']) {
       assert.match(html, new RegExp(`id="${id}"`), `missing element #${id}`);
     }
+    assert.doesNotMatch(html, /ownerEditButton|owner-edit-btn|owner-button\.js|owner\.html/);
+    assert.equal((html.match(/data-owner-dashboard/g) || []).length, 2);
   });
 
   test(`${page.file} does not advertise restaurant-only features`, () => {
@@ -236,4 +238,21 @@ test('the legacy owner editor is not deployed or linked', () => {
   for (const file of ['index.html', 'ar.html', 'menu.html', 'menu-ar.html', 'available.html', 'available-ar.html', 'account.html']) {
     assert.doesNotMatch(readFileSync(resolve(file), 'utf8'), /owner\.html/);
   }
+});
+
+test('public dashboard links are gated by the authenticated owner role', () => {
+  const dashboardModule = readFileSync(resolve('js/store/dashboard-link.js'), 'utf8');
+  assert.match(dashboardModule, /isOwnerAccount\(user\)/);
+  assert.match(dashboardModule, /link\.remove\(\)/);
+
+  for (const file of ['index.html', 'ar.html', 'menu.html', 'menu-ar.html', 'available.html', 'available-ar.html']) {
+    const html = readFileSync(resolve(file), 'utf8');
+    assert.doesNotMatch(html, /owner\.html/);
+    assert.match(html, /href="admin\/index\.html"[^>]+data-owner-dashboard hidden/);
+    assert.match(html, /js\/store\/dashboard-link\.js/);
+  }
+
+  const account = readFileSync(resolve('account.html'), 'utf8');
+  assert.match(account, /href="admin\/index\.html" hidden data-i18n="common\.dashboard"/);
+  assert.doesNotMatch(account, /owner\.html/);
 });

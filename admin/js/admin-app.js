@@ -207,7 +207,7 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
     activeController = mount(document.getElementById('adminRouteView'), {
       getQuery: () => searchQuery,
       canImportCatalogue,
-      canModerateReviews: canImportCatalogue,
+      canModerate: canAccessModule(signedInAccess, 'reviews'),
       canManage: canAccessModule(signedInAccess, 'offers'),
       user: signedInUser,
       profile: signedInProfile,

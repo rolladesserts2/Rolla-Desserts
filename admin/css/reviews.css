@@ -7,6 +7,11 @@
   margin: 0;
 }
 
+.admin-reviews__search {
+  min-width: 15rem;
+  margin: 0;
+}
+
 .admin-reviews__section {
   margin-top: 1.2rem;
 }
@@ -82,6 +87,10 @@
   }
 
   .admin-reviews__filter {
+    width: 100%;
+  }
+
+  .admin-reviews__search {
     width: 100%;
   }
 

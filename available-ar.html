@@ -79,6 +79,7 @@
           <a href="available-ar.html" class="nav-link is-active" data-nav-link>متاح الآن</a>
           <a href="index.html#order" class="nav-link" data-nav-link>تواصل</a>
           <a href="account.html" class="nav-link">حسابي</a>
+          <a href="admin/index.html" class="nav-link" data-owner-dashboard hidden>لوحة الإدارة</a>
         </nav>
 
         <div class="flex items-center gap-2">
@@ -119,6 +120,7 @@
           <a href="index.html#order" class="nav-link">تواصل</a>
           <a href="cart.html" class="nav-link">السلة</a>
           <a href="account.html" class="nav-link">حسابي</a>
+          <a href="admin/index.html" class="nav-link" data-owner-dashboard hidden>لوحة الإدارة</a>
         </nav>
         <div class="mt-4 grid grid-cols-2 gap-2">
           <a href="cart.html" class="btn btn-primary btn-sm">اطلب الآن</a>
@@ -379,5 +381,6 @@
       document.addEventListener('DOMContentLoaded', initAvailablePage);
     </script>
     <script type="module" src="js/ui/site-settings.js"></script>
+    <script type="module" src="js/store/dashboard-link.js"></script>
   </body>
 </html>
