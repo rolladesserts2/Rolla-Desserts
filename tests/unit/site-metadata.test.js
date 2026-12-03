@@ -110,6 +110,13 @@ test('all storefront pages link the install manifest and use a relative service 
   }
 });
 
+test('service worker refreshes JavaScript modules and invalidates the previous cache', () => {
+  const serviceWorker = readFileSync(resolve('sw.js'), 'utf8');
+  assert.match(serviceWorker, /const CACHE_NAME = 'rolla-shell-v2'/);
+  assert.match(serviceWorker, /request\.destination === 'script'/);
+  assert.match(serviceWorker, /fetch\(request\)[\s\S]*?cache\.put\(request, response\.clone\(\)\)/);
+});
+
 test('only the home pages include the hero intro tagline', () => {
   assert.match(readFileSync(resolve('index.html'), 'utf8'), /Because Every Celebration Deserves Something Sweet/);
   assert.match(readFileSync(resolve('ar.html'), 'utf8'), /لأن كل احتفال يستحق شيئًا حلوًا/);

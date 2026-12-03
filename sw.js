@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rolla-shell-v1';
+const CACHE_NAME = 'rolla-shell-v2';
 const APP_SHELL = [
   './index.html',
   './ar.html',
@@ -63,6 +63,20 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => (await caches.match(request)) || (await caches.match('./index.html'))),
+    );
+    return;
+  }
+
+  if (url.origin === self.location.origin && request.destination === 'script') {
+    event.respondWith(
+      fetch(request)
+        .then(async (response) => {
+          if (response.ok) {
+            await caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
+          }
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || Response.error()),
     );
     return;
   }
