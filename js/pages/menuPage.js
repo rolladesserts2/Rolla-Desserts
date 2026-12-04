@@ -5,7 +5,8 @@
  * detail modal with quantity selection and add-to-cart action.
  */
 
-import { initI18n, t, getLang } from '../store/i18n.js';
+import { initI18n, getLang } from '../store/i18n.js';
+import { getMenuEmptyState } from '../core/menu-empty-state.js';
 import {
   getAllProducts,
   getCategories,
@@ -205,6 +206,53 @@ function renderGrid() {
   grid.setAttribute('aria-live', 'polite');
   bodyWrap.appendChild(grid);
 
+  if (!filtered.length) {
+    const emptyState = getMenuEmptyState(
+      state.query,
+      searchInput?.value.trim() || state.query,
+      lang,
+      products.length > 0,
+    );
+    const empty = document.createElement('div');
+    empty.className = 'available-empty';
+    empty.setAttribute('role', 'status');
+
+    if (emptyState.type === 'search') {
+      const message = document.createElement('p');
+      message.textContent = emptyState.message;
+      empty.appendChild(message);
+
+      const clearButton = document.createElement('button');
+      clearButton.type = 'button';
+      clearButton.className = 'btn btn-ghost btn-sm mt-4';
+      clearButton.textContent = emptyState.clearLabel;
+      clearButton.addEventListener('click', () => {
+        state.query = '';
+        if (searchInput) searchInput.value = '';
+        renderGrid();
+        searchInput?.focus();
+      });
+      empty.appendChild(clearButton);
+    } else if (emptyState.type === 'catalog') {
+      const title = document.createElement('h2');
+      title.className = 'text-lg font-semibold text-zinc-200';
+      title.textContent = emptyState.title;
+      empty.appendChild(title);
+
+      const detail = document.createElement('p');
+      detail.className = 'mt-2';
+      detail.textContent = emptyState.detail;
+      empty.appendChild(detail);
+    } else {
+      const message = document.createElement('p');
+      message.textContent = emptyState.message;
+      empty.appendChild(message);
+    }
+
+    grid.appendChild(empty);
+    return;
+  }
+
   renderDishCards(filtered, grid, {
     lang,
     currency,
@@ -317,7 +365,7 @@ function showToast(message) {
 }
 
 function handleSearch() {
-  state.query = searchInput.value.trim().toLowerCase();
+  state.query = searchInput.value.trim();
   renderGrid();
 }
 
