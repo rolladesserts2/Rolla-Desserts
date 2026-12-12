@@ -52,6 +52,10 @@ const toastText = document.getElementById('toastText');
 
 let products = [];
 let modalImages = [];
+let catalogState = 'loading';
+let stopCatalog = null;
+let catalogTimer = null;
+const CATALOG_TIMEOUT_MS = 12000;
 let state = {
   category: 'all',
   query: '',
@@ -149,6 +153,7 @@ function buildCategoryTabs() {
   if (!tabsWrap) return;
 
   tabsWrap.innerHTML = '';
+  if (!products.length) return;
 
   const allTab = document.createElement('button');
   allTab.type = 'button';
@@ -197,7 +202,71 @@ function buildCategoryTabs() {
   });
 }
 
+function renderCatalogStatus() {
+  bodyWrap.innerHTML = '';
+
+  const status = document.createElement('div');
+  status.className = 'available-empty';
+  status.setAttribute('role', 'status');
+
+  const message = document.createElement('p');
+  message.textContent = catalogState === 'error'
+    ? (lang === 'ar' ? 'تعذّر تحميل قائمة المنتجات.' : 'The product catalogue could not be loaded.')
+    : (lang === 'ar' ? 'جارٍ تحميل القائمة…' : 'Loading the menu…');
+  status.appendChild(message);
+
+  if (catalogState === 'error') {
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn-ghost btn-sm mt-4';
+    retry.textContent = lang === 'ar' ? 'إعادة المحاولة' : 'Try again';
+    retry.addEventListener('click', () => startCatalog());
+    status.appendChild(retry);
+  }
+
+  bodyWrap.appendChild(status);
+}
+
+function startCatalog() {
+  if (typeof stopCatalog === 'function') stopCatalog();
+  clearTimeout(catalogTimer);
+
+  catalogState = 'loading';
+  renderGrid();
+
+  catalogTimer = setTimeout(() => {
+    if (catalogState !== 'loading') return;
+    catalogState = 'error';
+    renderGrid();
+  }, CATALOG_TIMEOUT_MS);
+
+  stopCatalog = subscribePublicCatalog(
+    (catalog) => {
+      clearTimeout(catalogTimer);
+      catalogState = 'ready';
+      setFirestoreCatalog(catalog);
+      state.offers = catalog.offers || [];
+      setCartCatalog(catalog.dishes);
+      setCartOffers(state.offers);
+      products = getAllProducts();
+      buildCategoryTabs();
+      renderGrid();
+    },
+    (error) => {
+      clearTimeout(catalogTimer);
+      catalogState = 'error';
+      console.error('Public catalogue could not be loaded', error);
+      renderGrid();
+    },
+  );
+}
+
 function renderGrid() {
+  if (catalogState !== 'ready') {
+    renderCatalogStatus();
+    return;
+  }
+
   const filtered = sortProducts(filterProducts({
     category: state.category === 'all' ? undefined : state.category,
     query: state.query,
@@ -414,20 +483,7 @@ function init() {
     switchPhoto(stepPhotoIndex(state.modalPhoto, Number(stepButton.dataset.photoStep), modalImages.length));
   });
 
-  subscribePublicCatalog(
-    (catalog) => {
-      setFirestoreCatalog(catalog);
-      state.offers = catalog.offers || [];
-      setCartCatalog(catalog.dishes);
-      setCartOffers(state.offers);
-      products = getAllProducts();
-      buildCategoryTabs();
-      renderGrid();
-    },
-    () => {
-      bodyWrap.innerHTML = `<p role="status">${lang === 'ar' ? 'تعذّر تحميل قائمة المنتجات.' : 'The product catalogue could not be loaded.'}</p>`;
-    },
-  );
+  startCatalog();
 
   modal?.addEventListener('click', (e) => {
     if (e.target === modal || e.target.closest('[data-close-modal]')) closeModal();
