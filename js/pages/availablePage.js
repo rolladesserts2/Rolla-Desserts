@@ -19,9 +19,9 @@ import { bestProductOffer, offerDiscount } from '../core/offers.js';
 import { formatAvailableNowBadge } from '../core/available-products.js';
 import { initI18n, t, getLang } from '../store/i18n.js';
 import { photoCountLabel, productGallery, productImageCount } from '../core/product-gallery.js';
-import { renderModalThumbs } from '../ui/modal-thumbs.js';
+import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 
-const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
+const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
 
 let state = {
   products: [],
@@ -198,7 +198,10 @@ function openDish(id) {
     modalImg.alt = dish.name[state.lang];
     guardImage(modalImg);
   }
-  renderModalThumbs(thumbsWrap, modalImages, 0, state.lang === 'ar' ? 'صورة' : 'Photo');
+  renderModalThumbs(thumbsWrap, modalImages, 0, state.lang === 'ar' ? 'صورة' : 'Photo', {
+    prev: state.lang === 'ar' ? 'الصورة السابقة' : 'Previous photo',
+    next: state.lang === 'ar' ? 'الصورة التالية' : 'Next photo',
+  });
 
   let qty = 1;
   const renderPrice = () => {
@@ -233,6 +236,19 @@ function openDish(id) {
       if (thumb) setPhoto(Number(thumb.dataset.photo));
     };
   }
+
+  const activePhoto = () => Number(modal.querySelector('.modal-thumb.is-active')?.dataset.photo) || 0;
+
+  modal.onclick = (event) => {
+    const stepButton = event.target.closest('[data-photo-step]');
+    if (!stepButton) return;
+    setPhoto(stepPhotoIndex(activePhoto(), Number(stepButton.dataset.photoStep), modalImages.length));
+  };
+
+  modal.onkeydown = (event) => {
+    if ((event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') || modalImages.length < 2) return;
+    setPhoto(stepPhotoIndex(activePhoto(), event.key === 'ArrowRight' ? 1 : -1, modalImages.length));
+  };
 
   const minus = $('#qtyMinus');
   const plus = $('#qtyPlus');

@@ -1,7 +1,7 @@
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 import { photoCountLabel, productImageCount } from '../core/product-gallery.js';
 
-const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
+const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
 
 function escapeHtml(value) {
   return String(value == null ? '' : value)

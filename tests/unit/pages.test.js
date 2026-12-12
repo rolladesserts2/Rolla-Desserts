@@ -64,8 +64,9 @@ for (const page of pages) {
     assert.match(html, /<title>[^<]+<\/title>/);
   });
 
-  test(`${page.file} loads Tailwind, the display fonts and the homepage stylesheet`, () => {
-    assert.match(html, /https:\/\/cdn\.tailwindcss\.com/);
+  test(`${page.file} loads the built Tailwind stylesheet, the display fonts and the homepage stylesheet`, () => {
+    assert.match(html, /<link rel="stylesheet" href="css\/tailwind\.css" \/>/);
+    assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
     assert.match(html, /fonts\.googleapis\.com/);
     assert.match(html, /family=Plus\+Jakarta\+Sans/);
     assert.match(html, /family=Playfair\+Display/);

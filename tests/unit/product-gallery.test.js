@@ -12,7 +12,7 @@ import {
 } from '../../js/core/product-gallery.js';
 import { normalizePublicProduct } from '../../js/core/public-product.js';
 import { renderDishCards } from '../../js/ui/render.js';
-import { renderModalThumbs } from '../../js/ui/modal-thumbs.js';
+import { renderModalThumbs, stepPhotoIndex } from '../../js/ui/modal-thumbs.js';
 
 test('gallery sources are trimmed, de-duplicated and capped at the maximum', () => {
   assert.deepEqual(normalizeGalleryImages([' a.jpg ', '', 'a.jpg', null, 'b.jpg']), ['a.jpg', 'b.jpg']);
@@ -116,4 +116,12 @@ test('an empty photo list keeps the strip hidden', () => {
   renderModalThumbs(container, [], 0);
   assert.equal(container.hidden, true);
   renderModalThumbs(null, ['a.jpg', 'b.jpg'], 0);
+});
+
+test('arrow steps wrap around and stay inside the gallery', () => {
+  assert.equal(stepPhotoIndex(0, 1, 4), 1);
+  assert.equal(stepPhotoIndex(3, 1, 4), 0);
+  assert.equal(stepPhotoIndex(0, -1, 4), 3);
+  assert.equal(stepPhotoIndex(2, -1, 4), 1);
+  assert.equal(stepPhotoIndex(0, 1, 1), 0);
 });

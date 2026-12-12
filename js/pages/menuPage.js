@@ -19,10 +19,10 @@ import { setCartCatalog, setCartOffers } from '../store/cart.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { renderDishCards } from '../ui/render.js';
 import { productGallery } from '../core/product-gallery.js';
-import { renderModalThumbs } from '../ui/modal-thumbs.js';
+import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 
-const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
+const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
 
 initI18n();
 
@@ -283,7 +283,10 @@ function openModal(dish) {
   modalImg.src = modalImages[0] || FALLBACK_IMAGE;
   modalImg.alt = esc(dish.name?.[lang] || dish.name?.en || dish.id);
   guardImage(modalImg);
-  renderModalThumbs(thumbsWrap, modalImages, state.modalPhoto, lang === 'ar' ? 'صورة' : 'Photo');
+  renderModalThumbs(thumbsWrap, modalImages, state.modalPhoto, lang === 'ar' ? 'صورة' : 'Photo', {
+    prev: lang === 'ar' ? 'الصورة السابقة' : 'Previous photo',
+    next: lang === 'ar' ? 'الصورة التالية' : 'Next photo',
+  });
 
   modalCat.textContent = dish.category;
   modalTitle.textContent = esc(dish.name?.[lang] || dish.name?.en || dish.id);
@@ -405,6 +408,12 @@ function init() {
     switchPhoto(Number(thumb.dataset.photo));
   });
 
+  modal?.addEventListener('click', (event) => {
+    const stepButton = event.target.closest('[data-photo-step]');
+    if (!stepButton) return;
+    switchPhoto(stepPhotoIndex(state.modalPhoto, Number(stepButton.dataset.photoStep), modalImages.length));
+  });
+
   subscribePublicCatalog(
     (catalog) => {
       setFirestoreCatalog(catalog);
@@ -425,7 +434,11 @@ function init() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+    if (!modal.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeModal();
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && modalImages.length > 1) {
+      switchPhoto(stepPhotoIndex(state.modalPhoto, e.key === 'ArrowRight' ? 1 : -1, modalImages.length));
+    }
   });
 
   // Set year in footer

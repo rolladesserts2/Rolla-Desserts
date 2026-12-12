@@ -24,28 +24,7 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            colors: {
-              brand: "#E11D48",
-              crimson: "#BE123C",
-              amber: "#F59E0B",
-              ink: "#09090B",
-              card: "#121216",
-              line: "#27272A",
-            },
-            fontFamily: {
-              sans: ['"Tajawal"', '"Plus Jakarta Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
-              display: ['"Amiri"', '"Playfair Display"', "Georgia", "serif"],
-            },
-          },
-        },
-      };
-    </script>
+    <link rel="stylesheet" href="css/tailwind.css" />
     <link rel="stylesheet" href="css/rolla.css" />
   </head>
 
@@ -55,14 +34,14 @@
          ==================================================================== -->
     <div id="splash" role="dialog" aria-label="مرحبًا بك في رولا ديزرتس">
       <div class="splash-mosaic" aria-hidden="true">
-        <figure><img src="assets/images/rolla/rolls-lotus-bomb.jpg" alt="" /></figure>
-        <figure><img src="assets/images/rolla/pancakes-lotus.jpg" alt="" /></figure>
-        <figure><img src="assets/images/rolla/crepes-pistachio.jpg" alt="" /></figure>
-        <figure><img src="assets/images/rolla/waffles-lotus.jpg" alt="" /></figure>
-        <figure><img src="assets/images/rolla/shakes-chocolate.jpg" alt="" /></figure>
-        <figure><img src="assets/images/rolla/place-1.jpg" alt="" /></figure>
-        <figure><img src="assets/images/rolla/crepes-strawberry.jpg" alt="" /></figure>
-        <figure><img src="assets/images/rolla/place-3.jpg" alt="" /></figure>
+        <figure><img src="assets/images/rolla/rolls-lotus-bomb.webp" alt="" /></figure>
+        <figure><img src="assets/images/rolla/pancakes-lotus.webp" alt="" /></figure>
+        <figure><img src="assets/images/rolla/crepes-pistachio.webp" alt="" /></figure>
+        <figure><img src="assets/images/rolla/waffles-lotus.webp" alt="" /></figure>
+        <figure><img src="assets/images/rolla/shakes-chocolate.webp" alt="" /></figure>
+        <figure><img src="assets/images/rolla/place-1.webp" alt="" /></figure>
+        <figure><img src="assets/images/rolla/crepes-strawberry.webp" alt="" /></figure>
+        <figure><img src="assets/images/rolla/place-3.webp" alt="" /></figure>
       </div>
       <div class="splash-veil" aria-hidden="true"></div>
       <div class="splash-content">
@@ -597,7 +576,7 @@
 
         <div class="grid md:grid-cols-2">
           <div class="modal__media">
-            <img id="modalImg" src="assets/images/rolla/og-rolla.jpg" alt="" />
+            <img id="modalImg" src="assets/images/rolla/og-rolla.webp" alt="" />
             <span class="modal__cat" id="modalCat"></span>
             <div class="modal__thumbs" hidden></div>
           </div>
@@ -609,7 +588,6 @@
               <span class="ml-2 text-xs font-semibold text-zinc-500" id="modalTotal"></span>
             </p>
 
-            <p class="modal__label">المكونات والتفاصيل</p>
             <p class="modal__ingredients" id="modalIngredients"></p>
             <p class="modal__desc" id="modalDesc"></p>
 

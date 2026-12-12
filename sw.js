@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rolla-shell-v7';
+const CACHE_NAME = 'rolla-shell-v8';
 const APP_SHELL = [
   './index.html',
   './ar.html',
@@ -11,6 +11,7 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './js/core/public-locale.js',
   './js/ui/pwa.js',
+  './css/tailwind.css',
   './css/rolla.css',
   './css/store.css',
   './assets/brand/android-chrome-192x192.png',

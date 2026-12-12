@@ -1,7 +1,7 @@
 import { featuredBadgeText } from './core/featured-products.js';
 import { bestProductOffer, offerDiscount } from './core/offers.js';
 import { photoCountLabel, productGallery, productImageCount } from './core/product-gallery.js';
-import { renderModalThumbs } from './ui/modal-thumbs.js';
+import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
 
 /* ==========================================================================
    ROLLA DESSERTS — homepage behaviour (EN + AR)
@@ -17,7 +17,7 @@ import { renderModalThumbs } from './ui/modal-thumbs.js';
   var lang = (root.getAttribute("lang") || "en").toLowerCase().indexOf("ar") === 0 ? "ar" : "en";
   var ui = data.ui[lang];
   var currency = lang === "ar" ? "ج.م" : "EGP";
-  var FALLBACK = "assets/images/rolla/og-rolla.jpg";
+  var FALLBACK = "assets/images/rolla/og-rolla.webp";
   var activeOffers = [];
 
   var $ = function (sel, scope) { return (scope || document).querySelector(sel); };
@@ -484,7 +484,10 @@ import { renderModalThumbs } from './ui/modal-thumbs.js';
       modalImg.alt = dish.name[lang];
       guardImage(modalImg);
     }
-    renderModalThumbs(thumbsWrap, modalImages, photoIndex, lang === "ar" ? "صورة" : "Photo");
+    renderModalThumbs(thumbsWrap, modalImages, photoIndex, lang === "ar" ? "صورة" : "Photo", {
+      prev: lang === "ar" ? "الصورة السابقة" : "Previous photo",
+      next: lang === "ar" ? "الصورة التالية" : "Next photo"
+    });
     renderPrice();
 
     modal.classList.add("is-open");
@@ -520,6 +523,18 @@ import { renderModalThumbs } from './ui/modal-thumbs.js';
         if (thumb) setPhoto(Number(thumb.getAttribute("data-photo")));
       });
     }
+
+    modal.addEventListener("click", function (event) {
+      var stepButton = event.target.closest("[data-photo-step]");
+      if (!stepButton) return;
+      setPhoto(stepPhotoIndex(photoIndex, Number(stepButton.getAttribute("data-photo-step")), modalImages.length));
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (!modal.classList.contains("is-open") || modalImages.length < 2) return;
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      setPhoto(stepPhotoIndex(photoIndex, event.key === "ArrowRight" ? 1 : -1, modalImages.length));
+    });
 
     var minus = $("#qtyMinus");
     var plus = $("#qtyPlus");
