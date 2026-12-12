@@ -430,7 +430,7 @@ function init() {
   );
 
   modal?.addEventListener('click', (e) => {
-    if (e.target === modal || e.target.dataset.closeModal) closeModal();
+    if (e.target === modal || e.target.closest('[data-close-modal]')) closeModal();
   });
 
   document.addEventListener('keydown', (e) => {
