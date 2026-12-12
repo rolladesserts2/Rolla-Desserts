@@ -52,12 +52,6 @@ const toastText = document.getElementById('toastText');
 
 let products = [];
 let modalImages = [];
-let catalogState = 'loading';
-let stopCatalog = null;
-let catalogTimer = null;
-const CATALOG_TIMEOUT_MS = 12000;
-const CATALOG_CACHE_KEY = 'rolla:public-catalog:v1';
-let cachedPayload = null;
 let state = {
   category: 'all',
   query: '',
@@ -155,7 +149,6 @@ function buildCategoryTabs() {
   if (!tabsWrap) return;
 
   tabsWrap.innerHTML = '';
-  if (!products.length) return;
 
   const allTab = document.createElement('button');
   allTab.type = 'button';
@@ -204,117 +197,7 @@ function buildCategoryTabs() {
   });
 }
 
-function applyCatalog(catalog) {
-  setFirestoreCatalog(catalog);
-  state.offers = catalog.offers || [];
-  setCartCatalog(catalog.dishes);
-  setCartOffers(state.offers);
-  products = getAllProducts();
-  buildCategoryTabs();
-  renderGrid();
-}
-
-function readCachedCatalog() {
-  cachedPayload = null;
-  try {
-    const raw = localStorage.getItem(CATALOG_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.dishes) || !Array.isArray(parsed.categories)) return null;
-    cachedPayload = raw;
-    return {
-      categories: parsed.categories,
-      dishes: parsed.dishes,
-      offers: Array.isArray(parsed.offers) ? parsed.offers : [],
-    };
-  } catch (error) {
-    return null;
-  }
-}
-
-function writeCachedCatalog(catalog) {
-  try {
-    const payload = JSON.stringify({
-      categories: catalog.categories || [],
-      dishes: catalog.dishes || [],
-      offers: catalog.offers || [],
-    });
-    if (payload === cachedPayload) return;
-    localStorage.setItem(CATALOG_CACHE_KEY, payload);
-    cachedPayload = payload;
-  } catch (error) {
-    /* Storage can be full or blocked; the menu still works without the cache. */
-  }
-}
-
-function renderCatalogStatus() {
-  bodyWrap.innerHTML = '';
-
-  const status = document.createElement('div');
-  status.className = 'available-empty';
-  status.setAttribute('role', 'status');
-
-  const message = document.createElement('p');
-  message.textContent = catalogState === 'error'
-    ? (lang === 'ar' ? 'تعذّر تحميل قائمة المنتجات.' : 'The product catalogue could not be loaded.')
-    : (lang === 'ar' ? 'جارٍ تحميل القائمة…' : 'Loading the menu…');
-  status.appendChild(message);
-
-  if (catalogState === 'error') {
-    const retry = document.createElement('button');
-    retry.type = 'button';
-    retry.className = 'btn btn-ghost btn-sm mt-4';
-    retry.textContent = lang === 'ar' ? 'إعادة المحاولة' : 'Try again';
-    retry.addEventListener('click', () => startCatalog());
-    status.appendChild(retry);
-  }
-
-  bodyWrap.appendChild(status);
-}
-
-function startCatalog() {
-  if (typeof stopCatalog === 'function') stopCatalog();
-  clearTimeout(catalogTimer);
-
-  const cached = readCachedCatalog();
-  const hadCache = Boolean(cached);
-
-  if (hadCache) {
-    catalogState = 'ready';
-    applyCatalog(cached);
-  } else {
-    catalogState = 'loading';
-    renderGrid();
-    catalogTimer = setTimeout(() => {
-      if (catalogState !== 'loading') return;
-      catalogState = 'error';
-      renderGrid();
-    }, CATALOG_TIMEOUT_MS);
-  }
-
-  stopCatalog = subscribePublicCatalog(
-    (catalog) => {
-      clearTimeout(catalogTimer);
-      catalogState = 'ready';
-      applyCatalog(catalog);
-      setTimeout(() => writeCachedCatalog(catalog), 0);
-    },
-    (error) => {
-      clearTimeout(catalogTimer);
-      console.error('Public catalogue could not be loaded', error);
-      if (hadCache) return;
-      catalogState = 'error';
-      renderGrid();
-    },
-  );
-}
-
 function renderGrid() {
-  if (catalogState !== 'ready') {
-    renderCatalogStatus();
-    return;
-  }
-
   const filtered = sortProducts(filterProducts({
     category: state.category === 'all' ? undefined : state.category,
     query: state.query,
@@ -531,7 +414,20 @@ function init() {
     switchPhoto(stepPhotoIndex(state.modalPhoto, Number(stepButton.dataset.photoStep), modalImages.length));
   });
 
-  startCatalog();
+  subscribePublicCatalog(
+    (catalog) => {
+      setFirestoreCatalog(catalog);
+      state.offers = catalog.offers || [];
+      setCartCatalog(catalog.dishes);
+      setCartOffers(state.offers);
+      products = getAllProducts();
+      buildCategoryTabs();
+      renderGrid();
+    },
+    () => {
+      bodyWrap.innerHTML = `<p role="status">${lang === 'ar' ? 'تعذّر تحميل قائمة المنتجات.' : 'The product catalogue could not be loaded.'}</p>`;
+    },
+  );
 
   modal?.addEventListener('click', (e) => {
     if (e.target === modal || e.target.closest('[data-close-modal]')) closeModal();
