@@ -702,6 +702,8 @@ body.is-locked {
   z-index: 4;
   bottom: 1.15rem;
   inset-inline-end: 1.15rem;
+  /* Physical order on purpose: back on the left, forward on the right, in both languages. */
+  direction: ltr;
   display: flex;
   gap: 0.45rem;
 }

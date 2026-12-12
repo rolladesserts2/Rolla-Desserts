@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -124,4 +125,22 @@ test('arrow steps wrap around and stay inside the gallery', () => {
   assert.equal(stepPhotoIndex(0, -1, 4), 3);
   assert.equal(stepPhotoIndex(2, -1, 4), 1);
   assert.equal(stepPhotoIndex(0, 1, 1), 0);
+});
+
+test('every arrow pair keeps back on the left and forward on the right, even in Arabic', () => {
+  const css = readFileSync(new URL('../../css/rolla.css', import.meta.url), 'utf8');
+  for (const selector of ['.modal__nav {', '.special-arrows {']) {
+    const start = css.indexOf(selector);
+    assert.ok(start > -1, `${selector} is missing`);
+    const block = css.slice(start, css.indexOf('}', start));
+    assert.match(block, /direction:\s*ltr/, `${selector} must not mirror in RTL`);
+  }
+  assert.doesNotMatch(css, /\[dir="rtl"\][^{]*\.modal-nav-btn[^{]*\{[^}]*scaleX/);
+  for (const page of ['index.html', 'ar.html']) {
+    const html = readFileSync(new URL(`../../${page}`, import.meta.url), 'utf8');
+    const prev = html.match(/id="specialPrev"[\s\S]*?<path d="([^"]+)"/);
+    const next = html.match(/id="specialNext"[\s\S]*?<path d="([^"]+)"/);
+    assert.equal(prev[1], 'M15 6l-6 6 6 6', `${page} back arrow must point left`);
+    assert.equal(next[1], 'M9 6l6 6-6 6', `${page} forward arrow must point right`);
+  }
 });
