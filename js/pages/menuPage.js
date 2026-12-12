@@ -56,6 +56,8 @@ let catalogState = 'loading';
 let stopCatalog = null;
 let catalogTimer = null;
 const CATALOG_TIMEOUT_MS = 12000;
+const CATALOG_CACHE_KEY = 'rolla:public-catalog:v1';
+let cachedPayload = null;
 let state = {
   category: 'all',
   query: '',
@@ -202,6 +204,49 @@ function buildCategoryTabs() {
   });
 }
 
+function applyCatalog(catalog) {
+  setFirestoreCatalog(catalog);
+  state.offers = catalog.offers || [];
+  setCartCatalog(catalog.dishes);
+  setCartOffers(state.offers);
+  products = getAllProducts();
+  buildCategoryTabs();
+  renderGrid();
+}
+
+function readCachedCatalog() {
+  cachedPayload = null;
+  try {
+    const raw = localStorage.getItem(CATALOG_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.dishes) || !Array.isArray(parsed.categories)) return null;
+    cachedPayload = raw;
+    return {
+      categories: parsed.categories,
+      dishes: parsed.dishes,
+      offers: Array.isArray(parsed.offers) ? parsed.offers : [],
+    };
+  } catch (error) {
+    return null;
+  }
+}
+
+function writeCachedCatalog(catalog) {
+  try {
+    const payload = JSON.stringify({
+      categories: catalog.categories || [],
+      dishes: catalog.dishes || [],
+      offers: catalog.offers || [],
+    });
+    if (payload === cachedPayload) return;
+    localStorage.setItem(CATALOG_CACHE_KEY, payload);
+    cachedPayload = payload;
+  } catch (error) {
+    /* Storage can be full or blocked; the menu still works without the cache. */
+  }
+}
+
 function renderCatalogStatus() {
   bodyWrap.innerHTML = '';
 
@@ -231,31 +276,34 @@ function startCatalog() {
   if (typeof stopCatalog === 'function') stopCatalog();
   clearTimeout(catalogTimer);
 
-  catalogState = 'loading';
-  renderGrid();
+  const cached = readCachedCatalog();
+  const hadCache = Boolean(cached);
 
-  catalogTimer = setTimeout(() => {
-    if (catalogState !== 'loading') return;
-    catalogState = 'error';
+  if (hadCache) {
+    catalogState = 'ready';
+    applyCatalog(cached);
+  } else {
+    catalogState = 'loading';
     renderGrid();
-  }, CATALOG_TIMEOUT_MS);
+    catalogTimer = setTimeout(() => {
+      if (catalogState !== 'loading') return;
+      catalogState = 'error';
+      renderGrid();
+    }, CATALOG_TIMEOUT_MS);
+  }
 
   stopCatalog = subscribePublicCatalog(
     (catalog) => {
       clearTimeout(catalogTimer);
       catalogState = 'ready';
-      setFirestoreCatalog(catalog);
-      state.offers = catalog.offers || [];
-      setCartCatalog(catalog.dishes);
-      setCartOffers(state.offers);
-      products = getAllProducts();
-      buildCategoryTabs();
-      renderGrid();
+      applyCatalog(catalog);
+      setTimeout(() => writeCachedCatalog(catalog), 0);
     },
     (error) => {
       clearTimeout(catalogTimer);
-      catalogState = 'error';
       console.error('Public catalogue could not be loaded', error);
+      if (hadCache) return;
+      catalogState = 'error';
       renderGrid();
     },
   );
