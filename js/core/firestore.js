@@ -42,6 +42,7 @@ export const activityLogsRef = collection(db, 'activityLogs');
 export const offersRef = collection(db, 'offers');
 export const galleryRef = collection(db, 'gallery');
 export const reviewsRef = collection(db, 'reviews');
+export const productImagesRef = collection(db, 'productImages');
 
 /* ------------------------------------------------------------------ */
 /* Generic helpers                                                    */
@@ -151,6 +152,20 @@ export async function getPublishedProducts(categoryId = null) {
  */
 export async function getProduct(id) {
   return getDocument(productsRef, id);
+}
+
+/**
+ * Get the extra photos of one product, ordered as the owner arranged them.
+ */
+export async function getProductImages(productId) {
+  const id = String(productId || '').trim();
+  if (!id) return [];
+  const photos = await getCollection(productImagesRef, [where('productId', '==', id)]);
+  return photos.sort((a, b) => {
+    const orderA = Number(a.order);
+    const orderB = Number(b.order);
+    return (Number.isFinite(orderA) ? orderA : 0) - (Number.isFinite(orderB) ? orderB : 0);
+  });
 }
 
 /**

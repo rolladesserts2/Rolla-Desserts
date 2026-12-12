@@ -941,6 +941,13 @@ html[lang="ar"] .admin-page-intro__eyebrow {
   font-size: 0.72rem;
 }
 
+.admin-btn--xs {
+  min-height: 1.6rem;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+
 .admin-btn[disabled] {
   cursor: not-allowed;
   opacity: 0.55;

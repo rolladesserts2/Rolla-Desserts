@@ -75,7 +75,7 @@
         </div>
         <p class="splash-tagline">لأن كل احتفال يستحق شيئًا حلوًا</p>
         <button id="splashEnter" type="button" class="btn btn-primary">
-          ادخل عالم الحلا
+          ادخل عالم رولا
         </button>
         <p class="splash-hint">اضغط في أي مكان للتخطي</p>
       </div>
@@ -169,7 +169,7 @@
       <section id="home" class="relative overflow-hidden pb-16 pt-28 sm:pb-20 sm:pt-32">
         <div class="hero-glow" aria-hidden="true"></div>
         <div class="hero-grid mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
+          <div class="hero-grid-inner is-solo grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
             <div>
               <span class="eyebrow reveal">🍥 رولات محضّرة يدويًا · الإسكندرية، مصر</span>
               <h1 class="hero-title font-display reveal mt-5" style="--d: 80ms">
@@ -216,7 +216,7 @@
             </div>
 
             <div class="relative reveal" style="--d: 120ms">
-              <div class="special-card">
+              <div class="special-card" hidden>
                 <div class="special-progress" aria-hidden="true"><span id="specialProgress"></span></div>
                 <div class="special-stage" id="specialStage"></div>
                 <div class="special-dots" id="specialDots" aria-hidden="true"></div>
@@ -599,10 +599,7 @@
           <div class="modal__media">
             <img id="modalImg" src="assets/images/rolla/og-rolla.jpg" alt="" />
             <span class="modal__cat" id="modalCat"></span>
-            <div class="modal__thumbs">
-              <button type="button" class="modal-thumb is-active" data-photo="0">📸 صورة 1</button>
-              <button type="button" class="modal-thumb" data-photo="1">🔍 صورة 2</button>
-            </div>
+            <div class="modal__thumbs" hidden></div>
           </div>
 
           <div class="modal__content">

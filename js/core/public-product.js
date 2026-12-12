@@ -1,3 +1,5 @@
+import { coverImage, productExtraImages, productImageCount } from './product-gallery.js';
+
 function localized(value, fallbackEn = '', fallbackAr = '') {
   if (value && typeof value === 'object') {
     return { en: String(value.en || fallbackEn || ''), ar: String(value.ar || fallbackAr || '') };
@@ -16,9 +18,9 @@ export function normalizePublicProduct(raw) {
     ingredients: localized(raw.ingredients),
     category: raw.categoryId || raw.category || '',
     price: Number(raw.price || 0),
-    img: [raw.img, raw.imageUrl, raw.imagePath].find((value) => /^data:image\//i.test(String(value || '')))
-      || raw.imagePath || raw.imageUrl || raw.img || '',
-    img2: raw.imagePath2 || raw.imageUrl2 || raw.img2 || '',
+    img: coverImage(raw),
+    images: productExtraImages(raw),
+    imageCount: productImageCount(raw),
     available: raw.available !== false && raw.inStock !== false,
     availableNow: raw.availableNow === true,
     availableQuantity: raw.availableQuantity ?? null,

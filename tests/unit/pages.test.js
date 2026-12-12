@@ -155,34 +155,26 @@ const sandbox = { window: {} };
 new Function('window', dataSource)(sandbox.window);
 const data = sandbox.window.ROLLA_DATA;
 
-test('menu data exposes five categories with six dishes each', () => {
-  assert.equal(data.categories.length, 5);
-  assert.equal(data.dishes.length, 30);
-
-  for (const category of data.categories) {
-    const dishes = data.dishes.filter((dish) => dish.category === category.id);
-    assert.equal(dishes.length, 6, `${category.id} should have six dishes`);
-  }
+test('the bundled menu ships no demo products or categories', () => {
+  assert.deepEqual(data.categories, []);
+  assert.deepEqual(data.dishes, []);
+  assert.deepEqual(data.heroSlides, []);
 });
 
-test('every dish has bilingual copy, a price and two existing photos', () => {
-  for (const dish of data.dishes) {
-    for (const field of ['name', 'desc', 'ingredients']) {
-      assert.ok(dish[field] && dish[field].en, `${dish.id} is missing ${field}.en`);
-      assert.ok(dish[field] && dish[field].ar, `${dish.id} is missing ${field}.ar`);
-    }
-    assert.ok(Number.isFinite(dish.price) && dish.price > 0, `${dish.id} has no price`);
-    assert.ok(existsSync(resolve(dish.img)), `${dish.id} first photo is missing`);
-    assert.ok(existsSync(resolve(dish.img2)), `${dish.id} second photo is missing`);
-  }
-});
-
-test('hero slides reference real dishes and both UI languages exist', () => {
-  assert.ok(data.heroSlides.length >= 3);
-  for (const slide of data.heroSlides) {
-    assert.ok(data.dishes.some((dish) => dish.id === slide.dishId), `unknown dish: ${slide.dishId}`);
-  }
+test('both UI languages keep their interface copy', () => {
   assert.ok(data.ui.en && data.ui.ar);
+  for (const lang of ['en', 'ar']) {
+    assert.ok(data.ui[lang].heroTitle1, `ui.${lang}.heroTitle1 is missing`);
+    assert.ok(data.ui[lang].viewOrder, `ui.${lang}.viewOrder is missing`);
+  }
+});
+
+test('no fake photo labels are left in the bundle', () => {
+  for (const lang of ['en', 'ar']) {
+    assert.equal(data.ui[lang].twoPhotos, undefined);
+    assert.equal(data.ui[lang].photo1, undefined);
+    assert.equal(data.ui[lang].photo2, undefined);
+  }
 });
 
 /* --------------------------------------------------------------------------

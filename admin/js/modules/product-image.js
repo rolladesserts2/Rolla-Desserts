@@ -1,7 +1,17 @@
 export const MAX_PRODUCT_DOCUMENT_BYTES = 800 * 1024;
 
-const MAX_IMAGE_DIMENSION = 800;
-const JPEG_QUALITY = 0.8;
+export const MAX_IMAGE_DIMENSION = 900;
+export const JPEG_QUALITY = 0.78;
+/* Extra photos share the product document, so they are stored smaller. */
+export const GALLERY_IMAGE_DIMENSION = 640;
+export const GALLERY_JPEG_QUALITY = 0.6;
+
+export function estimateDataUrlBytes(dataUrl) {
+  const value = String(dataUrl || '');
+  const comma = value.indexOf(',');
+  const payload = comma === -1 ? value : value.slice(comma + 1);
+  return Math.ceil((payload.length * 3) / 4);
+}
 
 export function estimateProductDocumentBytes(data) {
   return new TextEncoder().encode(JSON.stringify(data)).length;
@@ -18,7 +28,9 @@ export function productFitsFirestoreDocument(existing, payload, id) {
   return estimateProductDocumentBytes(documentData) <= MAX_PRODUCT_DOCUMENT_BYTES;
 }
 
-export async function createProductImageDataUrl(file) {
+export async function createProductImageDataUrl(file, options = {}) {
+  const maxDimension = Number(options.maxDimension) > 0 ? Number(options.maxDimension) : MAX_IMAGE_DIMENSION;
+  const quality = Number(options.quality) > 0 ? Number(options.quality) : JPEG_QUALITY;
   if (!file || !/^image\/(?!svg\+xml)/i.test(file.type)) {
     throw new Error('unsupported-image');
   }
@@ -32,7 +44,7 @@ export async function createProductImageDataUrl(file) {
       image.onerror = () => reject(new Error('image-decode-failed'));
     });
 
-    const scale = Math.min(1, MAX_IMAGE_DIMENSION / image.naturalWidth, MAX_IMAGE_DIMENSION / image.naturalHeight);
+    const scale = Math.min(1, maxDimension / image.naturalWidth, maxDimension / image.naturalHeight);
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -42,7 +54,7 @@ export async function createProductImageDataUrl(file) {
       canvas.toBlob(
         (result) => (result ? resolve(result) : reject(new Error('image-encode-failed'))),
         'image/jpeg',
-        JPEG_QUALITY,
+        quality,
       );
     });
 

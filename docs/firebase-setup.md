@@ -6,7 +6,9 @@ building. The following pieces must be configured in the Firebase console
 dashboard can work against real data.
 
 No Firebase configuration or deployed rules were changed. The repository-root
-`firestore.rules` file is the full candidate ruleset; review and publish it in
+`firestore.rules` file is the full candidate ruleset; publish it with the Firebase CLI
+(`npx firebase-tools deploy --only firestore:rules --project rolla-desserts`, see
+`firebase.json`) or review and publish it in
 the Firebase console with the owner's approval.
 
 ## 1. Firestore collections used
@@ -335,6 +337,12 @@ Notes:
 - Product image fields may use repository-managed paths or resized JPEG data
   URLs. The UI does not use Firebase Storage or any paid/third-party image
   service.
+- A product keeps all of its photos inside the product document: `img` is the
+  cover, `images` holds up to 14 extra photos as resized JPEG data URLs, and
+  `imageCount` records the real total. Fifteen photos per product is the cap,
+  enforced in the admin editor. Extra photos are stored at 640 px so the whole
+  document stays well under the 1 MB Firestore limit, which also keeps the
+  published `products` rules unchanged.
 - Chef's Work uses a separate collection of resized JPEG data URLs and
   allowlisted video links. Public reads are limited to documents with
   `visible == true`; owners can manage all entries.
@@ -411,11 +419,10 @@ function validOrder(data) {
 
 ## 6. Image uploads
 
-The owner editor accepts hosted image URLs and shows a local preview.
-Uploading files requires Firebase Storage, which is **not configured** in this
-project. The editor states this plainly and never claims an upload succeeded.
-To enable uploads later: enable Storage, add the bucket to
-`js/config/firebase.js` usage, and add a Storage rules entry for owners.
+The owner editor resizes photos in the browser and stores them in Firestore:
+the cover and the extra photos in the product document itself. Uploading files
+to Firebase Storage is **not configured** in this project and is not needed for
+the gallery.
 
 ## 7. Local development
 

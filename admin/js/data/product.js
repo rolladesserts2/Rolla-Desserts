@@ -1,6 +1,6 @@
+import { coverImage, productExtraImages, productImageCount } from '../../../js/core/product-gallery.js';
+
 export function normalizeAdminProduct(product) {
-  const imageValues = [product.img, product.imageUrl, product.imagePath];
-  const embeddedImage = imageValues.find((value) => /^data:image\//i.test(String(value || '')));
   const orderIsStored = Object.hasOwn(product, 'featuredOrder')
     && product.featuredOrder !== null
     && product.featuredOrder !== '';
@@ -16,7 +16,9 @@ export function normalizeAdminProduct(product) {
         ? product.description
         : { en: product.descriptionEn || '', ar: product.descriptionAr || '' },
     category: product.categoryId || product.category || '',
-    img: embeddedImage || product.imagePath || product.imageUrl || product.img || '',
+    img: coverImage(product),
+    imageCount: productImageCount(product),
+    images: productExtraImages(product),
     price: Number(product.price || 0),
     available: product.available !== false && product.inStock !== false,
     visible: product.visible !== false && product.published !== false,

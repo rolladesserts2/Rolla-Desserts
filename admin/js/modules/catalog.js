@@ -25,14 +25,12 @@ import {
   writeDocuments,
 } from '../../../js/core/firestore.js';
 import {
-  loadBundledCatalog,
-  mapBundledCatalog,
-  planCatalogImport,
-} from '../data/bundled-catalog.js';
-import {
+  GALLERY_IMAGE_DIMENSION,
+  GALLERY_JPEG_QUALITY,
   createProductImageDataUrl,
   productFitsFirestoreDocument,
 } from './product-image.js';
+import { MAX_PRODUCT_IMAGES, productGallery } from '../../../js/core/product-gallery.js';
 import { buildFeaturedProductFields, normalizeAdminProduct } from '../data/product.js';
 import { writeAdminActivity } from './activity-log.js';
 
@@ -188,9 +186,6 @@ export function mountProducts(container, ctx = {}) {
     pageSize: PAGE_SIZE,
     focusId: null,
   };
-  let importStatus = '';
-  let importStatusError = false;
-  let importBusy = false;
 
   const categories = () => categoriesOf(store.state.content);
   const dishes = () => dishesOf(store.state.content);
@@ -280,87 +275,9 @@ export function mountProducts(container, ctx = {}) {
           <button class="admin-btn admin-btn--primary admin-btn--sm" type="button" data-product-add>
             ${icon('i-edit')} ${esc(t('admin.addProduct'))}
           </button>
-          ${
-            ctx.canImportCatalogue === true
-              ? `<button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-catalog-import${importBusy || store.state.loading || store.state.error ? ' disabled' : ''}>
-                  ${esc(t('admin.catalog.importButton'))}
-                </button>`
-              : ''
-          }
         </div>
       </section>
-      ${
-        ctx.canImportCatalogue === true && importStatus
-          ? `<p class="admin-catalog-import-status${importStatusError ? ' is-error' : ''}" role="status" aria-live="polite">${esc(importStatus)}</p>`
-          : ''
-      }`;
-  }
-
-  async function importBundledCatalogue() {
-    if (ctx.canImportCatalogue !== true || importBusy) return;
-    importBusy = true;
-    importStatusError = false;
-    importStatus = t('admin.catalog.importLoading');
-    render();
-    await new Promise((resolve) => window.requestAnimationFrame(resolve));
-
-    try {
-      const catalog = mapBundledCatalog(await loadBundledCatalog());
-      const total = catalog.categories.length + catalog.products.length;
-      importStatus = t('admin.catalog.importChecking', { count: formatNumber(total) });
-      render();
-      await new Promise((resolve) => window.requestAnimationFrame(resolve));
-
-      const [existingCategories, existingProducts] = await Promise.all([
-        Promise.all(catalog.categories.map(({ id }) => getDocument(categoriesRef, id))),
-        Promise.all(catalog.products.map(({ id }) => getDocument(productsRef, id))),
-      ]);
-      const plan = planCatalogImport(
-        catalog,
-        catalog.categories.filter((_, index) => existingCategories[index]).map(({ id }) => id),
-        catalog.products.filter((_, index) => existingProducts[index]).map(({ id }) => id),
-      );
-      const writeCount = plan.categories.length + plan.products.length;
-      let auditFailed = false;
-
-      if (writeCount) {
-        importStatus = t('admin.catalog.importWriting', { count: formatNumber(writeCount) });
-        render();
-        await new Promise((resolve) => window.requestAnimationFrame(resolve));
-        await writeDocuments([
-          ...plan.categories.map(({ id, data }) => ({ type: 'set', collectionRef: categoriesRef, id, data })),
-          ...plan.products.map(({ id, data }) => ({ type: 'set', collectionRef: productsRef, id, data })),
-        ]);
-        const auditResults = await Promise.allSettled(
-          plan.products.map(({ id, data }) => writeAdminActivity({
-            user: ctx.user,
-            type: 'product.created',
-            targetId: id,
-            description: data.name?.en || id,
-          })),
-        );
-        auditFailed = auditResults.some((result) => result.status === 'rejected');
-      }
-
-      const importResult = t('admin.catalog.importResult', {
-        categories: formatNumber(plan.categories.length),
-        products: formatNumber(plan.products.length),
-        skipped: formatNumber(plan.skippedCategories + plan.skippedProducts),
-      });
-      importStatusError = auditFailed;
-      importStatus = auditFailed
-        ? `${importResult} ${t('admin.catalog.importAuditError')}`
-        : importResult;
-      render();
-      await store.load();
-    } catch (error) {
-      importStatusError = true;
-      importStatus = `${t('admin.catalog.importError')}${error?.code ? ` (${error.code})` : ''}`;
-      render();
-    } finally {
-      importBusy = false;
-      render();
-    }
+`;
   }
 
   function filtersMarkup() {
@@ -457,6 +374,11 @@ export function mountProducts(container, ctx = {}) {
                 <span class="admin-table__product-text">
                   <strong>${esc(dishName(dish))}</strong>
                   ${dish.sku ? `<span>${esc(dish.sku)}</span>` : ''}
+                  ${
+                    Number(dish.imageCount) > 0
+                      ? `<span>${esc(t('admin.catalog.photosCount', { count: formatNumber(Number(dish.imageCount)) }))}</span>`
+                      : ''
+                  }
                 </span>
               </span>
             </td>
@@ -492,7 +414,7 @@ export function mountProducts(container, ctx = {}) {
                   ${icon('i-edit')} ${esc(t('admin.editProduct'))}
                 </button>
                 ${
-                  ctx.canImportCatalogue === true
+                  ctx.isOwner === true
                     ? `<button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-dish-delete="${esc(dish.id)}">
                         ${icon('i-trash')} ${esc(t('admin.deleteProduct'))}
                       </button>`
@@ -636,9 +558,16 @@ export function mountProducts(container, ctx = {}) {
     const descAr = dish?.desc?.ar || dish?.description?.ar || '';
     const featuredBadgeEn = dish?.featuredBadge?.en || '';
     const featuredBadgeAr = dish?.featuredBadge?.ar || '';
-    const initialDataUrl = /^data:image\//i.test(String(dish?.img || '')) ? dish.img : '';
-    const initialPath = dish?.imagePath || (initialDataUrl ? '' : dish?.imageUrl || dish?.img || '');
-    let imageDataUrl = initialDataUrl;
+    const storedCover = String(dish?.img || '').trim();
+    const storedPath = String(dish?.imagePath || '').trim();
+    const initialPath = /^data:image\//i.test(storedCover) ? storedPath : (storedCover || storedPath);
+    const storedExtras = Array.isArray(dish?.images) ? dish.images : [];
+    let gallery = [storedCover, ...storedExtras]
+      .map((src) => String(src || '').trim())
+      .filter(Boolean)
+      .slice(0, MAX_PRODUCT_IMAGES)
+      .map((src) => ({ src }));
+    let imageTasks = 0;
     const categoryOptions = categories().map((category) =>
       `<option value="${esc(category.id)}"${String(dish?.category || '') === String(category.id) ? ' selected' : ''}>${esc(localeName(category.name) || category.id)}</option>`,
     ).join('');
@@ -673,16 +602,14 @@ export function mountProducts(container, ctx = {}) {
             </select>
           </label>
           <div class="admin-field admin-product-form__wide">
-            <span class="admin-field__label">${esc(t('admin.catalog.imageUploadLabel'))}</span>
-            <div class="admin-image-upload" data-image-drop role="group" aria-label="${esc(t('admin.catalog.imageDrop'))}">
-              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-image-upload>${esc(t(editing ? 'admin.catalog.replaceImage' : 'admin.catalog.uploadImage'))}</button>
-              <span>${esc(t('admin.catalog.imageDrop'))}</span>
-              <input class="admin-image-upload__input" type="file" accept="image/*" data-image-file tabindex="-1" aria-hidden="true" />
+            <span class="admin-field__label">${esc(t('admin.catalog.imagesLabel'))}</span>
+            <div class="admin-image-grid" data-product-gallery></div>
+            <div class="admin-image-upload" data-image-drop role="group" aria-label="${esc(t('admin.catalog.imagesDrop'))}">
+              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-image-upload>${esc(t('admin.catalog.addImages'))}</button>
+              <span>${esc(t('admin.catalog.imagesDrop'))}</span>
+              <input class="admin-image-upload__input" type="file" accept="image/*" multiple data-image-file tabindex="-1" aria-hidden="true" />
             </div>
-            <div class="admin-image-preview" data-product-preview>
-              ${imageDataUrl ? `<img src="${esc(imageDataUrl)}" alt="" />` : `<span>${esc(t('admin.catalog.noImage'))}</span>`}
-              <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-image-remove${imageDataUrl ? '' : ' hidden'}>${esc(t('admin.catalog.removeImage'))}</button>
-            </div>
+            <p class="admin-field__hint" data-image-count></p>
             <p class="admin-alert admin-alert--error" data-image-error role="alert" hidden></p>
             <label class="admin-field">
               <span class="admin-field__label">${esc(t('admin.catalog.imagePath'))}</span>
@@ -725,58 +652,129 @@ export function mountProducts(container, ctx = {}) {
     });
 
     const form = container.ownerDocument.querySelector('#productEditorForm');
+    const galleryWrap = form?.querySelector('[data-product-gallery]');
+    const countHint = form?.querySelector('[data-image-count]');
     const imagePathInput = form?.elements.namedItem('imagePath');
-    const preview = form?.querySelector('[data-product-preview]');
     const imageInput = form?.querySelector('[data-image-file]');
     const uploadButton = form?.querySelector('[data-image-upload]');
     const dropTarget = form?.querySelector('[data-image-drop]');
     const imageError = form?.querySelector('[data-image-error]');
-    const renderPreview = () => {
-      const value = imageDataUrl || String(imagePathInput?.value || '').trim();
-      if (preview) preview.innerHTML = `${value
-        ? `<img src="${esc(value)}" alt="" />`
-        : `<span>${esc(t('admin.catalog.noImage'))}</span>`}
-        <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-image-remove${imageDataUrl ? '' : ' hidden'}>${esc(t('admin.catalog.removeImage'))}</button>`;
-      preview?.querySelector('[data-image-remove]')?.addEventListener('click', () => {
-        imageTask += 1;
-        imageProcessing = false;
-        if (submitButton) submitButton.disabled = false;
-        imageDataUrl = '';
-        renderPreview();
-      });
-    };
-    imagePathInput?.addEventListener('input', renderPreview);
-    uploadButton?.addEventListener('click', () => imageInput?.click());
-    let imageTask = 0;
-    let imageProcessing = false;
     const submitButton = form?.ownerDocument.querySelector('[type="submit"][form="productEditorForm"]');
-    const processImage = async (file) => {
-      if (!file) return;
-      const task = ++imageTask;
-      imageProcessing = true;
-      if (submitButton) submitButton.disabled = true;
+
+    function showImageError(message) {
+      if (!imageError) return;
+      imageError.textContent = message;
+      imageError.hidden = false;
+    }
+
+    function clearImageError() {
       if (imageError) imageError.hidden = true;
+    }
+
+    let saving = false;
+
+    function syncSubmit() {
+      if (submitButton) submitButton.disabled = saving || imageTasks > 0;
+    }
+
+    function imageTile(item, index) {
+      const actions = [
+        index > 0
+          ? `<button class="admin-btn admin-btn--ghost admin-btn--xs" type="button" data-image-cover="${index}" title="${esc(t('admin.catalog.makeCover'))}" aria-label="${esc(t('admin.catalog.makeCover'))}">★</button>`
+          : '',
+        index > 0
+          ? `<button class="admin-btn admin-btn--ghost admin-btn--xs" type="button" data-image-move="${index}" data-direction="-1" title="${esc(t('admin.catalog.moveImageBack'))}" aria-label="${esc(t('admin.catalog.moveImageBack'))}">←</button>`
+          : '',
+        index < gallery.length - 1
+          ? `<button class="admin-btn admin-btn--ghost admin-btn--xs" type="button" data-image-move="${index}" data-direction="1" title="${esc(t('admin.catalog.moveImageForward'))}" aria-label="${esc(t('admin.catalog.moveImageForward'))}">→</button>`
+          : '',
+        `<button class="admin-btn admin-btn--ghost admin-btn--xs" type="button" data-image-delete="${index}" title="${esc(t('admin.catalog.removeImage'))}" aria-label="${esc(t('admin.catalog.removeImage'))}">✕</button>`,
+      ].join('');
+      return `
+        <figure class="admin-image-grid__item${index === 0 ? ' is-cover' : ''}">
+          <img src="${esc(item.src)}" alt="" loading="lazy" />
+          ${index === 0 ? `<figcaption class="admin-image-grid__badge">${esc(t('admin.catalog.coverBadge'))}</figcaption>` : ''}
+          <div class="admin-image-grid__actions">${actions}</div>
+        </figure>`;
+    }
+
+    function renderGallery() {
+      if (countHint) {
+        countHint.textContent = t('admin.catalog.imagesCount', {
+          count: formatNumber(gallery.length),
+          max: formatNumber(MAX_PRODUCT_IMAGES),
+        });
+      }
+      if (!galleryWrap) return;
+      galleryWrap.innerHTML = gallery.length
+        ? gallery.map(imageTile).join('')
+        : `<p class="admin-image-grid__empty">${esc(t('admin.catalog.noImage'))}</p>`;
+    }
+
+    async function addFiles(files) {
+      const list = Array.from(files || []).filter((file) => /^image\//i.test(file.type));
+      if (!list.length) return;
+      const room = MAX_PRODUCT_IMAGES - gallery.length;
+      if (room <= 0) {
+        showImageError(t('admin.catalog.imagesLimit', { max: formatNumber(MAX_PRODUCT_IMAGES) }));
+        return;
+      }
+      clearImageError();
+      if (list.length > room) {
+        showImageError(t('admin.catalog.imagesLimit', { max: formatNumber(MAX_PRODUCT_IMAGES) }));
+      }
+      imageTasks += 1;
+      syncSubmit();
       try {
-        const dataUrl = await createProductImageDataUrl(file);
-        if (task === imageTask) {
-          imageDataUrl = dataUrl;
-          renderPreview();
-        }
-      } catch {
-        if (task === imageTask && imageError) {
-          imageError.textContent = t('admin.catalog.validationImage');
-          imageError.hidden = false;
+        for (const file of list.slice(0, room)) {
+          try {
+            const isCover = gallery.length === 0;
+            const dataUrl = await createProductImageDataUrl(
+              file,
+              isCover
+                ? {}
+                : { maxDimension: GALLERY_IMAGE_DIMENSION, quality: GALLERY_JPEG_QUALITY },
+            );
+            if (gallery.length < MAX_PRODUCT_IMAGES) gallery.push({ src: dataUrl });
+          } catch {
+            showImageError(t('admin.catalog.validationImage'));
+          }
         }
       } finally {
-        if (task === imageTask) {
-          imageProcessing = false;
-          if (submitButton) submitButton.disabled = false;
-        }
+        imageTasks = Math.max(0, imageTasks - 1);
+        renderGallery();
+        syncSubmit();
       }
-    };
+    }
 
+    galleryWrap?.addEventListener('click', (event) => {
+      const removeButton = event.target.closest('[data-image-delete]');
+      if (removeButton) {
+        gallery.splice(Number(removeButton.dataset.imageDelete), 1);
+        clearImageError();
+        renderGallery();
+        return;
+      }
+      const coverButton = event.target.closest('[data-image-cover]');
+      if (coverButton) {
+        const [item] = gallery.splice(Number(coverButton.dataset.imageCover), 1);
+        gallery.unshift(item);
+        renderGallery();
+        return;
+      }
+      const moveButton = event.target.closest('[data-image-move]');
+      if (moveButton) {
+        const index = Number(moveButton.dataset.imageMove);
+        const target = index + Number(moveButton.dataset.direction);
+        if (target < 0 || target >= gallery.length) return;
+        [gallery[index], gallery[target]] = [gallery[target], gallery[index]];
+        renderGallery();
+      }
+    });
+
+    uploadButton?.addEventListener('click', () => imageInput?.click());
     imageInput?.addEventListener('change', () => {
-      processImage(imageInput.files?.[0]);
+      addFiles(imageInput.files);
       imageInput.value = '';
     });
     dropTarget?.addEventListener('dragover', (event) => {
@@ -789,21 +787,32 @@ export function mountProducts(container, ctx = {}) {
     dropTarget?.addEventListener('drop', (event) => {
       event.preventDefault();
       dropTarget.classList.remove('is-dragging');
-      processImage(event.dataTransfer?.files?.[0]);
+      addFiles(event.dataTransfer?.files);
     });
     form?.addEventListener('paste', (event) => {
-      const imageItem = Array.from(event.clipboardData?.items || []).find((item) => item.type.startsWith('image/'));
-      const file = imageItem?.getAsFile();
-      if (file) {
+      const files = Array.from(event.clipboardData?.items || [])
+        .filter((item) => item.type.startsWith('image/'))
+        .map((item) => item.getAsFile())
+        .filter(Boolean);
+      if (files.length) {
         event.preventDefault();
-        processImage(file);
+        addFiles(files);
       }
     });
-    renderPreview();
+    imagePathInput?.addEventListener('input', () => clearImageError());
+
+    renderGallery();
+    syncSubmit();
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (imageProcessing) return;
+      if (saving || imageTasks > 0) return;
+      saving = true;
+      syncSubmit();
+      const releaseSubmit = () => {
+        saving = false;
+        syncSubmit();
+      };
       const data = new FormData(form);
       const nameEn = String(data.get('nameEn') || '').trim();
       const nameAr = String(data.get('nameAr') || '').trim();
@@ -813,18 +822,23 @@ export function mountProducts(container, ctx = {}) {
       const badgeAr = String(data.get('featuredBadgeAr') || '').trim();
       const price = Number(data.get('price'));
       const category = String(data.get('category') || '').trim();
-      const imagePath = String(data.get('imagePath') || '').trim();
+      const typedPath = String(data.get('imagePath') || '').trim();
       const featuredOrderValue = String(data.get('featuredOrder') || '').trim();
       const featuredOrder = featuredOrderValue === '' ? null : Number(featuredOrderValue);
       const availableQuantityValue = String(data.get('availableQuantity') || '').trim();
       const availableQuantity = availableQuantityValue === '' ? null : Number(availableQuantityValue);
       const error = form.querySelector('[data-product-error]');
+      const coverSrc = String(gallery[0]?.src || typedPath || '').trim();
+      const coverIsEmbedded = /^data:image\//i.test(coverSrc);
+      const imagePath = coverIsEmbedded ? '' : coverSrc;
+      const imageCount = coverSrc ? Math.max(1, gallery.length) : 0;
 
       if (!nameEn || !nameAr || !category || !Number.isFinite(price) || price < 0) {
         if (error) {
           error.textContent = t('admin.catalog.validationRequired');
           error.hidden = false;
         }
+        releaseSubmit();
         return;
       }
       if (availableQuantity !== null
@@ -833,13 +847,15 @@ export function mountProducts(container, ctx = {}) {
           error.textContent = t('admin.catalog.validationAvailableQuantity');
           error.hidden = false;
         }
+        releaseSubmit();
         return;
       }
-      if (!validImagePath(imagePath)) {
+      if (!coverIsEmbedded && !validImagePath(imagePath)) {
         if (error) {
           error.textContent = t('admin.catalog.validationImage');
           error.hidden = false;
         }
+        releaseSubmit();
         return;
       }
       if (featuredOrder !== null && (!Number.isInteger(featuredOrder) || featuredOrder < 0)) {
@@ -847,10 +863,10 @@ export function mountProducts(container, ctx = {}) {
           error.textContent = t('admin.catalog.validationFeaturedOrder');
           error.hidden = false;
         }
+        releaseSubmit();
         return;
       }
 
-      const image = imageDataUrl || imagePath;
       const payload = {
         name: { en: nameEn, ar: nameAr },
         desc: { en: descEn, ar: descAr },
@@ -860,7 +876,9 @@ export function mountProducts(container, ctx = {}) {
         categoryId: category,
         imagePath,
         imageUrl: imagePath,
-        img: image,
+        img: coverSrc,
+        images: gallery.slice(1).map(({ src }) => src).filter(Boolean),
+        imageCount,
         available: data.has('available'),
         inStock: data.has('available'),
         visible: data.has('visible'),
@@ -879,6 +897,7 @@ export function mountProducts(container, ctx = {}) {
           error.textContent = t('admin.catalog.validationSize');
           error.hidden = false;
         }
+        releaseSubmit();
         return;
       }
 
@@ -904,15 +923,16 @@ export function mountProducts(container, ctx = {}) {
           error.textContent = `${t('admin.catalog.saveError')}${saveError?.code ? ` (${saveError.code})` : ''}`;
           error.hidden = false;
         }
+        releaseSubmit();
       }
     });
   }
 
   function openDish(dish) {
     const category = categoryLabel(categories(), dish.category);
-    const images = [dish.img, dish.img2].filter(Boolean);
-    const gallery = images.length
-      ? `<div class="admin-thumb-grid">${images
+    const photos = productGallery(dish);
+    const gallery = photos.length
+      ? `<div class="admin-thumb-grid">${photos
           .map(
             (src) =>
               `<figure class="admin-thumb-grid__item"><img src="${esc(src)}" alt="${esc(
@@ -988,6 +1008,7 @@ export function mountProducts(container, ctx = {}) {
         t('admin.closeDialog'),
       )}</button>`,
     });
+
   }
 
   async function toggleAvailableNow(id, button) {
@@ -1075,7 +1096,7 @@ export function mountProducts(container, ctx = {}) {
 
       const deleteButton = event.target.closest('[data-dish-delete]');
       if (deleteButton) {
-        if (ctx.canImportCatalogue !== true) return;
+        if (ctx.isOwner !== true) return;
         const dish = dishById(store.state.content, deleteButton.dataset.dishDelete);
         if (!dish) return;
         const close = openDialog({
@@ -1091,7 +1112,7 @@ export function mountProducts(container, ctx = {}) {
         const confirmButton = dialogDocument.querySelector('[data-product-delete-confirm]');
         const error = dialogDocument.querySelector('[data-product-delete-error]');
         confirmButton?.addEventListener('click', async () => {
-          if (ctx.canImportCatalogue !== true || confirmButton.disabled) return;
+          if (ctx.isOwner !== true || confirmButton.disabled) return;
           confirmButton.disabled = true;
           if (error) error.hidden = true;
           try {
@@ -1130,10 +1151,6 @@ export function mountProducts(container, ctx = {}) {
         return;
       }
 
-      if (event.target.closest('[data-catalog-import]')) {
-        importBundledCatalogue();
-        return;
-      }
 
       const button = event.target.closest('[data-dish-id]');
       if (button) {

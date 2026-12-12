@@ -18,6 +18,8 @@ import { subscribeToCart, addToCart } from '../store/cart.js';
 import { setCartCatalog, setCartOffers } from '../store/cart.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { renderDishCards } from '../ui/render.js';
+import { productGallery } from '../core/product-gallery.js';
+import { renderModalThumbs } from '../ui/modal-thumbs.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
@@ -44,10 +46,12 @@ const modalOrder = document.getElementById('modalOrder');
 const qtyValue = document.getElementById('qtyValue');
 const qtyMinus = document.getElementById('qtyMinus');
 const qtyPlus = document.getElementById('qtyPlus');
+const thumbsWrap = modal ? modal.querySelector('.modal__thumbs') : null;
 const toast = document.getElementById('toast');
 const toastText = document.getElementById('toastText');
 
 let products = [];
+let modalImages = [];
 let state = {
   category: 'all',
   query: '',
@@ -275,10 +279,11 @@ function openModal(dish) {
   state.modalQty = 1;
   state.modalPhoto = 0;
 
-  const images = [dish.img, dish.img2].filter(Boolean);
-  modalImg.src = images[0] || FALLBACK_IMAGE;
+  modalImages = productGallery(dish);
+  modalImg.src = modalImages[0] || FALLBACK_IMAGE;
   modalImg.alt = esc(dish.name?.[lang] || dish.name?.en || dish.id);
   guardImage(modalImg);
+  renderModalThumbs(thumbsWrap, modalImages, state.modalPhoto, lang === 'ar' ? 'صورة' : 'Photo');
 
   modalCat.textContent = dish.category;
   modalTitle.textContent = esc(dish.name?.[lang] || dish.name?.en || dish.id);
@@ -293,14 +298,6 @@ function openModal(dish) {
   modalTotal.textContent = '';
   modalIngredients.textContent = esc(dish.ingredients?.[lang] || dish.ingredients?.en || '');
   modalDesc.textContent = esc(dish.desc?.[lang] || dish.desc?.en || '');
-
-  const thumbs = $$('.modal-thumb', modal);
-  images.forEach((_, i) => {
-    if (thumbs[i]) {
-      thumbs[i].textContent = state.ui['photo' + (i + 1)] || (i === 0 ? 'Photo 1' : 'Photo 2');
-      thumbs[i].classList.toggle('is-active', i === 0);
-    }
-  });
 
   qtyValue.textContent = '1';
   updateModalTotal();
@@ -338,12 +335,15 @@ function changeQty(delta) {
 
 function switchPhoto(index) {
   if (!state.modalDish) return;
-  const images = [state.modalDish.img, state.modalDish.img2].filter(Boolean);
-  if (!images[index]) return;
+  if (!modalImages[index]) return;
   state.modalPhoto = index;
-  modalImg.src = images[index];
+  modalImg.src = modalImages[index];
   guardImage(modalImg);
-  $$('.modal-thumb', modal).forEach((t, i) => t.classList.toggle('is-active', i === index));
+  $$('.modal-thumb', modal).forEach((t, i) => {
+    t.classList.toggle('is-active', i === index);
+    if (i === index) t.setAttribute('aria-current', 'true');
+    else t.removeAttribute('aria-current');
+  });
 }
 
 function addToCartFromModal() {
@@ -399,8 +399,10 @@ function init() {
   qtyMinus?.addEventListener('click', () => changeQty(-1));
   qtyPlus?.addEventListener('click', () => changeQty(1));
 
-  $$('.modal-thumb', modal).forEach((thumb, i) => {
-    thumb.addEventListener('click', () => switchPhoto(i));
+  thumbsWrap?.addEventListener('click', (event) => {
+    const thumb = event.target.closest('.modal-thumb');
+    if (!thumb) return;
+    switchPhoto(Number(thumb.dataset.photo));
   });
 
   subscribePublicCatalog(

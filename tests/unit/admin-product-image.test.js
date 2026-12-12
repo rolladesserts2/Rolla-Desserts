@@ -29,7 +29,7 @@ test('save size guard includes existing fields, aliases, and Firestore timestamp
   assert.equal(productFitsFirestoreDocument(existing, payload, existing.id), false);
 });
 
-test('uploaded images are scaled to 800px and encoded as JPEG at quality 0.8', async () => {
+test('uploaded images are scaled to 900px and encoded as JPEG at quality 0.78', async () => {
   const original = {
     image: globalThis.Image,
     document: globalThis.document,
@@ -86,8 +86,8 @@ test('uploaded images are scaled to 800px and encoded as JPEG at quality 0.8', a
   try {
     const result = await createProductImageDataUrl({ type: 'image/png' });
     assert.equal(result, 'data:image/jpeg;base64,compressed');
-    assert.deepEqual(canvasSize, { width: 800, height: 200 });
-    assert.deepEqual(encoding, { type: 'image/jpeg', quality: 0.8 });
+    assert.deepEqual(canvasSize, { width: 900, height: 225 });
+    assert.deepEqual(encoding, { type: 'image/jpeg', quality: 0.78 });
     assert.equal(revoked, true);
   } finally {
     if (original.image === undefined) delete globalThis.Image;

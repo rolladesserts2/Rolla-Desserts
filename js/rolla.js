@@ -1,5 +1,7 @@
 import { featuredBadgeText } from './core/featured-products.js';
 import { bestProductOffer, offerDiscount } from './core/offers.js';
+import { photoCountLabel, productGallery, productImageCount } from './core/product-gallery.js';
+import { renderModalThumbs } from './ui/modal-thumbs.js';
 
 /* ==========================================================================
    ROLLA DESSERTS — homepage behaviour (EN + AR)
@@ -263,9 +265,14 @@ import { bestProductOffer, offerDiscount } from './core/offers.js';
     }, AUTO_MS);
   }
 
+  var specialCardShell = stage ? stage.closest(".special-card") : null;
+  var heroGridInner = stage ? stage.closest(".hero-grid-inner") : null;
+
   function refreshCarousel() {
     if (autoTimer) window.clearTimeout(autoTimer);
     buildCarousel();
+    if (specialCardShell) specialCardShell.hidden = slides.length === 0;
+    if (heroGridInner) heroGridInner.classList.toggle("is-solo", slides.length === 0);
     if (slides.length) {
       showSlide(0);
       restartAuto();
@@ -320,7 +327,9 @@ import { bestProductOffer, offerDiscount } from './core/offers.js';
           '<span class="dish-name">' + esc(dish.name[lang]) + "</span>" +
           '<span class="dish-desc">' + esc(dish.desc[lang]) + "</span>" +
           '<span class="dish-foot">' +
-            '<span class="dish-meta">' + esc(ui.twoPhotos) + "</span>" +
+            (productImageCount(dish)
+              ? '<span class="dish-meta">' + esc(photoCountLabel(productImageCount(dish), lang)) + "</span>"
+              : '<span class="dish-meta"></span>') +
             '<span class="dish-cta">' + esc(ui.viewOrder) + " →</span>" +
           "</span>" +
         "</span>" +
@@ -421,7 +430,8 @@ import { bestProductOffer, offerDiscount } from './core/offers.js';
   var modalIngredients = $("#modalIngredients");
   var modalDesc = $("#modalDesc");
   var qtyValue = $("#qtyValue");
-  var thumbs = $$(".modal-thumb", modal || document);
+  var thumbsWrap = modal ? $(".modal__thumbs", modal) : null;
+  var modalImages = [];
   var activeDish = null;
   var photoIndex = 0;
   var qty = 1;
@@ -438,13 +448,14 @@ import { bestProductOffer, offerDiscount } from './core/offers.js';
   }
 
   function setPhoto(index) {
-    if (!activeDish) return;
-    photoIndex = index % 2;
+    if (!activeDish || !modalImages[index]) return;
+    photoIndex = index;
     if (modalImg) {
-      modalImg.src = photoIndex === 0 ? activeDish.img : activeDish.img2;
+      modalImg.src = modalImages[index];
       modalImg.alt = activeDish.name[lang];
+      guardImage(modalImg);
     }
-    thumbs.forEach(function (thumb, i) {
+    $$(".modal-thumb", modal).forEach(function (thumb, i) {
       thumb.classList.toggle("is-active", i === photoIndex);
     });
   }
@@ -467,14 +478,13 @@ import { bestProductOffer, offerDiscount } from './core/offers.js';
     if (modalTitle) modalTitle.textContent = dish.name[lang];
     if (modalIngredients) modalIngredients.textContent = dish.ingredients[lang];
     if (modalDesc) modalDesc.textContent = dish.desc[lang];
+    modalImages = productGallery(dish);
     if (modalImg) {
-      modalImg.src = dish.img;
+      modalImg.src = modalImages[0] || FALLBACK;
       modalImg.alt = dish.name[lang];
       guardImage(modalImg);
     }
-    thumbs.forEach(function (thumb, i) {
-      thumb.classList.toggle("is-active", i === 0);
-    });
+    renderModalThumbs(thumbsWrap, modalImages, photoIndex, lang === "ar" ? "صورة" : "Photo");
     renderPrice();
 
     modal.classList.add("is-open");
@@ -504,9 +514,12 @@ import { bestProductOffer, offerDiscount } from './core/offers.js';
     $$("[data-close-modal]", modal).forEach(function (el) {
       el.addEventListener("click", closeModal);
     });
-    thumbs.forEach(function (thumb, i) {
-      thumb.addEventListener("click", function () { setPhoto(i); });
-    });
+    if (thumbsWrap) {
+      thumbsWrap.addEventListener("click", function (event) {
+        var thumb = event.target.closest(".modal-thumb");
+        if (thumb) setPhoto(Number(thumb.getAttribute("data-photo")));
+      });
+    }
 
     var minus = $("#qtyMinus");
     var plus = $("#qtyPlus");

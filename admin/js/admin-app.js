@@ -75,7 +75,7 @@ let unsubscribeOrderBadge = null;
 let orderBadgeErrorReported = false;
 let unsubscribeMessageBadge = null;
 let messageBadgeErrorReported = false;
-let canImportCatalogue = false;
+let isOwner = false;
 
 /* --------------------------------------------------------------- gates */
 
@@ -206,7 +206,7 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
   } else if (module.ready && mount) {
     activeController = mount(document.getElementById('adminRouteView'), {
       getQuery: () => searchQuery,
-      canImportCatalogue,
+      isOwner,
       canModerate: canAccessModule(signedInAccess, 'reviews'),
       canManage: canAccessModule(signedInAccess, 'offers'),
       user: signedInUser,
@@ -312,7 +312,7 @@ async function handleAuthorized(user, access) {
     handleDenied(user);
     return;
   }
-  canImportCatalogue = signedInAccess.role === 'owner';
+  isOwner = signedInAccess.role === 'owner';
 
   resetSignInForm();
   showGate('app');
@@ -358,7 +358,7 @@ function handleSignedOut() {
   signedInProfile = null;
   signedInAccess = null;
   shell?.setAccess(null);
-  canImportCatalogue = false;
+  isOwner = false;
   activeController?.destroy?.();
   activeController = null;
   if (els.view) els.view.innerHTML = '';
@@ -376,7 +376,7 @@ function handleDenied(user) {
   signedInProfile = null;
   signedInAccess = null;
   shell?.setAccess(null);
-  canImportCatalogue = false;
+  isOwner = false;
   signedInUser = user;
   activeController?.destroy?.();
   activeController = null;
@@ -394,7 +394,7 @@ function handleError() {
   signedInProfile = null;
   signedInAccess = null;
   shell?.setAccess(null);
-  canImportCatalogue = false;
+  isOwner = false;
   activeController?.destroy?.();
   activeController = null;
   if (els.view) els.view.innerHTML = '';

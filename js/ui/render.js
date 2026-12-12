@@ -1,4 +1,5 @@
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
+import { photoCountLabel, productImageCount } from '../core/product-gallery.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
@@ -28,6 +29,8 @@ export function renderDishCards(dishes, container, options = {}) {
       ? Math.max(0, Number(dish.price) - offerDiscount(dish.price, offer))
       : Number(dish.price);
     const offerName = offer ? localized(offer.title, lang) : '';
+    const photoCount = productImageCount(dish);
+    const photoMeta = photoCount ? photoCountLabel(photoCount, lang) : '';
     const price = offer
       ? `<span class="dish-price dish-price--offer"><del>${escapeHtml(dish.price + ' ' + currency)}</del><strong>${escapeHtml(discountedPrice + ' ' + currency)}</strong></span>`
       : `<span class="dish-price">${escapeHtml(dish.price + ' ' + currency)}</span>`;
@@ -45,7 +48,7 @@ export function renderDishCards(dishes, container, options = {}) {
           (offerName ? '<span class="dish-offer-label">' + escapeHtml(offerName) + '</span>' : '') +
           '<span class="dish-desc">' + escapeHtml(description) + '</span>' +
           '<span class="dish-foot">' +
-            '<span class="dish-meta">' + escapeHtml(ui.twoPhotos || (lang === 'ar' ? 'صورتان' : '2 photos')) + '</span>' +
+            (photoMeta ? '<span class="dish-meta">' + escapeHtml(photoMeta) + '</span>' : '<span class="dish-meta"></span>') +
             '<span class="dish-cta">' + escapeHtml(ui.viewOrder || (lang === 'ar' ? 'عرض واطلب' : 'View & Order')) + ' →</span>' +
           '</span>' +
         '</span>' +

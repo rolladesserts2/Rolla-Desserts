@@ -195,6 +195,81 @@ html[dir="rtl"] .admin-pager .admin-icon {
   grid-column: 1 / -1;
 }
 
+/* Multi-photo editor grid */
+
+.admin-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.35rem 0 0.1rem;
+}
+
+.admin-image-grid__item {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--a-line);
+  border-radius: 0.7rem;
+  background: var(--a-bg-soft);
+}
+
+.admin-image-grid__item.is-cover {
+  border-color: var(--a-gold);
+  box-shadow: 0 0 0 1px var(--a-gold) inset;
+}
+
+.admin-image-grid__item img {
+  display: block;
+  width: 100%;
+  height: 7.5rem;
+  object-fit: cover;
+}
+
+.admin-image-grid__badge {
+  position: absolute;
+  inset-inline-start: 0.35rem;
+  top: 0.35rem;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--a-gold);
+  color: #1c1917;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.admin-image-grid__actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.3rem;
+  border-top: 1px solid var(--a-line);
+  background: var(--a-bg-soft);
+}
+
+.admin-image-grid__actions .admin-btn--xs {
+  min-width: 1.75rem;
+  border: 1px solid var(--a-line);
+  background: var(--a-bg);
+  color: var(--a-text);
+  font-size: 0.8rem;
+}
+
+.admin-image-grid__actions .admin-btn--xs:hover {
+  border-color: var(--a-gold);
+  color: var(--a-gold);
+}
+
+.admin-image-grid__empty {
+  margin: 0;
+  padding: 1.1rem 1rem;
+  border: 1px dashed var(--a-line-strong);
+  border-radius: 0.7rem;
+  color: var(--a-subtle);
+  font-size: 0.76rem;
+  text-align: center;
+}
+
 .admin-image-upload {
   display: flex;
   align-items: center;

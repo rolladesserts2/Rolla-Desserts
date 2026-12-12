@@ -18,6 +18,8 @@ import { setCartCatalog, setCartOffers } from '../store/cart.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 import { formatAvailableNowBadge } from '../core/available-products.js';
 import { initI18n, t, getLang } from '../store/i18n.js';
+import { photoCountLabel, productGallery, productImageCount } from '../core/product-gallery.js';
+import { renderModalThumbs } from '../ui/modal-thumbs.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
 
@@ -116,6 +118,8 @@ function dishCard(dish, index) {
       '</del><strong>' + esc(money(discountedPrice, currency)) + '</strong></span>'
     : '<span class="dish-price">' + esc(money(dish.price, currency)) + '</span>';
   const offerName = offer?.title?.[state.lang] || offer?.title?.en || '';
+  const photoCount = productImageCount(dish);
+  const photoMeta = photoCount ? photoCountLabel(photoCount, state.lang) : '';
   return (
     '<button type="button" class="dish-card reveal" style="--d:' + (index % 3) * 70 + 'ms" ' +
       'data-dish-id="' + esc(dish.id) + '" aria-label="' + esc(dish.name[state.lang] + ' — ' + availableBadge) + '">' +
@@ -130,7 +134,7 @@ function dishCard(dish, index) {
         (offerName ? '<span class="dish-offer-label">' + esc(offerName) + '</span>' : '') +
         '<span class="dish-desc">' + esc(dish.desc[state.lang]) + '</span>' +
         '<span class="dish-foot">' +
-          '<span class="dish-meta">' + esc(state.ui.twoPhotos) + '</span>' +
+          (photoMeta ? '<span class="dish-meta">' + esc(photoMeta) + '</span>' : '<span class="dish-meta"></span>') +
           '<span class="dish-cta">' + esc(state.ui.viewOrder) + ' →</span>' +
         '</span>' +
       '</span>' +
@@ -174,7 +178,8 @@ function openDish(id) {
   const modalIngredients = $('#modalIngredients');
   const modalDesc = $('#modalDesc');
   const qtyValue = $('#qtyValue');
-  const thumbs = $$('.modal-thumb', modal);
+  const thumbsWrap = $('.modal__thumbs', modal);
+  let modalImages = [];
 
   const category = getCategory(dish.category);
   const currency = state.lang === 'ar' ? 'ج.م' : 'EGP';
@@ -187,12 +192,13 @@ function openDish(id) {
   if (modalTitle) modalTitle.textContent = dish.name[state.lang];
   if (modalIngredients) modalIngredients.textContent = dish.ingredients[state.lang];
   if (modalDesc) modalDesc.textContent = dish.desc[state.lang];
+  modalImages = productGallery(dish);
   if (modalImg) {
-    modalImg.src = dish.img;
+    modalImg.src = modalImages[0] || FALLBACK_IMAGE;
     modalImg.alt = dish.name[state.lang];
     guardImage(modalImg);
   }
-  thumbs.forEach((thumb, i) => thumb.classList.toggle('is-active', i === 0));
+  renderModalThumbs(thumbsWrap, modalImages, 0, state.lang === 'ar' ? 'صورة' : 'Photo');
 
   let qty = 1;
   const renderPrice = () => {
@@ -212,16 +218,21 @@ function openDish(id) {
   renderPrice();
 
   const setPhoto = (index) => {
+    if (!modalImages[index]) return;
     if (modalImg) {
-      modalImg.src = index === 0 ? dish.img : dish.img2;
+      modalImg.src = modalImages[index];
       modalImg.alt = dish.name[state.lang];
+      guardImage(modalImg);
     }
-    thumbs.forEach((thumb, i) => thumb.classList.toggle('is-active', i === index));
+    $$('.modal-thumb', modal).forEach((thumb, i) => thumb.classList.toggle('is-active', i === index));
   };
 
-  thumbs.forEach((thumb, i) => {
-    thumb.onclick = () => setPhoto(i);
-  });
+  if (thumbsWrap) {
+    thumbsWrap.onclick = (event) => {
+      const thumb = event.target.closest('.modal-thumb');
+      if (thumb) setPhoto(Number(thumb.dataset.photo));
+    };
+  }
 
   const minus = $('#qtyMinus');
   const plus = $('#qtyPlus');
