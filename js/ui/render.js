@@ -1,5 +1,5 @@
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
-import { photoCountLabel, productImageCount } from '../core/product-gallery.js';
+import { photoCountLabel, productImageCount, resolveImageSrc } from '../core/product-gallery.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
 
@@ -39,7 +39,7 @@ export function renderDishCards(dishes, container, options = {}) {
       '<button type="button" class="dish-card reveal is-visible" style="--d:' + (index % 3) * 70 + 'ms" ' +
         'data-id="' + escapeHtml(dish.id) + '" aria-label="' + escapeHtml(name) + '">' +
         '<span class="dish-media">' +
-          '<img src="' + escapeHtml(dish.img || FALLBACK_IMAGE) + '" alt="' + escapeHtml(name) + '" loading="lazy" decoding="async" width="400" height="300" />' +
+          '<img src="' + escapeHtml(resolveImageSrc(dish.img || FALLBACK_IMAGE)) + '" alt="' + escapeHtml(name) + '" loading="lazy" decoding="async" width="400" height="300" />' +
           '<span class="dish-badge" aria-hidden="true">' + escapeHtml(category?.emoji || '🍰') + '</span>' +
           price +
         '</span>' +

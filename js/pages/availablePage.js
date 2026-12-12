@@ -18,7 +18,7 @@ import { setCartCatalog, setCartOffers } from '../store/cart.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 import { formatAvailableNowBadge } from '../core/available-products.js';
 import { initI18n, t, getLang } from '../store/i18n.js';
-import { photoCountLabel, productGallery, productImageCount } from '../core/product-gallery.js';
+import { photoCountLabel, productGallery, productImageCount, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
@@ -124,7 +124,7 @@ function dishCard(dish, index) {
     '<button type="button" class="dish-card reveal" style="--d:' + (index % 3) * 70 + 'ms" ' +
       'data-dish-id="' + esc(dish.id) + '" aria-label="' + esc(dish.name[state.lang] + ' — ' + availableBadge) + '">' +
       '<span class="dish-media">' +
-        '<img src="' + esc(dish.img) + '" alt="' + esc(dish.name[state.lang]) + '" loading="lazy" />' +
+        '<img src="' + esc(resolveImageSrc(dish.img)) + '" alt="' + esc(dish.name[state.lang]) + '" loading="lazy" width="400" height="300" decoding="async" />' +
         '<span class="dish-badge" aria-hidden="true">' + esc(category ? category.emoji : '🍰') + '</span>' +
         price +
         '<span class="available-badge">' + esc(availableBadge) + '</span>' +
@@ -192,9 +192,9 @@ function openDish(id) {
   if (modalTitle) modalTitle.textContent = dish.name[state.lang];
   if (modalIngredients) modalIngredients.textContent = dish.ingredients[state.lang];
   if (modalDesc) modalDesc.textContent = dish.desc[state.lang];
-  modalImages = productGallery(dish);
+  modalImages = productGallery(dish).map(resolveImageSrc);
   if (modalImg) {
-    modalImg.src = modalImages[0] || FALLBACK_IMAGE;
+    modalImg.src = modalImages[0] || resolveImageSrc(FALLBACK_IMAGE);
     modalImg.alt = dish.name[state.lang];
     guardImage(modalImg);
   }

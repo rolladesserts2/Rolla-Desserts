@@ -9,6 +9,26 @@
 
 export const MAX_PRODUCT_IMAGES = 15;
 
+/**
+ * Where the site root sits, worked out from this module's own address rather
+ * than hard-coded. The same code therefore resolves photos correctly when the
+ * shop is served from a project path (/Rolla-Desserts/), from a domain root,
+ * or from a local folder such as 127.0.0.1:5500.
+ */
+const SITE_ROOT = new URL('../../', import.meta.url);
+
+/** Turn a stored photo path into a URL that loads from wherever the site runs. */
+export function resolveImageSrc(value) {
+  const src = String(value == null ? '' : value).trim();
+  if (!src) return '';
+  if (/^(?:data:|blob:|javascript:)/i.test(src)) return src;
+  try {
+    return new URL(src, SITE_ROOT).href;
+  } catch {
+    return src;
+  }
+}
+
 function cleanSrc(value) {
   return String(value == null ? '' : value).trim();
 }

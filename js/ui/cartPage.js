@@ -26,6 +26,7 @@ import { watchAuth, getUserProfile } from '../store/auth.js';
 import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
 import { internationalPhoneDigits, orderEligibility } from '../store/settings-utils.js';
 import { storeSettingsReady } from './site-settings.js';
+import { resolveImageSrc } from '../core/product-gallery.js';
 
 initI18n();
 
@@ -232,7 +233,7 @@ function render() {
     .map((item) => {
       const name = nameOf(item);
       const image = item.image
-        ? `<img class="cart-line__img" src="${escapeHtml(item.image)}" alt="" loading="lazy" />`
+        ? `<img class="cart-line__img" src="${escapeHtml(resolveImageSrc(item.image))}" alt="" loading="lazy" />`
         : `<span class="cart-line__img grid place-items-center text-lg" aria-hidden="true">${
             lang === 'ar' ? '🍰' : '🍰'
           }</span>`;

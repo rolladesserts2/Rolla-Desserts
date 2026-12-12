@@ -7,6 +7,8 @@
  * icon always matches the side it is drawn on.
  */
 
+import { resolveImageSrc } from '../core/product-gallery.js';
+
 function escapeHtml(value) {
   return String(value == null ? '' : value)
     .replace(/&/g, '&amp;')
@@ -53,7 +55,7 @@ export function renderModalThumbs(container, images, activeIndex, label = 'Photo
       '<button type="button" class="modal-thumb' + (index === activeIndex ? ' is-active' : '') + '" ' +
         'data-photo="' + index + '" aria-label="' + escapeHtml(label + ' ' + (index + 1)) + '"' +
         (index === activeIndex ? ' aria-current="true"' : '') + '>' +
-        '<img src="' + escapeHtml(src) + '" alt="" loading="lazy" />' +
+        '<img src="' + escapeHtml(resolveImageSrc(src)) + '" alt="" loading="lazy" />' +
       '</button>'
     ))
     .join('');

@@ -30,7 +30,7 @@ import {
   createProductImageDataUrl,
   productFitsFirestoreDocument,
 } from './product-image.js';
-import { MAX_PRODUCT_IMAGES, productGallery } from '../../../js/core/product-gallery.js';
+import { MAX_PRODUCT_IMAGES, productGallery, resolveImageSrc } from '../../../js/core/product-gallery.js';
 import { buildFeaturedProductFields, normalizeAdminProduct } from '../data/product.js';
 import { writeAdminActivity } from './activity-log.js';
 
@@ -367,7 +367,7 @@ export function mountProducts(container, ctx = {}) {
                 <span class="admin-thumb">
                   ${
                     dish.img
-                      ? `<img src="${esc(dish.img)}" alt="" loading="lazy" width="40" height="40" />`
+                      ? `<img src="${esc(resolveImageSrc(dish.img))}" alt="" loading="lazy" width="40" height="40" />`
                       : icon('i-box')
                   }
                 </span>
@@ -692,7 +692,7 @@ export function mountProducts(container, ctx = {}) {
       ].join('');
       return `
         <figure class="admin-image-grid__item${index === 0 ? ' is-cover' : ''}">
-          <img src="${esc(item.src)}" alt="" loading="lazy" />
+          <img src="${esc(resolveImageSrc(item.src))}" alt="" loading="lazy" />
           ${index === 0 ? `<figcaption class="admin-image-grid__badge">${esc(t('admin.catalog.coverBadge'))}</figcaption>` : ''}
           <div class="admin-image-grid__actions">${actions}</div>
         </figure>`;
@@ -935,7 +935,7 @@ export function mountProducts(container, ctx = {}) {
       ? `<div class="admin-thumb-grid">${photos
           .map(
             (src) =>
-              `<figure class="admin-thumb-grid__item"><img src="${esc(src)}" alt="${esc(
+              `<figure class="admin-thumb-grid__item"><img src="${esc(resolveImageSrc(src))}" alt="${esc(
                 dishName(dish),
               )}" loading="lazy" /></figure>`,
           )

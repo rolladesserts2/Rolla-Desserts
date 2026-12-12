@@ -18,7 +18,7 @@ import { subscribeToCart, addToCart } from '../store/cart.js';
 import { setCartCatalog, setCartOffers } from '../store/cart.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { renderDishCards } from '../ui/render.js';
-import { productGallery } from '../core/product-gallery.js';
+import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 
@@ -279,8 +279,8 @@ function openModal(dish) {
   state.modalQty = 1;
   state.modalPhoto = 0;
 
-  modalImages = productGallery(dish);
-  modalImg.src = modalImages[0] || FALLBACK_IMAGE;
+  modalImages = productGallery(dish).map(resolveImageSrc);
+  modalImg.src = modalImages[0] || resolveImageSrc(FALLBACK_IMAGE);
   modalImg.alt = esc(dish.name?.[lang] || dish.name?.en || dish.id);
   guardImage(modalImg);
   renderModalThumbs(thumbsWrap, modalImages, state.modalPhoto, lang === 'ar' ? 'صورة' : 'Photo', {
