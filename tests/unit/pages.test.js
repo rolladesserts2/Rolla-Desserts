@@ -10,37 +10,33 @@ function matchAll(source, pattern) {
 }
 
 /* --------------------------------------------------------------------------
-   Legacy 404 page keeps its original static contract.
+   The 404 page follows the public site: Arabic, current design system.
    -------------------------------------------------------------------------- */
 
 const notFound = readFileSync(resolve('404.html'), 'utf8');
 
-const expectedLegacyStylesheets = [
-  'css/tokens.css',
-  'css/base.css',
-  'css/layout.css',
-  'css/components.css',
-  'css/rtl.css',
-];
+const expectedStylesheets = ['css/tailwind.css', 'css/rolla.css'];
 
 test('404.html declares Arabic RTL as the document defaults', () => {
   assert.match(notFound, /^<!doctype html>/i);
-  assert.match(notFound, /<html lang="ar" dir="rtl">/);
+  assert.match(notFound, /<html lang="ar" dir="rtl"/);
   assert.match(notFound, /<meta charset="utf-8"/);
   assert.match(notFound, /name="viewport"/);
 });
 
-test('404.html loads the legacy CSS layers in dependency order', () => {
+test('404.html loads the public site stylesheets in dependency order', () => {
   assert.deepEqual(
     matchAll(notFound, /<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g),
-    expectedLegacyStylesheets,
+    expectedStylesheets,
   );
 });
 
-test('404.html describes a single page heading and a labelled main region', () => {
+test('404.html describes a single page heading, a labelled main region and a way out', () => {
   assert.equal((notFound.match(/<h1\b/g) || []).length, 1, 'expected exactly one h1');
-  assert.match(notFound, /<main id="main" tabindex="-1">/);
-  assert.match(notFound, /<a class="skip-link" href="#main"/);
+  assert.match(notFound, /<main id="main">/);
+  assert.match(notFound, /href="ar.html"/, 'expected a link back to the Arabic home page');
+  assert.match(notFound, /href="menu-ar\.html"/, 'expected a link to the Arabic menu');
+  assert.match(notFound, /https:\/\/wa\.me\/201286273755/, 'expected the WhatsApp fallback');
 });
 
 /* --------------------------------------------------------------------------

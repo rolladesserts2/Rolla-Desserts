@@ -85,6 +85,23 @@ import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
 
   var splash = $("#splash");
   var splashTimer = null;
+  var SPLASH_KEY = "rolla.splashSeen";
+
+  function splashAlreadySeen() {
+    try {
+      return window.localStorage.getItem(SPLASH_KEY) === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function rememberSplashSeen() {
+    try {
+      window.localStorage.setItem(SPLASH_KEY, "1");
+    } catch (error) {
+      // Private mode: the splash still closes for this visit.
+    }
+  }
 
   function lockScroll() {
     document.body.classList.add("is-locked");
@@ -99,20 +116,28 @@ import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
     splash.classList.add("is-leaving");
     if (splashTimer) window.clearTimeout(splashTimer);
     unlockScroll();
+    rememberSplashSeen();
     window.setTimeout(function () {
       splash.setAttribute("aria-hidden", "true");
     }, 900);
   }
 
   if (splash) {
-    lockScroll();
-    splashTimer = window.setTimeout(dismissSplash, 4600);
-    var enterBtn = $("#splashEnter");
-    if (enterBtn) enterBtn.addEventListener("click", dismissSplash);
-    splash.addEventListener("click", function (event) {
-      if (event.target.closest("a, button")) return;
-      dismissSplash();
-    });
+    if (splashAlreadySeen()) {
+      // Returning visitor: no intro, straight to the page.
+      splash.classList.add("is-leaving");
+      splash.setAttribute("aria-hidden", "true");
+      splash.style.display = "none";
+    } else {
+      lockScroll();
+      splashTimer = window.setTimeout(dismissSplash, 4600);
+      var enterBtn = $("#splashEnter");
+      if (enterBtn) enterBtn.addEventListener("click", dismissSplash);
+      splash.addEventListener("click", function (event) {
+        if (event.target.closest("a, button")) return;
+        dismissSplash();
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------

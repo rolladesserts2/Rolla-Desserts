@@ -4,39 +4,87 @@ const isIosSafari =
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
   /safari/i.test(navigator.userAgent) &&
   !/(?:crios|fxios|edgios)/i.test(navigator.userAgent);
+
+const DISMISS_KEY = 'rolla.installHintDismissed';
 let installPrompt = null;
 
-function hideInstallUi() {
-  document.getElementById('pwaInstallButton')?.remove();
-  document.getElementById('pwaInstallHint')?.remove();
+function isArabic() {
+  return document.documentElement.lang.toLowerCase().startsWith('ar');
 }
 
-if (!standalone) {
+function wasDismissed() {
+  try {
+    return window.localStorage.getItem(DISMISS_KEY) === '1';
+  } catch (error) {
+    return false;
+  }
+}
+
+function rememberDismissed() {
+  try {
+    window.localStorage.setItem(DISMISS_KEY, '1');
+  } catch (error) {
+    // Private mode: the close still works for this page view.
+  }
+}
+
+// Keep the floating pill from sitting on top of the last fields or buttons of the page.
+function reserveSpace(element) {
+  const height = element ? Math.ceil(element.getBoundingClientRect().height) : 0;
+  document.body.style.paddingBottom = height ? `${height + 28}px` : '';
+}
+
+function hideInstallUi(remember) {
+  document.getElementById('pwaInstallButton')?.remove();
+  document.getElementById('pwaInstallHint')?.remove();
+  document.body.style.paddingBottom = '';
+  if (remember) rememberDismissed();
+}
+
+function buildCloseButton() {
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'pwa-install-hint__close';
+  close.setAttribute('aria-label', isArabic() ? 'إغلاق' : 'Dismiss');
+  close.title = isArabic() ? 'إغلاق' : 'Dismiss';
+  close.textContent = '\u00d7';
+  return close;
+}
+
+if (!standalone && !wasDismissed()) {
   if (isIosSafari) {
-    const hint = document.createElement('p');
+    const hint = document.createElement('div');
     hint.id = 'pwaInstallHint';
     hint.className = 'pwa-install-hint';
     hint.setAttribute('role', 'note');
-    hint.textContent = document.documentElement.lang.toLowerCase().startsWith('ar')
+
+    const text = document.createElement('span');
+    text.className = 'pwa-install-hint__text';
+    text.textContent = isArabic()
       ? 'مشاركة > إضافة إلى الشاشة الرئيسية'
       : 'Share > Add to Home Screen';
-    document.body.appendChild(hint);
 
-    window.addEventListener('appinstalled', hideInstallUi);
+    const close = buildCloseButton();
+    close.addEventListener('click', () => hideInstallUi(true));
+
+    hint.append(text, close);
+    document.body.appendChild(hint);
+    window.requestAnimationFrame(() => reserveSpace(hint));
+    window.addEventListener('resize', () => reserveSpace(hint));
+    window.addEventListener('appinstalled', () => hideInstallUi(true));
   } else {
     const button = document.createElement('button');
     button.id = 'pwaInstallButton';
     button.className = 'pwa-install-button';
     button.type = 'button';
-    button.textContent = document.documentElement.lang.toLowerCase().startsWith('ar')
-      ? 'تثبيت التطبيق'
-      : 'Install app';
+    button.textContent = isArabic() ? 'تثبيت التطبيق' : 'Install app';
     button.hidden = true;
     button.addEventListener('click', async () => {
       if (!installPrompt) return;
       await installPrompt.prompt();
       const choice = await installPrompt.userChoice;
-      if (choice?.outcome === 'accepted') hideInstallUi();
+      // Installed or declined: either way the pill has done its job.
+      if (choice) hideInstallUi(true);
       installPrompt = null;
     });
     document.body.appendChild(button);
@@ -45,8 +93,9 @@ if (!standalone) {
       event.preventDefault();
       installPrompt = event;
       button.hidden = false;
+      window.requestAnimationFrame(() => reserveSpace(button));
     });
-    window.addEventListener('appinstalled', hideInstallUi);
+    window.addEventListener('appinstalled', () => hideInstallUi(true));
   }
 }
 

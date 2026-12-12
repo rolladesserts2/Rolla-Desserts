@@ -2123,6 +2123,72 @@ select.input {
   cursor: pointer;
 }
 
+/* The iOS "add to home screen" hint is a compact pill with its own close button,
+   and the page reserves room for it so it never sits on top of the last fields. */
+.pwa-install-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.55rem 0.55rem 1rem;
+  text-align: start;
+}
+
+.pwa-install-hint__text {
+  line-height: 1.25;
+}
+
+.pwa-install-hint__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pwa-install-hint__close:hover,
+.pwa-install-hint__close:focus-visible {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   Error page (404)
+   -------------------------------------------------------------------------- */
+
+.error-page {
+  padding-block: 8.5rem 5rem;
+}
+
+.error-page__code {
+  margin-top: 1.1rem;
+  font-family: "Playfair Display", "Amiri", serif;
+  font-size: clamp(3.75rem, 16vw, 7rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.error-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 64em) {
+  .error-page {
+    padding-block: 10rem 6rem;
+  }
+}
+
 .pwa-install-button[hidden],
 .pwa-install-hint[hidden] {
   display: none;
