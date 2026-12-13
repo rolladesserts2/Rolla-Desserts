@@ -2819,22 +2819,53 @@ body.nav-open {
     min-height: 2.75rem;
   }
 
+  /* Every header control, footer link and contact line is a thumb target. */
+  header a,
+  header button,
+  .store-brand,
+  .site-footer a,
+  .site-footer button,
+  .contact-row a,
+  .stat-card a {
+    min-height: 2.75rem;
+  }
+
+  .site-footer a,
+  .site-footer button,
+  .contact-row a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  a[href^="mailto:"],
+  a[href^="tel:"],
+  a[href*="wa.me"] {
+    min-height: 2.75rem;
+  }
+
   /* Readable floor: nothing below 11px, body copy at 12px. */
   .stat-label,
   .brand-sub,
   .store-brand__sub,
   .site-footer small,
+  .site-footer p,
+  .site-footer a,
+  .site-footer span,
+  .stat-card div,
   .footer-meta {
-    font-size: 0.75rem;
-    line-height: 1.35;
+    font-size: 0.78rem !important;
+    line-height: 1.45;
   }
 
   .cart-line__meta,
   .store-hint,
   .field > span,
   .store-form label > span,
-  .cart-location__helper {
-    font-size: 0.8rem;
+  .cart-location__helper,
+  .store-eyebrow,
+  .menu-tabs button,
+  .menu-tabs a {
+    font-size: 0.8rem !important;
     line-height: 1.5;
   }
 
