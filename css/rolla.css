@@ -2412,7 +2412,9 @@ select.input {
   flex-direction: column;
   background: #0a0a0c;
   border-top: 1px solid var(--line);
-  padding: 0.75rem 1rem 1.25rem;
+  /* Extra room at the bottom so the floating install-app button never sits on
+     top of the order and language actions. */
+  padding: 0.75rem 1rem 6rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
