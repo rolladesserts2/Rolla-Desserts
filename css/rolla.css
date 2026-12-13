@@ -2570,7 +2570,7 @@ body.nav-open {
   top: 5rem;
 }
 
-.cake-stage svg { width: 100%; height: auto; display: block; }
+.cake-stage svg { width: 100%; height: auto; display: block; max-width: 460px; max-height: 58vh; margin-inline: auto; }
 
 .cake-panel {
   border-radius: 22px;

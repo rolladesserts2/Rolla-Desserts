@@ -33,7 +33,7 @@ const LABELS = {
     shape: 'الشكل',
     frosting: 'لون الكريمة',
     filling: 'الحشو',
-    toppings: 'التوبينج',
+    toppingsTitle: 'التوبينج',
     name: 'الاسم على الكيكة',
     none: 'بدون',
     priceNote: 'السعر يتأكد من المحل',
@@ -47,7 +47,7 @@ const LABELS = {
     shape: 'Shape',
     frosting: 'Frosting colour',
     filling: 'Filling',
-    toppings: 'Toppings',
+    toppingsTitle: 'Toppings',
     name: 'Name on the cake',
     none: 'None',
     priceNote: 'Price confirmed by the shop',
@@ -91,7 +91,7 @@ export function cakeSpecLines(config = {}, lang = 'ar') {
     `${labels.shape}: ${labels.shapes[cake.shape]}`,
     `${labels.frosting}: ${labels.frostings[cake.frosting]}`,
     `${labels.filling}: ${labels.fillings[cake.filling]}`,
-    `${labels.toppings}: ${
+    `${labels.toppingsTitle}: ${
       cake.toppings.length ? cake.toppings.map((id) => labels.toppings[id]).join(' + ') : labels.none
     }`,
     `${labels.name}: ${cake.name || labels.none}`,

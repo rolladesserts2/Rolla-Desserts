@@ -152,7 +152,7 @@ function controlsMarkup() {
       </div>
     </fieldset>
     <fieldset class="cake-group">
-      <legend>${labels.toppings}</legend>
+      <legend>${labels.toppingsTitle}</legend>
       <div class="cake-chips">
         ${CAKE_TOPPINGS.map((id) => chip(labels.toppings[id], state.toppings.includes(id), `data-topping="${id}"`)).join('')}
       </div>
