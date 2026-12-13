@@ -2659,3 +2659,74 @@ body.nav-open {
 .menu-offers-btn[hidden] {
   display: none !important;
 }
+
+/* Drag to compare: two photos in one frame, a handle wipes between them. */
+.modal__media.is-comparing .modal__thumbs,
+.modal__media.is-comparing .modal__nav {
+  display: none !important;
+}
+
+.compare {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: ew-resize;
+  background: #14141a;
+}
+
+.compare__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.compare__handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  cursor: ew-resize;
+}
+
+.compare__grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.4rem;
+  height: 2.4rem;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.compare__grip::before,
+.compare__grip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-block: 5px solid transparent;
+}
+
+.compare__grip::before {
+  left: 0.55rem;
+  border-right: 6px solid #201501;
+  transform: translateY(-50%);
+}
+
+.compare__grip::after {
+  right: 0.55rem;
+  border-left: 6px solid #201501;
+  transform: translateY(-50%);
+}
