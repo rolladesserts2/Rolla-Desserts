@@ -50,14 +50,6 @@ export function freshUrl(href, version) {
 export async function clearSiteCaches(scope = globalThis) {
   const removed = [];
 
-  const container = scope.caches;
-  if (container && typeof container.keys === 'function') {
-    const keys = await container.keys().catch(() => []);
-    await Promise.all(
-      keys.map((key) => container.delete(key).then(() => removed.push(key)).catch(() => {})),
-    );
-  }
-
   const registrations = scope.navigator?.serviceWorker?.getRegistrations;
   if (typeof registrations === 'function') {
     const workers = await scope.navigator.serviceWorker.getRegistrations().catch(() => []);
@@ -78,6 +70,15 @@ export async function clearSiteCaches(scope = globalThis) {
     });
     await Promise.all(
       [...urls].map((url) => scope.fetch(url, { cache: 'reload' }).catch(() => null)),
+    );
+  }
+
+  /* The caches are emptied last, so nothing the refetch above touched is left behind. */
+  const container = scope.caches;
+  if (container && typeof container.keys === 'function') {
+    const keys = await container.keys().catch(() => []);
+    await Promise.all(
+      keys.map((key) => container.delete(key).then(() => removed.push(key)).catch(() => {})),
     );
   }
 
@@ -104,9 +105,9 @@ export async function enforceSiteCache(version, scope = globalThis) {
     if (server <= stored) return 'current';
     if (session?.getItem(PURGE_MARK_KEY) === String(server)) return 'already-purged';
 
-    storage?.setItem(CACHE_VERSION_KEY, String(server));
     session?.setItem(PURGE_MARK_KEY, String(server));
     await clearSiteCaches(scope);
+    storage?.setItem(CACHE_VERSION_KEY, String(server));
     if (typeof scope.location?.replace === 'function') {
       scope.location.replace(freshUrl(scope.location.href, server));
     }
