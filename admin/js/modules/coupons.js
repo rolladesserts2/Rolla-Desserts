@@ -1,9 +1,12 @@
 /**
  * ROLLA DESSERTS — coupon codes, managed inside the offers module.
  *
- * Codes live in the public store settings document (the same one the settings
- * page writes), so the cart can read them with the rules already deployed and
- * the family keeps offers and coupons on one screen.
+ * The family types a code here with a percentage and an expiry date. Only a
+ * salted, slow one-way fingerprint of the code is published in the public store
+ * settings document (the same one the settings page writes), next to the salt
+ * the cart needs to check what a customer typed. The code itself is never
+ * stored, never listed and never shown again, so reading the site's data does
+ * not reveal a code, and the cart still works with the rules already deployed.
  */
 
 import {
@@ -14,7 +17,15 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { db } from '../../../js/store/firebase.js';
-import { COUPON_LIMITS, isCouponActive, normalizeCoupon, normalizeCoupons, normalizeCode } from '../../../js/core/coupons.js';
+import {
+  COUPON_LIMITS,
+  couponStoreFromSettings,
+  createSalt,
+  hashCode,
+  isCouponActive,
+  normalizeCode,
+  normalizeCoupons,
+} from '../../../js/core/coupons.js';
 import { t } from '../i18n-admin.js';
 import { esc, icon, showToast } from '../components/ui.js';
 
@@ -23,8 +34,11 @@ const SETTINGS_REF = doc(db, 'storeSettings', 'site');
 export function mountCouponsSection(root, { canManage = false } = {}) {
   if (!root) return null;
   let coupons = [];
+  let salt = '';
+  let iterations = COUPON_LIMITS.iterations;
   let loading = true;
   let busy = false;
+  let freshCode = '';
 
   function render() {
     if (loading) {
@@ -41,7 +55,7 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
           ? `<form class="admin-form admin-coupons__form" data-coupon-form novalidate>
                <label class="admin-field">
                  <span class="admin-field__label">${esc(t('admin.offersPage.couponCode'))}</span>
-                 <input class="admin-input" name="code" maxlength="${COUPON_LIMITS.maxCodeLength}" placeholder="ROLLA10" required />
+                 <input class="admin-input" name="code" maxlength="${COUPON_LIMITS.maxCodeLength}" minlength="${COUPON_LIMITS.minCodeLength}" placeholder="ROLLA10" autocomplete="off" required />
                </label>
                <label class="admin-field">
                  <span class="admin-field__label">${esc(t('admin.offersPage.couponPercentage'))}</span>
@@ -57,6 +71,11 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
                </label>
                <button class="admin-btn admin-btn--primary" type="submit"${busy ? ' disabled' : ''}>${esc(t('admin.offersPage.couponAdd'))}</button>
              </form>`
+          : ''
+      }
+      ${
+        freshCode
+          ? `<p class="admin-coupons__fresh" role="status">${esc(t('admin.offersPage.couponSavedOnce'))} <strong dir="ltr">${esc(freshCode)}</strong></p>`
           : ''
       }
       ${
@@ -78,7 +97,7 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
     const live = isCouponActive(coupon);
     return `
       <article class="admin-coupon-card">
-        <div class="admin-coupon-card__code">${esc(coupon.code)}</div>
+        <div class="admin-coupon-card__code">${esc(t('admin.offersPage.couponHidden'))}</div>
         <div class="admin-coupon-card__meta">
           <span class="admin-badge admin-badge--${live ? 'accepted' : 'unknown'}">${esc(
             t(live ? 'admin.offersPage.couponLive' : 'admin.offersPage.couponOff'),
@@ -88,10 +107,10 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
         ${
           canManage
             ? `<div class="admin-coupon-card__actions">
-                 <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-coupon-toggle="${esc(coupon.code)}">${esc(
+                 <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-coupon-toggle="${esc(coupon.hash)}">${esc(
                    t(coupon.active ? 'admin.offersPage.couponDisable' : 'admin.offersPage.couponEnable'),
                  )}</button>
-                 <button class="admin-iconbtn" type="button" data-coupon-delete="${esc(coupon.code)}" aria-label="${esc(t('admin.offersPage.couponDelete'))}">${icon('i-trash')}</button>
+                 <button class="admin-iconbtn" type="button" data-coupon-delete="${esc(coupon.hash)}" aria-label="${esc(t('admin.offersPage.couponDelete'))}">${icon('i-trash')}</button>
                </div>`
             : ''
         }
@@ -99,7 +118,11 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
   }
 
   async function save(next, messageKey) {
-    await setDoc(SETTINGS_REF, { coupons: next, updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(
+      SETTINGS_REF,
+      { coupons: next, couponSalt: salt, couponIterations: iterations, updatedAt: serverTimestamp() },
+      { merge: true },
+    );
     coupons = normalizeCoupons(next);
     showToast(t(messageKey));
     render();
@@ -110,18 +133,15 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
     if (!canManage || busy) return;
     const form = event.currentTarget;
     const data = new FormData(form);
-    const coupon = normalizeCoupon({
-      code: data.get('code'),
-      percentage: Number(data.get('percentage')),
-      expiresAt: String(data.get('expiresAt') || ''),
-      active: data.get('active') === 'on',
-    });
-    if (!coupon || !coupon.code || !coupon.percentage || !coupon.expiresAt) {
-      showToast(t('admin.offersPage.couponInvalid'), 'error');
+    const code = normalizeCode(data.get('code'));
+    const percentage = Number(data.get('percentage'));
+    const expiresAt = String(data.get('expiresAt') || '');
+    if (code.length < COUPON_LIMITS.minCodeLength) {
+      showToast(t('admin.offersPage.couponTooShort'), 'error');
       return;
     }
-    if (coupons.some((entry) => entry.code === coupon.code)) {
-      showToast(t('admin.offersPage.couponDuplicate'), 'error');
+    if (!percentage || !expiresAt) {
+      showToast(t('admin.offersPage.couponInvalid'), 'error');
       return;
     }
     if (coupons.length >= COUPON_LIMITS.maxCoupons) {
@@ -130,6 +150,23 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
     }
     busy = true;
     try {
+      if (!salt) salt = createSalt();
+      const fingerprint = await hashCode(code, salt, iterations);
+      if (!fingerprint) {
+        showToast(t('admin.offersPage.couponSaveError'), 'error');
+        return;
+      }
+      if (coupons.some((entry) => entry.hash === fingerprint)) {
+        showToast(t('admin.offersPage.couponDuplicate'), 'error');
+        return;
+      }
+      const coupon = {
+        hash: fingerprint,
+        percentage: Math.min(100, Math.max(1, Math.round(percentage))),
+        expiresAt,
+        active: data.get('active') === 'on',
+      };
+      freshCode = code;
       await save([coupon, ...coupons], 'admin.offersPage.couponAdded');
       form.reset();
     } catch (error) {
@@ -140,10 +177,10 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
     }
   }
 
-  async function toggleCoupon(code) {
+  async function toggleCoupon(fingerprint) {
     if (!canManage || busy) return;
     const next = coupons.map((entry) =>
-      entry.code === normalizeCode(code) ? { ...entry, active: entry.active === false } : entry,
+      entry.hash === fingerprint ? { ...entry, active: entry.active === false } : entry,
     );
     busy = true;
     try {
@@ -156,13 +193,13 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
     }
   }
 
-  async function removeCoupon(code) {
+  async function removeCoupon(fingerprint) {
     if (!canManage || busy) return;
     if (!window.confirm(t('admin.offersPage.couponDeleteConfirm'))) return;
     busy = true;
     try {
       await save(
-        coupons.filter((entry) => entry.code !== normalizeCode(code)),
+        coupons.filter((entry) => entry.hash !== fingerprint),
         'admin.offersPage.couponDeleted',
       );
     } catch (error) {
@@ -176,7 +213,10 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
   (async () => {
     try {
       const snapshot = await getDoc(SETTINGS_REF);
-      coupons = normalizeCoupons(snapshot.exists() ? snapshot.data()?.coupons : []);
+      const store = couponStoreFromSettings(snapshot.exists() ? snapshot.data() : null);
+      coupons = store.coupons;
+      salt = store.salt;
+      iterations = store.iterations;
     } catch (error) {
       console.error('Coupons could not be loaded', error);
     } finally {

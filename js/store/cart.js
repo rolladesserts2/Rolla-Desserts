@@ -19,7 +19,7 @@ import { db } from './firebase.js';
 import { currentUser } from './auth.js';
 import { locationFields } from './location.js';
 import { calculateCartPricing } from '../core/offers.js';
-import { couponDiscountAmount, findCoupon, normalizeCode } from '../core/coupons.js';
+import { COUPON_LIMITS, couponDiscountAmount, findCoupon, normalizeCode } from '../core/coupons.js';
 import { buildOrderMessage } from '../core/whatsapp-order.js';
 
 const STORAGE_KEY = 'rolla.cart';
@@ -27,7 +27,7 @@ const LEGACY_COUNT_KEY = 'rolla.cart.count';
 
 const listeners = new Set();
 let activeOffers = [];
-let availableCoupons = [];
+let availableCoupons = { coupons: [], salt: '', iterations: COUPON_LIMITS.iterations };
 let appliedCoupon = null;
 
 function emptyCart() {
@@ -136,27 +136,35 @@ export function setCartOffers(offers) {
   emit();
 }
 
-/** The coupon list the dashboard publishes in the store settings. */
-export function setCartCoupons(coupons) {
-  availableCoupons = Array.isArray(coupons) ? coupons : [];
-  if (appliedCoupon && !findCoupon(availableCoupons, appliedCoupon.code).coupon) appliedCoupon = null;
+/** What the dashboard publishes: the coupons, the salt and the rounds. */
+export function setCartCoupons(store) {
+  const next = store && typeof store === 'object' ? store : {};
+  availableCoupons = {
+    coupons: Array.isArray(next.coupons) ? next.coupons : [],
+    salt: String(next.salt || ''),
+    iterations: Number(next.iterations) || COUPON_LIMITS.iterations,
+  };
+  if (appliedCoupon && !availableCoupons.coupons.some((coupon) => coupon.hash === appliedCoupon.hash)) {
+    appliedCoupon = null;
+  }
   emit();
 }
 
+/** The code the customer typed, kept only in memory to show in the box. */
 export function appliedCouponCode() {
   return appliedCoupon ? appliedCoupon.code : '';
 }
 
-export function applyCoupon(code) {
-  const check = findCoupon(availableCoupons, code);
+export async function applyCoupon(code) {
+  const check = await findCoupon(availableCoupons, code);
   if (!check.coupon) {
     appliedCoupon = null;
     emit();
     return { ok: false, reason: check.reason };
   }
-  appliedCoupon = check.coupon;
+  appliedCoupon = { ...check.coupon, code: normalizeCode(code) };
   emit();
-  return { ok: true, coupon: check.coupon, reason: '' };
+  return { ok: true, coupon: appliedCoupon, reason: '' };
 }
 
 export function clearCoupon() {

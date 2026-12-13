@@ -651,7 +651,7 @@ const en = {
     },
     offersPage: {
       couponsTitle: 'Coupon codes',
-      couponsIntro: 'A code the customer types in the cart. It works only while it is switched on and not past its expiry date.',
+      couponsIntro: 'You write the code and send it yourself on WhatsApp. The site keeps only a scrambled fingerprint of it so the cart can check it; the code itself is never stored and never appears anywhere on the site. It works only while it is switched on and before its last day.',
       couponCode: 'Code',
       couponPercentage: 'Discount %',
       couponExpiry: 'Valid until',
@@ -670,6 +670,9 @@ const en = {
       couponInvalid: 'Fill in the code, the percentage and the expiry date.',
       couponDuplicate: 'This code already exists.',
       couponLimit: 'You have reached the maximum number of coupons.',
+      couponHidden: 'Hidden code',
+      couponTooShort: 'The code needs at least 6 letters or numbers.',
+      couponSavedOnce: 'Saved. The code itself is never stored or shown again, so keep it now:',
       couponSaveError: 'The coupon could not be saved.',
       intro: 'Create time-limited discounts for products, categories, or the whole order.',
       readOnly: 'Your account can view offers but cannot change them.',

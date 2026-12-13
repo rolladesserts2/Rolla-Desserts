@@ -26,7 +26,7 @@ import {
   clearCoupon,
   setCartCoupons,
 } from '../store/cart.js';
-import { couponsFromSettings, normalizeCode } from '../core/coupons.js';
+import { couponStoreFromSettings, normalizeCode } from '../core/coupons.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { watchAuth, getUserProfile } from '../store/auth.js';
 import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
@@ -302,13 +302,20 @@ const COUPON_MESSAGES = {
   empty: 'cart.couponEmpty',
 };
 
-function submitCoupon() {
+let couponBusy = false;
+
+async function submitCoupon() {
   const value = couponInput ? couponInput.value : '';
   if (!normalizeCode(value)) {
     showCouponStatus('cart.couponEmpty', 'error');
     return;
   }
-  const result = applyCoupon(value);
+  if (couponBusy) return;
+  couponBusy = true;
+  if (couponApplyBtn) couponApplyBtn.disabled = true;
+  const result = await applyCoupon(value);
+  couponBusy = false;
+  if (couponApplyBtn) couponApplyBtn.disabled = false;
   if (result.ok) {
     showCouponStatus('cart.couponApplied', 'success');
     renderCoupon();
@@ -844,7 +851,7 @@ if (lastOrder && referenceEl) referenceEl.textContent = lastOrder.reference;
 storeSettingsReady.then((settings) => {
   storeSettings = settings;
   policyReady = true;
-  setCartCoupons(couponsFromSettings(settings));
+  setCartCoupons(couponStoreFromSettings(settings));
   renderCoupon();
   render();
 });
