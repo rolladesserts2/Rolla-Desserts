@@ -41,12 +41,30 @@ const grid = document.querySelector('[data-photo-grid]');
 const emptyState = document.querySelector('[data-photo-empty]');
 const countLabel = document.querySelector('[data-photo-count]');
 
+/** The page must always end in photos or an honest message, never a spinner. */
+const LOAD_TIMEOUT_MS = 8000;
+let settled = false;
+let watchdog = 0;
+
+function settle() {
+  settled = true;
+  if (watchdog) window.clearTimeout(watchdog);
+  watchdog = 0;
+}
+
+function showState(message) {
+  if (!emptyState) return;
+  emptyState.hidden = false;
+  emptyState.textContent = message;
+}
+
 function captionOf(photo) {
   const caption = photo.caption?.[isArabic ? 'ar' : 'en'] || photo.caption?.en || photo.caption?.ar;
   return normalizeCaption(caption) || STRINGS.fallbackCaption;
 }
 
 function renderPhotos(photos) {
+  settle();
   if (!grid) return;
   if (countLabel) countLabel.textContent = photos.length ? STRINGS.countLabel(photos.length) : '';
   if (emptyState) {
@@ -66,10 +84,13 @@ function renderPhotos(photos) {
 }
 
 if (grid) {
-  if (emptyState) {
-    emptyState.hidden = false;
-    emptyState.textContent = STRINGS.loading;
-  }
+  showState(STRINGS.loading);
+  watchdog = window.setTimeout(() => {
+    if (settled) return;
+    settle();
+    showState(STRINGS.loadError);
+  }, LOAD_TIMEOUT_MS);
+
   onSnapshot(
     customerPhotosDocRef,
     (snapshot) => {
@@ -78,10 +99,8 @@ if (grid) {
     },
     (error) => {
       console.error('Customer photos could not be loaded', error);
-      if (emptyState) {
-        emptyState.hidden = false;
-        emptyState.textContent = STRINGS.loadError;
-      }
+      settle();
+      showState(STRINGS.loadError);
     },
   );
 }
