@@ -3034,3 +3034,41 @@ body.nav-open {
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------
+   Phone: the menu card footer and the box promo at the larger text floor.
+   At 0.8rem the price, the photo count and the "View & Order" pill no
+   longer fit on one line inside a half-width card, so the pill takes its
+   own row instead of being squashed into three lines.
+   ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  .dish-foot {
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+  }
+
+  .dish-cta {
+    flex: 1 0 100%;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .dish-meta,
+  .dish-price {
+    white-space: nowrap;
+  }
+
+  .box-promo {
+    gap: 0.6rem;
+  }
+
+  .box-promo__body {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.4rem;
+  }
+
+  .box-promo__cta {
+    white-space: nowrap;
+  }
+}
