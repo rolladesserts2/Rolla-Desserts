@@ -25,6 +25,7 @@ import {
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { watchAuth, getUserProfile } from '../store/auth.js';
 import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
+import { reverseGeocode } from '../core/reverse-geocode.js';
 import { internationalPhoneDigits, orderEligibility } from '../store/settings-utils.js';
 import { storeSettingsReady } from './site-settings.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
@@ -67,8 +68,14 @@ const sendWhatsappBtn = document.getElementById('sendWhatsappBtn');
 const whatsappOrderNote = document.getElementById('whatsappOrderNote');
 const signInNote = document.getElementById('signInNote');
 const useLocationBtn = document.getElementById('useLocationBtn');
+const locationLabel = useLocationBtn?.querySelector('[data-i18n]') || useLocationBtn;
 const locationStatus = document.getElementById('locationStatus');
 const removeLocationBtn = document.getElementById('removeLocationBtn');
+const locationConfirm = document.getElementById('locationConfirm');
+const locationConfirmAddress = document.getElementById('locationConfirmAddress');
+const locationConfirmHint = document.getElementById('locationConfirmHint');
+const locationConfirmYes = document.getElementById('locationConfirmYes');
+const locationConfirmNo = document.getElementById('locationConfirmNo');
 const storeOrderNotice = document.getElementById('storeOrderNotice');
 const reorderCard = document.getElementById('reorderCard');
 const reorderSummary = document.getElementById('reorderSummary');
@@ -84,7 +91,12 @@ let whatsappUrl = '';
 let storeSettings = null;
 let policyReady = false;
 let lastOrder = null;
+// Only a location the customer confirmed with "yes" ever reaches the order.
 let selectedLocation = null;
+let confirmedAddress = '';
+let pendingLocation = null;
+let pendingLookup = null;
+let awaitingLocationConfirm = false;
 let locating = false;
 let locationMessageKey = '';
 let catalogDishes = [];
@@ -127,17 +139,39 @@ function currentDetails() {
 
 function renderLocationState() {
   if (!useLocationBtn || !locationStatus || !removeLocationBtn) return;
-  useLocationBtn.hidden = Boolean(selectedLocation);
+  useLocationBtn.hidden = Boolean(selectedLocation) || awaitingLocationConfirm;
   useLocationBtn.disabled = locating;
-  useLocationBtn.textContent = t(locating ? 'cart.locationLoading' : 'cart.useCurrentLocation');
+  useLocationBtn.setAttribute('aria-busy', locating ? 'true' : 'false');
+  if (locationLabel) {
+    locationLabel.textContent = t(locating ? 'cart.locationLoading' : 'cart.useCurrentLocation');
+  }
   locationStatus.hidden = !selectedLocation && !locationMessageKey;
   locationStatus.textContent = selectedLocation
-    ? t('cart.locationSaved')
+    ? confirmedAddress
+      ? `${t('cart.locationSaved')}: ${confirmedAddress}`
+      : t('cart.locationSaved')
     : locationMessageKey
       ? t(locationMessageKey)
       : '';
   locationStatus.dataset.state = selectedLocation ? 'saved' : locationMessageKey ? 'error' : '';
   removeLocationBtn.hidden = !selectedLocation;
+
+  if (locationConfirm) locationConfirm.hidden = !awaitingLocationConfirm;
+  if (locationConfirmAddress) {
+    locationConfirmAddress.textContent = pendingLookup ? pendingLookup.label : '';
+  }
+  if (locationConfirmHint) {
+    locationConfirmHint.textContent = t(
+      pendingLookup && pendingLookup.ok ? 'cart.locationConfirmHint' : 'cart.locationCoordinatesHint',
+    );
+  }
+  if (locationConfirmYes) locationConfirmYes.disabled = !pendingLocation;
+}
+
+function resetLocationDraft() {
+  pendingLocation = null;
+  pendingLookup = null;
+  awaitingLocationConfirm = false;
 }
 
 function requestLocation() {
@@ -149,19 +183,13 @@ function requestLocation() {
 
   locating = true;
   locationMessageKey = '';
+  resetLocationDraft();
   renderLocationState();
 
   try {
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        locating = false;
-        selectedLocation = normalizeLocation({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-          accuracy: position.coords.accuracy,
-        });
-        locationMessageKey = selectedLocation ? '' : 'cart.locationError';
-        renderLocationState();
+        finishLocationLookup(position);
       },
       (error) => {
         locating = false;
@@ -175,6 +203,74 @@ function requestLocation() {
     locationMessageKey = 'cart.locationError';
     renderLocationState();
   }
+}
+
+/**
+ * The fix is only a draft until the customer reads the address and says yes:
+ * a wrong pin is caught here, not by the delivery guy at the door.
+ */
+async function finishLocationLookup(position) {
+  const location = normalizeLocation({
+    lat: position?.coords?.latitude,
+    lng: position?.coords?.longitude,
+    accuracy: position?.coords?.accuracy,
+  });
+
+  if (!location) {
+    locating = false;
+    locationMessageKey = 'cart.locationError';
+    renderLocationState();
+    return;
+  }
+
+  const lookup = await reverseGeocode({ location, lang });
+  locating = false;
+  pendingLocation = location;
+  pendingLookup = lookup;
+  awaitingLocationConfirm = true;
+  locationMessageKey = '';
+  renderLocationState();
+  updateOrderPolicy();
+  locationConfirm?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function confirmLocation() {
+  if (!pendingLocation) return;
+  selectedLocation = pendingLocation;
+  confirmedAddress = pendingLookup && pendingLookup.ok ? pendingLookup.address.full : '';
+
+  // The written address is what the order carries; the pin rides along with it.
+  const addressField = formEl?.elements?.address;
+  if (addressField && confirmedAddress) addressField.value = confirmedAddress;
+
+  resetLocationDraft();
+  locationMessageKey = '';
+  orderError?.classList.remove('is-visible');
+  renderLocationState();
+  renderReview(currentDetails());
+  updateOrderPolicy();
+  if (!confirmedAddress) addressField?.focus();
+}
+
+function rejectLocation() {
+  resetLocationDraft();
+  selectedLocation = null;
+  confirmedAddress = '';
+  locationMessageKey = 'cart.locationRejected';
+  renderLocationState();
+  renderReview(currentDetails());
+  updateOrderPolicy();
+  formEl?.elements?.address?.focus();
+}
+
+function forgetLocation() {
+  selectedLocation = null;
+  confirmedAddress = '';
+  locationMessageKey = '';
+  resetLocationDraft();
+  renderLocationState();
+  renderReview(currentDetails());
+  updateOrderPolicy();
 }
 
 function renderReview(details) {
@@ -218,15 +314,19 @@ function updateOrderPolicy() {
     ? storeSettings.delivery.areasNote[lang]
     : '';
   const soldOut = soldOutCount > 0;
-  storeOrderNotice.hidden = !closed && !belowMinimum && !soldOut && !note;
-  storeOrderNotice.textContent = closed
-    ? t('cart.storeClosed')
-    : belowMinimum
-      ? t('cart.minimumOrder', { amount: money(policy.minimumOrder) })
-      : soldOut
-        ? t('cart.soldOutNotice')
-        : note;
-  placeBtn.disabled = submitting || !policyReady || closed || belowMinimum || soldOut;
+  const needsLocationConfirm = awaitingLocationConfirm;
+  storeOrderNotice.hidden = !closed && !belowMinimum && !soldOut && !note && !needsLocationConfirm;
+  storeOrderNotice.textContent = needsLocationConfirm
+    ? t('cart.locationConfirmFirst')
+    : closed
+      ? t('cart.storeClosed')
+      : belowMinimum
+        ? t('cart.minimumOrder', { amount: money(policy.minimumOrder) })
+        : soldOut
+          ? t('cart.soldOutNotice')
+          : note;
+  placeBtn.disabled =
+    submitting || !policyReady || closed || belowMinimum || soldOut || needsLocationConfirm;
   placeBtn.hidden = !signedIn;
   if (whatsappLink) whatsappLink.hidden = closed || !signedIn;
 }
@@ -404,12 +504,24 @@ formEl.addEventListener('submit', (event) => {
 
 placeBtn.addEventListener('click', placeOrder);
 useLocationBtn?.addEventListener('click', requestLocation);
-removeLocationBtn?.addEventListener('click', () => {
-  selectedLocation = null;
-  locationMessageKey = '';
-  renderLocationState();
-});
+locationConfirmYes?.addEventListener('click', confirmLocation);
+locationConfirmNo?.addEventListener('click', rejectLocation);
+removeLocationBtn?.addEventListener('click', forgetLocation);
 renderLocationState();
+
+/**
+ * A resolved location is only a draft until the customer answers the address
+ * question, so no order leaves the cart with an unconfirmed pin.
+ */
+function blockUntilLocationConfirmed() {
+  if (!awaitingLocationConfirm) return false;
+  if (orderError) {
+    orderError.textContent = t('cart.locationConfirmFirst');
+    orderError.classList.add('is-visible');
+  }
+  locationConfirm?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return true;
+}
 
 function validate(details) {
   if (!details.fullName || !details.phone || !details.address) {
@@ -428,6 +540,7 @@ async function placeOrder() {
     goToSignIn();
     return;
   }
+  if (blockUntilLocationConfirmed()) return;
   if (!subscribeToCartSnapshot.items.length) return;
   await storeSettingsReady;
   if (!policyReady || !orderEligibility(storeSettings, cartTotal()).allowed || soldOutCount > 0) {
@@ -525,6 +638,7 @@ async function orderViaWhatsApp() {
     goToSignIn();
     return;
   }
+  if (blockUntilLocationConfirmed()) return;
   if (!subscribeToCartSnapshot.items.length) return;
   await storeSettingsReady;
   if (!policyReady || !orderEligibility(storeSettings, cartTotal()).allowed || soldOutCount > 0) {

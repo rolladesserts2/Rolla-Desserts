@@ -167,12 +167,42 @@
                   />
                 </label>
                 <div class="field field--full cart-location">
-                  <button
-                    class="mini-btn cart-location__button"
-                    id="useLocationBtn"
-                    type="button"
-                    data-i18n="cart.useCurrentLocation"
-                  >Use my current location</button>
+                  <button class="cart-location__button" id="useLocationBtn" type="button">
+                    <span class="cart-location__pin" aria-hidden="true">📍</span>
+                    <span class="cart-location__label" data-i18n="cart.useCurrentLocation">Use my current location</span>
+                  </button>
+                  <p class="cart-location__helper" data-i18n="cart.useCurrentLocationHint">
+                    We read your address from the map, then you confirm it before ordering.
+                  </p>
+
+                  <div
+                    id="locationConfirm"
+                    class="cart-location__confirm"
+                    role="group"
+                    aria-live="polite"
+                    hidden
+                  >
+                    <p class="cart-location__question" data-i18n="cart.locationConfirmQuestion">Is this your address?</p>
+                    <p id="locationConfirmAddress" class="cart-location__address"></p>
+                    <p id="locationConfirmHint" class="cart-location__hint" data-i18n="cart.locationConfirmHint">
+                      Tap yes and we fill the address for you. If it is wrong, tap no and type it yourself.
+                    </p>
+                    <div class="cart-location__actions">
+                      <button
+                        id="locationConfirmYes"
+                        class="btn btn-primary btn-sm"
+                        type="button"
+                        data-i18n="cart.locationConfirmYes"
+                      >Yes, this is my address</button>
+                      <button
+                        id="locationConfirmNo"
+                        class="btn btn-ghost btn-sm"
+                        type="button"
+                        data-i18n="cart.locationConfirmNo"
+                      >No, I will type it</button>
+                    </div>
+                  </div>
+
                   <div class="cart-location__feedback" aria-live="polite">
                     <span id="locationStatus" class="cart-location__message" role="status" hidden></span>
                     <button

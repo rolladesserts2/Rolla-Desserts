@@ -233,6 +233,17 @@ const DICT = {
       phone: 'Phone number',
       address: 'Delivery address',
       useCurrentLocation: 'Use my current location',
+      useCurrentLocationHint: 'We read your address from the map, then you confirm it before ordering.',
+      locationConfirmQuestion: 'Is this your address?',
+      locationConfirmHint:
+        'Tap yes and we fill the address for you. If it is wrong, tap no and type it yourself.',
+      locationCoordinatesHint:
+        'We could not read the street name, so these are your coordinates. Tap yes to keep the pin and type the address, or no to start again.',
+      locationConfirmYes: 'Yes, this is my address',
+      locationConfirmNo: 'No, I will type it',
+      locationConfirmFirst: 'Confirm your location above (yes or no) before placing the order.',
+      locationRejected:
+        'No problem. Type the address yourself, or tap the location button to try again.',
       locationLoading: 'Getting location…',
       locationSaved: 'Location saved',
       removeLocation: 'Remove',
@@ -522,6 +533,15 @@ const DICT = {
       phone: 'رقم الهاتف',
       address: 'عنوان التوصيل',
       useCurrentLocation: 'استخدم موقعي الحالي',
+      useCurrentLocationHint: 'هنقرا عنوانك من الخريطة، وانت تأكده قبل ما تطلب.',
+      locationConfirmQuestion: 'هو ده عنوانك؟',
+      locationConfirmHint: 'لو أيوه، هنكتب العنوان في الخانة. لو مش صح، اضغط لأ واكتبه بنفسك.',
+      locationCoordinatesHint:
+        'معرفناش نقرا اسم الشارع، فدي إحداثيات موقعك. اضغط أيوه لو الموقع صح واكتب العنوان، أو لأ تجرب تاني.',
+      locationConfirmYes: 'أيوه، ده عنواني',
+      locationConfirmNo: 'لأ، هكتبه بنفسي',
+      locationConfirmFirst: 'أكد موقعك فوق (أيوه أو لأ) قبل ما ترسل الطلب.',
+      locationRejected: 'تمام، اكتب العنوان بنفسك أو اضغط زرار الموقع تاني.',
       locationLoading: 'جارٍ تحديد الموقع…',
       locationSaved: 'تم حفظ الموقع',
       removeLocation: 'إزالة',

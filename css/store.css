@@ -309,13 +309,105 @@
   line-height: 1.5;
 }
 
+.cart-location {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.85rem;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 1rem;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+/* The location step has to be impossible to miss: it is the button that
+   decides where the order goes. */
 .cart-location__button {
-  justify-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3.4rem;
+  padding: 0.95rem 1.2rem;
+  border: 1px solid rgba(245, 158, 11, 0.75);
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(249, 115, 22, 0.14));
+  color: #fde68a;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -16px rgba(245, 158, 11, 0.85);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.cart-location__button:hover {
+  border-color: #fbbf24;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.42), rgba(249, 115, 22, 0.22));
+  transform: translateY(-1px);
 }
 
 .cart-location__button:disabled {
   cursor: wait;
-  opacity: 0.65;
+  opacity: 0.7;
+  transform: none;
+}
+
+.cart-location__pin {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.cart-location__label {
+  line-height: 1.25;
+}
+
+.cart-location__helper {
+  color: #a1a1aa;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.cart-location__confirm {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.9rem;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.cart-location__confirm[hidden] {
+  display: none;
+}
+
+.cart-location__question {
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.cart-location__address {
+  color: #fde68a;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.cart-location__hint {
+  color: #a1a1aa;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.cart-location__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cart-location__actions .btn {
+  flex: 1 1 8rem;
 }
 
 .cart-location__feedback {
