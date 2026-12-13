@@ -2944,3 +2944,93 @@ body.nav-open {
     min-height: 44px;
   }
 }
+
+/* ------------------------------------------------------------------
+   Real-phone pass (320 to 412 CSS px).
+
+   Two things a real phone showed that the 390px emulator hid: the header's
+   right-hand controls (language pill, cart, menu button) were wider than the
+   screen, so the menu button sat outside the frame; and on the menu page the
+   hero plus the search strip pushed the products so far down that the first
+   screen showed almost nothing.
+   ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  /* Nothing may create a sideways scroll on a phone, whatever the content. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* Header controls fit inside a 320px screen. */
+  .site-header .lang-pill {
+    padding-inline: 0.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+  }
+
+  .site-header .cart-pill,
+  .site-header #navToggle,
+  .site-header .store-nav-toggle {
+    width: 40px;
+    min-width: 40px;
+    padding-inline: 0;
+  }
+
+  .site-header .flex.items-center.gap-2 {
+    gap: 0.4rem;
+  }
+
+  /* Menu page: give the products the first screen back. */
+  #pageHero {
+    padding-block: calc(3.6rem + 0.35rem) 0.65rem;
+  }
+
+  #pageHero p {
+    display: none;
+  }
+
+  #pageHero .eyebrow {
+    font-size: 0.72rem;
+  }
+
+  #pageHero .section-title {
+    margin-top: 0.15rem;
+    font-size: 1.35rem;
+  }
+
+  #pageHero + section {
+    padding-block: 0.55rem;
+  }
+
+  /* Search and sort share one row instead of stacking. */
+  #pageHero + section .flex-col {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  #pageHero + section select {
+    max-width: 46%;
+  }
+
+  #menu {
+    padding-block: 0.5rem 2rem;
+  }
+
+  .box-promo {
+    padding: 0.55rem 0.8rem;
+  }
+
+  .box-promo__text {
+    display: none;
+  }
+}
+
+/* On the narrowest phones the wordmark gives way so the menu button stays
+   on screen; the logo and the accessible name remain. */
+@media (max-width: 400px) {
+  .site-header a[aria-label*='home'] > span,
+  .site-header a[aria-label*='الرئيسية'] > span {
+    display: none;
+  }
+}
