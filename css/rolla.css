@@ -2911,10 +2911,11 @@ body.nav-open {
     line-height: 1.5 !important;
   }
 
-  /* Footer and social: every link is a real tap target. */
+  /* Footer and social: every link is a real tap target. The home footer is a
+     plain <footer> element, so this keys on the link class, not a wrapper. */
+  .footer-link,
   .site-footer .footer-link,
   .site-footer li a,
-  .site-footer a.footer-link {
     display: flex;
     align-items: center;
     min-height: 44px;
