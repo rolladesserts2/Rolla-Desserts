@@ -145,4 +145,6 @@ test('the offers button only exists while an offer is active', () => {
   }
   const page = read('js/pages/menuPage.js');
   assert.match(page, /button\.hidden = !state\.offers\.some\(\(offer\) => isOfferActive\(offer\)\)/);
+  const css = read('css/rolla.css');
+  assert.match(css, /\.menu-offers-btn\[hidden\]\s*\{\s*display:\s*none !important;/, 'a hidden offers button must not render');
 });

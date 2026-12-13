@@ -2653,3 +2653,9 @@ body.nav-open {
   color: transparent;
 }
 .product-stars__count { margin-inline-start: 0.35rem; color: #b9b9c3; font-size: 0.78rem; }
+
+/* A hidden button must really be gone: .btn sets display, which beats [hidden]. */
+.btn[hidden],
+.menu-offers-btn[hidden] {
+  display: none !important;
+}
