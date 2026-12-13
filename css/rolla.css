@@ -2916,6 +2916,7 @@ body.nav-open {
   .footer-link,
   .site-footer .footer-link,
   .site-footer li a,
+  a[href^='tel:'] {
     display: flex;
     align-items: center;
     min-height: 44px;

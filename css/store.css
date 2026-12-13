@@ -1550,3 +1550,10 @@
     min-height: 44px;
   }
 }
+
+@media (max-width: 640px) {
+  .dish-cta,
+  .dish-meta {
+    font-size: 0.8rem !important;
+  }
+}
