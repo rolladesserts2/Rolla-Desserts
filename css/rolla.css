@@ -2550,3 +2550,79 @@ body.nav-open {
   white-space: nowrap;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
+
+/* ------------------------------------------------------------------ */
+/* Cake designer                                                      */
+/* ------------------------------------------------------------------ */
+
+.cake-layout { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+
+@media (min-width: 900px) {
+  .cake-layout { grid-template-columns: 1.1fr 1fr; align-items: start; }
+}
+
+.cake-stage {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.35));
+  padding: 1rem;
+  position: sticky;
+  top: 5rem;
+}
+
+.cake-stage svg { width: 100%; height: auto; display: block; }
+
+.cake-panel {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.1rem;
+}
+
+.cake-group { border: 0; padding: 0; margin: 0 0 1rem; }
+
+.cake-group legend,
+.cake-group .store-label {
+  display: block;
+  font-size: 0.85rem;
+  color: #b9b9c3;
+  margin-bottom: 0.45rem;
+}
+
+.cake-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+.cake-chip {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e9e9ef;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.cake-chip.is-active {
+  border-color: #ff3d6e;
+  background: rgba(255, 61, 110, 0.18);
+  color: #fff;
+}
+
+.cake-swatch {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.cake-swatch.is-active { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 61, 110, 0.45); }
+
+.cake-summary {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.1rem;
+  color: #cfcfd6;
+  font-size: 0.9rem;
+  display: grid;
+  gap: 0.2rem;
+}
