@@ -666,7 +666,7 @@ const en = {
       couponDisable: 'Turn off',
       couponLive: 'Working',
       couponOff: 'Off or expired',
-      couponEmpty: 'No coupon codes yet.',
+      couponsEmpty: 'No coupon codes yet.',
       couponInvalid: 'Fill in the code, the percentage and the expiry date.',
       couponDuplicate: 'This code already exists.',
       couponLimit: 'You have reached the maximum number of coupons.',

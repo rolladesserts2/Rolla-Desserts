@@ -666,7 +666,7 @@ const ar = {
       couponDisable: 'إيقاف',
       couponLive: 'شغال',
       couponOff: 'موقوف أو منتهي',
-      couponEmpty: 'لسه مفيش أكواد خصم.',
+      couponsEmpty: 'لسه مفيش أكواد خصم.',
       couponInvalid: 'اكتب الكود والنسبة وتاريخ الانتهاء.',
       couponDuplicate: 'الكود ده موجود بالفعل.',
       couponLimit: 'وصلت لأقصى عدد من الأكواد.',
