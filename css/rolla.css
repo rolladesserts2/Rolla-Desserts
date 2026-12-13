@@ -2870,7 +2870,7 @@ body.nav-open {
   }
 
   /* The box builder keeps its total and add button on screen. */
-  .box-summary {
+  .store-card.box-summary {
     position: sticky;
     bottom: 0;
     z-index: 30;
