@@ -10,8 +10,6 @@
     'menu-ar.html': { ar: 'menu-ar.html', en: 'menu.html' },
     'available.html': { ar: 'available-ar.html', en: 'available.html' },
     'available-ar.html': { ar: 'available-ar.html', en: 'available.html' },
-    'photos.html': { ar: 'photos-ar.html', en: 'photos.html' },
-    'photos-ar.html': { ar: 'photos-ar.html', en: 'photos.html' },
   };
 
   function isLocale(value) {

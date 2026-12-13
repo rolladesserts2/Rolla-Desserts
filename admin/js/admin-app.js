@@ -26,7 +26,6 @@ import { mountGallery } from './modules/gallery.js';
 import { mountMessages } from './modules/messages.js';
 import { mountActivity } from './modules/activity.js';
 import { mountReviews } from './modules/reviews.js';
-import { mountPhotos } from './modules/photos.js';
 import { mountOrderRequests } from './modules/order-requests.js';
 import { mountAdmins } from './modules/admins.js';
 import { mountOffers } from './modules/offers.js';
@@ -162,7 +161,6 @@ const MODULE_MOUNTS = {
   messages: mountMessages,
   activity: mountActivity,
   reviews: mountReviews,
-  photos: mountPhotos,
   'order-requests': mountOrderRequests,
   admins: mountAdmins,
   offers: mountOffers,
