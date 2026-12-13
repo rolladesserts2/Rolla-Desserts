@@ -2668,3 +2668,31 @@ body.nav-open {
   padding: 0.15rem 0.5rem;
   font-size: 0.72rem;
 }
+
+/* ------------------------------------------------------------------ */
+/* Phone-width footer and header: compact, not four airy bands         */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  footer > div { padding-block: 1.75rem; }
+  footer .grid { grid-template-columns: 1fr 1fr; gap: 1.1rem 1rem; }
+  footer .grid > :first-child,
+  footer .grid > :last-child { grid-column: 1 / -1; }
+  footer .grid h2 { font-size: 0.6rem; letter-spacing: 0.08em; }
+  footer .grid ul { margin-top: 0.45rem; }
+  footer .grid ul > li + li { margin-top: 0.28rem; }
+  footer .grid li,
+  footer .footer-link { font-size: 0.82rem; line-height: 1.35; }
+  footer .grid p { margin-top: 0.45rem; font-size: 0.8rem; line-height: 1.5; }
+  footer .social-btn { width: 2rem; height: 2rem; }
+  footer .grid > div > .mt-5 { margin-top: 0.65rem; }
+  footer > div > div:last-child { margin-top: 1.1rem; padding-top: 0.85rem; gap: 0.4rem; }
+  footer > div > div:last-child > div { gap: 0.9rem; }
+
+  .site-header > div { height: 3.5rem; gap: 0.3rem; padding-inline: 0.7rem; }
+  .site-header .lang-pill { padding-inline: 0.5rem; font-size: 0.72rem; }
+  .site-header .cart-pill { padding-inline: 0.55rem; gap: 0.25rem; font-size: 0.78rem; }
+  .site-header .cart-badge { min-width: 1.15rem; height: 1.15rem; font-size: 0.62rem; }
+  .site-header #navToggle { width: 2.25rem; height: 2.25rem; }
+  .site-header a.btn { padding-inline: 0.65rem; font-size: 0.78rem; }
+}
