@@ -75,7 +75,11 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
       }
       ${
         freshCode
-          ? `<p class="admin-coupons__fresh" role="status">${esc(t('admin.offersPage.couponSavedOnce'))} <strong dir="ltr">${esc(freshCode)}</strong></p>`
+          ? `<div class="admin-coupons__fresh" role="status">
+               <p class="admin-coupons__freshText">${esc(t('admin.offersPage.couponSavedOnce'))}</p>
+               <p class="admin-coupons__freshCode" dir="ltr">${esc(freshCode)}</p>
+               <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-coupon-copy>${esc(t('admin.offersPage.couponCopy'))}</button>
+             </div>`
           : ''
       }
       ${
@@ -85,6 +89,10 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
       }`;
 
     root.querySelector('[data-coupon-form]')?.addEventListener('submit', addCoupon);
+    root.querySelector('[data-coupon-copy]')?.addEventListener('click', copyFreshCode);
+    root.querySelectorAll('[data-coupon-renew]').forEach((button) => {
+      button.addEventListener('click', () => renewCoupon(button.dataset.couponRenew));
+    });
     root.querySelectorAll('[data-coupon-toggle]').forEach((button) => {
       button.addEventListener('click', () => toggleCoupon(button.dataset.couponToggle));
     });
@@ -107,6 +115,9 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
         ${
           canManage
             ? `<div class="admin-coupon-card__actions">
+                 <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-coupon-renew="${esc(coupon.hash)}">${esc(
+                   t('admin.offersPage.couponRenew'),
+                 )}</button>
                  <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-coupon-toggle="${esc(coupon.hash)}">${esc(
                    t(coupon.active ? 'admin.offersPage.couponDisable' : 'admin.offersPage.couponEnable'),
                  )}</button>
@@ -115,6 +126,54 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
             : ''
         }
       </article>`;
+  }
+
+  async function copyFreshCode() {
+    if (!freshCode) return;
+    try {
+      await navigator.clipboard.writeText(freshCode);
+      showToast(t('admin.offersPage.couponCopied'));
+    } catch {
+      showToast(t('admin.offersPage.couponCopyManual'));
+    }
+  }
+
+  /** A fresh random code for a coupon that already exists, shown once. */
+  function randomCode() {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = new Uint8Array(6);
+    const webcrypto = globalThis.crypto;
+    if (webcrypto && typeof webcrypto.getRandomValues === 'function') webcrypto.getRandomValues(bytes);
+    else for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
+    return `ROLLA${Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('')}`;
+  }
+
+  async function renewCoupon(fingerprint) {
+    if (!canManage || busy) return;
+    const entry = coupons.find((coupon) => coupon.hash === fingerprint);
+    if (!entry) return;
+    busy = true;
+    try {
+      if (!salt) salt = createSalt();
+      let code = '';
+      let next = '';
+      for (let attempt = 0; attempt < 5 && !next; attempt += 1) {
+        code = randomCode();
+        next = await hashCode(code, salt, iterations);
+        if (coupons.some((coupon) => coupon.hash === next)) next = '';
+      }
+      if (!next) {
+        showToast(t('admin.offersPage.couponSaveError'), 'error');
+        return;
+      }
+      freshCode = code;
+      await save(coupons.map((coupon) => (coupon.hash === fingerprint ? { ...coupon, hash: next } : coupon)), 'admin.offersPage.couponRenewed');
+    } catch (error) {
+      showToast(`${t('admin.offersPage.couponSaveError')}${error?.code ? ` (${error.code})` : ''}`, 'error');
+    } finally {
+      busy = false;
+      render();
+    }
   }
 
   async function save(next, messageKey) {
@@ -196,6 +255,7 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
   async function removeCoupon(fingerprint) {
     if (!canManage || busy) return;
     if (!window.confirm(t('admin.offersPage.couponDeleteConfirm'))) return;
+    freshCode = '';
     busy = true;
     try {
       await save(
