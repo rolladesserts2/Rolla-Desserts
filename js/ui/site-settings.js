@@ -2,7 +2,8 @@ import {
   DEFAULT_STORE_SETTINGS,
   internationalPhoneDigits,
 } from '../store/settings-utils.js';
-import { loadStoreSettings } from '../store/store-settings.js';
+import { loadSiteCacheVersion, loadStoreSettings } from '../store/store-settings.js';
+import { enforceSiteCache } from '../core/site-cache.js';
 
 const FALLBACK_EMAIL = 'rolladesserts2@gmail.com';
 const FALLBACK_PHONE = '01286273755';
@@ -96,3 +97,8 @@ export const storeSettingsReady = loadStoreSettings().then((settings) => {
   applySettings(settings);
   return settings;
 });
+
+/* The owner can ask every device to drop its cached copy from the dashboard. */
+loadSiteCacheVersion()
+  .then((version) => enforceSiteCache(version))
+  .catch(() => {});

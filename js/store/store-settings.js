@@ -29,6 +29,16 @@ export async function loadCouponSettings() {
   }
 }
 
+/** The cache version the dashboard publishes when the owner clears the site cache. */
+export async function loadSiteCacheVersion() {
+  try {
+    const snapshot = await getDoc(doc(db, 'storeSettings', 'site'));
+    return Number(snapshot.exists() ? snapshot.data()?.cacheVersion : 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
 /** The published bestsellers summary, written by the dashboard. */
 export async function loadBestsellers() {
   try {

@@ -9,6 +9,7 @@ import {
 } from '../../../js/store/settings-utils.js';
 import { t } from '../i18n-admin.js';
 import { errorState, esc, icon, showToast } from '../components/ui.js';
+import { CACHE_VERSION_KEY, clearSiteCaches } from '../../../js/core/site-cache.js';
 import { writeAdminActivity } from './activity-log.js';
 
 const SETTINGS_REF = doc(db, 'storeSettings', 'site');
@@ -111,7 +112,33 @@ function settingsMarkup(settings) {
           <span data-i18n="admin.settingsPage.saveSettings">${esc(t('admin.settingsPage.saveSettings'))}</span>
         </button>
       </div>
-    </form>`;
+    </form>
+    ${cacheSection()}`;
+}
+
+/**
+ * One press clears the cached copy of the whole site on every device. The
+ * version number is written to storeSettings/site, which the storefront already
+ * reads, so no rules change is needed.
+ */
+function cacheSection() {
+  return `
+    <div class="admin-settings admin-cache">
+      <section class="admin-settings__section">
+        <div class="admin-section__head">
+          <h2 class="admin-section__title">
+            ${icon('i-history')} <span data-i18n="admin.settingsPage.cacheTitle">${esc(t('admin.settingsPage.cacheTitle'))}</span>
+          </h2>
+        </div>
+        <div class="admin-settings__grid">
+          <p class="admin-cache__body" data-i18n="admin.settingsPage.cacheBody">${esc(t('admin.settingsPage.cacheBody'))}</p>
+          <button class="admin-btn admin-btn--primary admin-cache__button" type="button" data-cache-clear>
+            <span data-i18n="admin.settingsPage.cacheButton">${esc(t('admin.settingsPage.cacheButton'))}</span>
+          </button>
+          <p class="admin-alert admin-settings__success admin-cache__status" data-cache-status hidden role="status"></p>
+        </div>
+      </section>
+    </div>`;
 }
 
 function inputValue(form, name) {
@@ -198,6 +225,7 @@ export function mountSettings(root, { user } = {}) {
       root.innerHTML = settingsMarkup(savedSettings);
       form = root.querySelector('[data-settings-form]');
       bindForm();
+      bindCache();
     } catch (error) {
       if (!destroyed) renderError(error);
     } finally {
@@ -225,6 +253,57 @@ export function mountSettings(root, { user } = {}) {
       setDirty(JSON.stringify(collectSettings(form)) !== JSON.stringify(savedSettings));
     });
     form.addEventListener('submit', save);
+  }
+
+  function bindCache() {
+    const button = root.querySelector('[data-cache-clear]');
+    const status = root.querySelector('[data-cache-status]');
+    if (!button) return;
+
+    button.addEventListener('click', async () => {
+      if (!window.confirm(t('admin.settingsPage.cacheConfirm'))) return;
+      button.disabled = true;
+      try {
+        const version = Date.now();
+        await setDoc(
+          SETTINGS_REF,
+          {
+            cacheVersion: version,
+            cacheClearedAt: serverTimestamp(),
+            cacheClearedBy: user?.uid || null,
+          },
+          { merge: true },
+        );
+        try {
+          localStorage.setItem(CACHE_VERSION_KEY, String(version));
+        } catch {
+          /* a private-mode browser can refuse storage; the write above still counts */
+        }
+        await clearSiteCaches();
+        if (status) {
+          status.textContent = t('admin.settingsPage.cacheDone');
+          status.hidden = false;
+        }
+        showToast(t('admin.settingsPage.cacheDone'), 'success');
+        try {
+          await writeAdminActivity({
+            user,
+            type: 'settings.cacheCleared',
+            targetId: 'site',
+            description: t('admin.activityPage.cacheClearedDescription'),
+          });
+        } catch {
+          /* the purge already went through */
+        }
+      } catch (error) {
+        if (status) {
+          status.textContent = `${t('admin.settingsPage.cacheError')}${error?.code ? ` (${error.code})` : ''}`;
+          status.hidden = false;
+        }
+      } finally {
+        button.disabled = false;
+      }
+    });
   }
 
   async function save(event) {

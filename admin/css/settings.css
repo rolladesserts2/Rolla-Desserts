@@ -122,3 +122,25 @@
     padding-bottom: 0;
   }
 }
+
+.admin-cache {
+  margin-top: 1rem;
+}
+
+.admin-cache__body {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--a-muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.admin-cache__button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.admin-cache__status {
+  grid-column: 1 / -1;
+  margin: 0;
+}

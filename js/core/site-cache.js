@@ -1,0 +1,117 @@
+/**
+ * ROLLA DESSERTS — site-wide cache purge.
+ *
+ * The owner presses "مسح كاش الموقع" in the dashboard. That writes one number
+ * (cacheVersion) on storeSettings/site. Every device reads that number on the
+ * next page it opens; when it is newer than the number the device last saw, the
+ * device throws away the cached copy of the whole site (service worker, cached
+ * pages, photos, styles and scripts) and reloads once so what it shows is the
+ * current version.
+ *
+ * Nothing here needs a Firestore rules change: storeSettings/site is already
+ * readable by everyone and writable by the owner, and the version is just one
+ * more field on that document.
+ */
+
+export const CACHE_VERSION_KEY = 'rolla.siteCacheVersion';
+export const PURGE_MARK_KEY = 'rolla.siteCachePurge';
+export const FRESH_PARAM = 'fresh';
+
+/** A version is a positive whole number of milliseconds. Anything else is 0. */
+export function normalizeVersion(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? Math.floor(number) : 0;
+}
+
+/**
+ * True when the site published a version newer than the one this device has
+ * already loaded. A device with no stored version is brand new: it is recording
+ * its first version, not purging anything.
+ */
+export function shouldPurge(storedVersion, serverVersion) {
+  const stored = normalizeVersion(storedVersion);
+  const server = normalizeVersion(serverVersion);
+  if (!server || !stored) return false;
+  return server > stored;
+}
+
+/** The page URL to reload with, carrying the version so the HTML is fetched fresh. */
+export function freshUrl(href, version) {
+  const url = new URL(href);
+  url.searchParams.set(FRESH_PARAM, String(normalizeVersion(version) || Date.now()));
+  return url.href;
+}
+
+/**
+ * Drop every cache this origin holds and stop any service worker that would
+ * serve the old copy back. Scripts and styles are also refetched with the HTTP
+ * cache bypassed, so the next load picks up the current files.
+ */
+export async function clearSiteCaches(scope = globalThis) {
+  const removed = [];
+
+  const container = scope.caches;
+  if (container && typeof container.keys === 'function') {
+    const keys = await container.keys().catch(() => []);
+    await Promise.all(
+      keys.map((key) => container.delete(key).then(() => removed.push(key)).catch(() => {})),
+    );
+  }
+
+  const registrations = scope.navigator?.serviceWorker?.getRegistrations;
+  if (typeof registrations === 'function') {
+    const workers = await scope.navigator.serviceWorker.getRegistrations().catch(() => []);
+    await Promise.all(workers.map((worker) => worker.unregister().catch(() => false)));
+  }
+
+  const documentRef = scope.document;
+  const origin = scope.location?.origin;
+  if (documentRef?.querySelectorAll && origin && typeof scope.fetch === 'function') {
+    const urls = new Set();
+    documentRef.querySelectorAll('link[rel="stylesheet"][href], script[src]').forEach((node) => {
+      const value = node.href || node.src;
+      try {
+        if (value && new URL(value, scope.location.href).origin === origin) urls.add(value);
+      } catch {
+        /* an unreadable URL is simply skipped */
+      }
+    });
+    await Promise.all(
+      [...urls].map((url) => scope.fetch(url, { cache: 'reload' }).catch(() => null)),
+    );
+  }
+
+  return removed;
+}
+
+/**
+ * Compare the published version with the one this device holds and purge when
+ * the site has moved on. Returns what it did, which is what the tests check.
+ */
+export async function enforceSiteCache(version, scope = globalThis) {
+  const server = normalizeVersion(version);
+  if (!server) return 'no-version';
+
+  const storage = scope.localStorage;
+  const session = scope.sessionStorage;
+
+  try {
+    const stored = normalizeVersion(storage?.getItem(CACHE_VERSION_KEY));
+    if (!stored) {
+      storage?.setItem(CACHE_VERSION_KEY, String(server));
+      return 'recorded';
+    }
+    if (server <= stored) return 'current';
+    if (session?.getItem(PURGE_MARK_KEY) === String(server)) return 'already-purged';
+
+    storage?.setItem(CACHE_VERSION_KEY, String(server));
+    session?.setItem(PURGE_MARK_KEY, String(server));
+    await clearSiteCaches(scope);
+    if (typeof scope.location?.replace === 'function') {
+      scope.location.replace(freshUrl(scope.location.href, server));
+    }
+    return 'purged';
+  } catch {
+    return 'error';
+  }
+}
