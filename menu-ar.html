@@ -109,8 +109,12 @@
         </div>
       </div>
 
-      <div id="mobileNav" class="hidden border-t border-line bg-ink/95 px-4 pb-5 pt-4 lg:hidden">
-        <nav class="flex flex-col gap-1" aria-label="قائمة الجوال">
+      <div id="mobileNav" class="mobile-nav hidden lg:hidden">
+        <div class="mobile-nav__head">
+          <span class="mobile-nav__title">القائمة</span>
+          <button type="button" class="mobile-nav__close" data-nav-close aria-label="إغلاق القائمة">✕</button>
+        </div>
+        <nav class="mobile-nav__list" aria-label="قائمة الجوال">
           <a href="index.html" class="nav-link">الرئيسية</a>
           <a href="menu-ar.html" class="nav-link is-active">القائمة</a>
           <a href="available-ar.html" class="nav-link">متاح الآن</a>
@@ -120,7 +124,7 @@
           <a href="account.html" class="nav-link">حسابي</a>
           <a href="admin/index.html" class="nav-link" data-owner-dashboard hidden>لوحة الإدارة</a>
         </nav>
-        <div class="mt-4 grid grid-cols-2 gap-2">
+        <div class="mobile-nav__actions">
           <a href="cart.html" class="btn btn-primary btn-sm">اطلب الآن</a>
           <a href="menu.html" class="btn btn-ghost btn-sm" hreflang="en" lang="en">English</a>
         </div>

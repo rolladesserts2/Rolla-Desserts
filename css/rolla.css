@@ -2395,3 +2395,110 @@ select.input {
     padding: 0.55rem;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Mobile navigation drawer — solid panel, even tap targets, clear close
+   -------------------------------------------------------------------------- */
+.mobile-nav {
+  position: fixed;
+  inset: 4rem 0 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: #0a0a0c;
+  border-top: 1px solid var(--line);
+  padding: 0.75rem 1rem 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-nav.hidden {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .mobile-nav {
+    display: none;
+  }
+}
+
+.mobile-nav__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.1rem 0.15rem 0.6rem;
+}
+
+.mobile-nav__title {
+  color: #a1a1aa;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+[dir="rtl"] .mobile-nav__title {
+  letter-spacing: 0.04em;
+}
+
+.mobile-nav__close {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #141418;
+  color: #fafafa;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mobile-nav__close:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.mobile-nav__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-nav__list .nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.8rem;
+  color: #e4e4e7;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mobile-nav__list .nav-link:last-child {
+  border-bottom: 0;
+}
+
+.mobile-nav__list .nav-link.is-active {
+  background: rgba(225, 29, 72, 0.16);
+  color: #fff;
+  font-weight: 800;
+}
+
+.mobile-nav__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.mobile-nav__actions .btn {
+  width: 100%;
+}
+
+body.nav-open {
+  overflow: hidden;
+}

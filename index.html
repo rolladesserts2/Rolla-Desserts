@@ -153,8 +153,12 @@
         </div>
       </div>
 
-      <div id="mobileNav" class="hidden border-t border-line bg-ink/95 px-4 pb-5 pt-4 lg:hidden">
-        <nav class="flex flex-col gap-1" aria-label="Mobile">
+      <div id="mobileNav" class="mobile-nav hidden lg:hidden">
+        <div class="mobile-nav__head">
+          <span class="mobile-nav__title">Menu</span>
+          <button type="button" class="mobile-nav__close" data-nav-close aria-label="Close menu">✕</button>
+        </div>
+        <nav class="mobile-nav__list" aria-label="Mobile">
           <a href="index.html" class="nav-link">Home</a>
           <a href="menu.html" class="nav-link">Menu</a>
           <a href="#chefs-work" class="nav-link">Chef's Work</a>
@@ -165,7 +169,7 @@
           <a href="account.html" class="nav-link">Account</a>
           <a href="admin/index.html" class="nav-link" data-owner-dashboard hidden>Dashboard</a>
         </nav>
-        <div class="mt-4 grid grid-cols-2 gap-2">
+        <div class="mobile-nav__actions">
           <a href="cart.html" class="btn btn-primary btn-sm">Order Now</a>
           <a href="ar.html" class="btn btn-ghost btn-sm" hreflang="ar" lang="ar">العربية</a>
         </div>
@@ -183,7 +187,7 @@
             <div>
               <span class="eyebrow reveal">🍥 Hand-rolled desserts · Alexandria, Egypt</span>
               <h1 class="hero-title font-display reveal mt-5" style="--d: 80ms">
-                Sweet Rolls,<br />
+                Sweet Rolls<br />
                 <span class="text-gradient">Crafted Cravings</span>
               </h1>
               <p class="reveal mt-3 max-w-xl text-sm leading-relaxed text-zinc-400" style="--d: 180ms">

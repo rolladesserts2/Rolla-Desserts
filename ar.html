@@ -28,7 +28,7 @@
     <meta property="og:locale" content="ar_EG" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content="https://rolladesserts2.github.io/Rolla-Desserts/ar.html" />
-    <meta property="og:title" content="رولا ديزرتس — رول حلو ولحظات لا تُنسى" />
+    <meta property="og:title" content="رولا ديزرتس — رول حلو، لحظات لا تُنسى" />
     <meta
       property="og:description"
       content="رولا ديزرتس — حلويات محضّرة يدويًا في الإسكندرية، مصر. اطلب أونلاين وفريقنا يؤكد التوصيل معك."
@@ -40,7 +40,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="رولات رولا ديزرتس المحضّرة يدويًا" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="رولا ديزرتس — رول حلو ولحظات لا تُنسى" />
+    <meta name="twitter:title" content="رولا ديزرتس — رول حلو، لحظات لا تُنسى" />
     <meta
       name="twitter:description"
       content="رولا ديزرتس — حلويات محضّرة يدويًا في الإسكندرية، مصر. اطلب أونلاين وفريقنا يؤكد التوصيل معك."
@@ -153,8 +153,12 @@
         </div>
       </div>
 
-      <div id="mobileNav" class="hidden border-t border-line bg-ink/95 px-4 pb-5 pt-4 lg:hidden">
-        <nav class="flex flex-col gap-1" aria-label="قائمة الجوال">
+      <div id="mobileNav" class="mobile-nav hidden lg:hidden">
+        <div class="mobile-nav__head">
+          <span class="mobile-nav__title">القائمة</span>
+          <button type="button" class="mobile-nav__close" data-nav-close aria-label="إغلاق القائمة">✕</button>
+        </div>
+        <nav class="mobile-nav__list" aria-label="قائمة الجوال">
           <a href="index.html" class="nav-link">الرئيسية</a>
           <a href="menu-ar.html" class="nav-link">القائمة</a>
           <a href="#chefs-work" class="nav-link">أعمال الشيف</a>
@@ -165,7 +169,7 @@
           <a href="account.html" class="nav-link">حسابي</a>
           <a href="admin/index.html" class="nav-link" data-owner-dashboard hidden>لوحة الإدارة</a>
         </nav>
-        <div class="mt-4 grid grid-cols-2 gap-2">
+        <div class="mobile-nav__actions">
           <a href="cart.html" class="btn btn-primary btn-sm">اطلب الآن</a>
           <a href="index.html" class="btn btn-ghost btn-sm" hreflang="en" lang="en">English</a>
         </div>
@@ -184,7 +188,7 @@
               <span class="eyebrow reveal">🍥 رولات محضّرة يدويًا · الإسكندرية، مصر</span>
               <h1 class="hero-title font-display reveal mt-5" style="--d: 80ms">
                 رول حلو<br />
-                <span class="text-gradient">ولحظات لا تُنسى</span>
+                <span class="text-gradient">لحظات لا تُنسى</span>
               </h1>
               <p class="reveal mt-3 max-w-xl text-sm leading-relaxed text-zinc-400" style="--d: 180ms">
                 لأن كل احتفال يستحق شيئًا حلوًا

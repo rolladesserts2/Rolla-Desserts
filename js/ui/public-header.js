@@ -28,6 +28,10 @@ if (toggle && mobileNav) {
     if (event.target.closest('a[href]')) closeMobileNav();
   });
 
+  mobileNav.querySelectorAll('[data-nav-close]').forEach((button) => {
+    button.addEventListener('click', () => closeMobileNav({ restoreFocus: true }));
+  });
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeMobileNav({ restoreFocus: true });
   });
