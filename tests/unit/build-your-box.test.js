@@ -106,16 +106,33 @@ test('the finished box maps to cart lines with the live product and its quantity
 });
 
 /* --------------------------------------------------------------------------
-   The box pages are removed: only the shared core stays, unreachable
+   The pages exist, speak both languages, and are reachable
    -------------------------------------------------------------------------- */
 
 const read = (file) => readFileSync(fileURLToPath(new URL(`../../${file}`, import.meta.url)), 'utf8');
 
-test('the box builder has no page and no link into it any more', () => {
-  assert.equal(existsSync(fileURLToPath(new URL('../../box.html', import.meta.url))), false);
-  assert.equal(existsSync(fileURLToPath(new URL('../../box-ar.html', import.meta.url))), false);
-  for (const file of ['index.html', 'ar.html', 'menu.html', 'menu-ar.html', 'available.html', 'available-ar.html']) {
-    assert.doesNotMatch(read(file), /box(-ar)?\.html/, `${file} must not link to the box builder`);
+test('both box pages exist in the site style and link to each other', () => {
+  for (const [file, other, dir] of [
+    ['box.html', 'box-ar.html', 'ltr'],
+    ['box-ar.html', 'box.html', 'rtl'],
+  ]) {
+    assert.ok(existsSync(fileURLToPath(new URL(`../../${file}`, import.meta.url))), `${file} is missing`);
+    const html = read(file);
+    assert.match(html, new RegExp(`<html lang="(?:en|ar)" dir="${dir}"`));
+    assert.match(html, /css\/store\.css/);
+    assert.match(html, /js\/pages\/boxPage\.js/);
+    assert.match(html, new RegExp(`href="${other}"`));
+    for (const id of ['boxBudget', 'boxChips', 'boxPeople', 'boxList', 'boxTotal', 'boxAdd']) {
+      assert.match(html, new RegExp(`id="${id}"`), `${file} is missing #${id}`);
+    }
   }
-  assert.doesNotMatch(read('menu-ar.html'), /box-promo/);
+});
+
+test('the menu and the main navigation lead into the box builder', () => {
+  assert.match(read('menu.html'), /href="box\.html"/);
+  assert.match(read('menu-ar.html'), /href="box-ar\.html"/);
+  assert.match(read('menu-ar.html'), /class="box-promo" href="box-ar\.html"/);
+  for (const file of ['index.html', 'ar.html', 'menu.html', 'menu-ar.html', 'available.html', 'available-ar.html']) {
+    assert.match(read(file), /href="box(-ar)?\.html"/, `${file} does not link to the box page`);
+  }
 });
