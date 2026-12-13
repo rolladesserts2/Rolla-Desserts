@@ -81,6 +81,38 @@ function statusClass(status) {
   return 'badge';
 }
 
+/** The device-order labels live here, so a cached dictionary cannot blank them. */
+const DEVICE_COPY = {
+  ar: {
+    ordersSub: 'الطلبات اللي بتتعمل من المتصفح ده بتتحفظ على الجهاز نفسه. لو مسحت بيانات المتصفح، القايمة دي بتتمسح معاها.',
+    noOrders: 'لسه مفيش طلبات على الجهاز ده',
+    noOrdersText: 'أول طلب تعمله من المتصفح ده هيظهر هنا بالأصناف والإجمالي.',
+    statusAt: 'محفوظ على الجهاز',
+    reorder: 'اطلب تاني',
+    reorderPartial: 'اتضاف {count} صنف، و{missing} مش متاحين دلوقتي.',
+    reorderUnavailable: 'الأصناف دي مش متاحة دلوقتي.',
+  },
+  en: {
+    ordersSub: 'Orders placed from this browser are saved on this device. Clearing your browser data removes this list.',
+    noOrders: 'No orders on this device yet',
+    noOrdersText: 'The first order you place from this browser will show up here with its items and total.',
+    statusAt: 'Saved on this device',
+    reorder: 'Order again',
+    reorderPartial: 'Added {count}; {missing} are unavailable right now.',
+    reorderUnavailable: 'Those items are unavailable right now.',
+  },
+};
+const copy = DEVICE_COPY[lang === 'ar' ? 'ar' : 'en'];
+
+function paintDeviceCopy() {
+  const sub = document.querySelector('[data-i18n="account.ordersSub"]');
+  if (sub) sub.textContent = copy.ordersSub;
+  const emptyTitle = document.querySelector('[data-i18n="account.noOrders"]');
+  if (emptyTitle) emptyTitle.textContent = copy.noOrders;
+  const emptyText = document.querySelector('[data-i18n="account.noOrdersText"]');
+  if (emptyText) emptyText.textContent = copy.noOrdersText;
+}
+
 function orderItemText(order) {
   const items = Array.isArray(order.items) ? order.items : [];
   return items
@@ -93,6 +125,7 @@ function orderItemText(order) {
 
 /** The orders this browser placed. Nothing here is read from the server. */
 function renderHistory() {
+  paintDeviceCopy();
   const orders = readOrderHistory();
   ordersLoading.hidden = true;
   ordersError.classList.remove('is-visible');
@@ -110,7 +143,7 @@ function renderHistory() {
         <article class="order-card">
           <div class="order-card__head">
             <span class="order-card__ref">${escapeHtml(order.reference || '—')}</span>
-            <span class="badge">${escapeHtml(t('account.statusAt'))}</span>
+            <span class="badge">${escapeHtml(copy.statusAt)}</span>
           </div>
           <div class="order-card__date">${escapeHtml(formatOrderDate(order.at, lang))}</div>
           <div class="order-card__items">${orderItemText(order) || '—'}</div>
@@ -118,7 +151,7 @@ function renderHistory() {
             <span class="order-card__total">${money(order.total)}</span>
             <button type="button" class="btn btn-ghost btn-sm" data-reorder="${escapeHtml(
               order.reference || '',
-            )}">${escapeHtml(t('account.reorder'))}</button>
+            )}">${escapeHtml(copy.reorder)}</button>
           </div>
         </article>`,
     )
@@ -132,14 +165,14 @@ function reorderFromHistory(reference) {
   if (!order) return;
   const { items, unavailable } = reorderLines(order, catalogDishes);
   if (!items.length) {
-    ordersError.textContent = t('account.reorderUnavailable');
+    ordersError.textContent = copy.reorderUnavailable;
     ordersError.classList.add('is-visible');
     return;
   }
   items.forEach((item) => addToCart(item, item.quantity));
   ordersError.classList.remove('is-visible');
   if (unavailable > 0) {
-    ordersError.textContent = t('account.reorderPartial')
+    ordersError.textContent = copy.reorderPartial
       .split('{count}')
       .join(String(items.length))
       .split('{missing}')
