@@ -2874,6 +2874,16 @@ body.nav-open {
     position: sticky;
     bottom: 0;
     z-index: 30;
+    padding: 0.65rem 0.8rem;
     box-shadow: 0 -14px 28px rgb(0 0 0 / 0.6);
+  }
+
+  .store-card.box-summary .store-hint,
+  .store-card.box-summary .box-summary__row--muted {
+    display: none;
+  }
+
+  .store-card.box-summary #boxAdd {
+    margin-top: 0.5rem;
   }
 }
