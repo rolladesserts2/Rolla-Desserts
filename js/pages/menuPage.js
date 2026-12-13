@@ -21,10 +21,8 @@ import { subscribePublicCatalog } from '../store/catalog.js';
 import { renderDishCards } from '../ui/render.js';
 import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
-import { initProductMotion } from '../ui/productMotion.js';
 import { mountShareButton } from '../ui/shareProduct.js';
 import { starsMarkup } from '../core/rating.js';
-import { nextPhotoIndex } from '../core/motion.js';
 import { enablePhotoSwipe } from '../ui/photo-swipe.js';
 import { bestProductOffer, isOfferActive, offerDiscount } from '../core/offers.js';
 import { isSoldOut } from '../core/available-products.js';
@@ -295,22 +293,6 @@ function renderGrid() {
   });
 }
 
-/** Tilt turns the photos of the open product; shake offers a random one. */
-function startProductMotion() {
-  initProductMotion({
-    lang,
-    onTilt: (direction) => {
-      if (!modal || modal.getAttribute('aria-hidden') !== 'false' || modalImages.length < 2) return;
-      switchPhoto(nextPhotoIndex(state.modalPhoto, direction, modalImages.length));
-    },
-    onShake: () => {
-      const pool = products.filter((dish) => dish && dish.available !== false);
-      if (!pool.length) return;
-      openModal(pool[Math.floor(Math.random() * pool.length)]);
-    },
-  });
-}
-
 function openModal(dish) {
   if (modal) {
     mountShareButton(modal, () => state.modalDish, {
@@ -534,5 +516,3 @@ loadBestsellers().then((list) => {
   state.bestsellers = list;
   renderGrid();
 });
-
-startProductMotion();

@@ -42,16 +42,14 @@ test('only a hard change counts as a shake, and not twice in a row', () => {
 
 const read = (file) => readFileSync(fileURLToPath(new URL(`../../${file}`, import.meta.url)), 'utf8');
 
-test('the menu wires tilt and shake without touching the swipe', () => {
+test('the menu no longer hooks motion up, and the swipe still works', () => {
   const page = read('js/pages/menuPage.js');
-  assert.match(page, /initProductMotion\(\{/);
-  assert.match(page, /switchPhoto\(nextPhotoIndex/);
-  assert.match(page, /dish\.available !== false/);
+  assert.doesNotMatch(page, /initProductMotion/);
   assert.match(page, /stepPhotoIndex\(state\.modalPhoto, step/);
   const ui = read('js/ui/productMotion.js');
   assert.match(ui, /requestPermission/);
   assert.match(ui, /DeviceMotionEvent/);
   for (const file of ['menu.html', 'menu-ar.html']) {
-    assert.match(read(file), /data-motion-hint hidden/, `${file} keeps the hint silent by default`);
+    assert.doesNotMatch(read(file), /data-motion-hint/, `${file} no longer offers the motion pill`);
   }
 });

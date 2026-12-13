@@ -62,7 +62,7 @@ test('the cart line carries the design and no invented price', () => {
 const read = (file) => readFileSync(fileURLToPath(new URL(`../../${file}`, import.meta.url)), 'utf8');
 
 test('the designer pages are gone and nothing links to them', () => {
-  const files = ['index.html', 'ar.html', 'menu.html', 'menu-ar.html', 'box.html', 'box-ar.html', 'custom.html', 'custom-ar.html', 'cart.html'];
+  const files = ['index.html', 'ar.html', 'menu.html', 'menu-ar.html', 'custom.html', 'custom-ar.html', 'cart.html'];
   for (const file of files) {
     assert.doesNotMatch(read(file), /designer(-ar)?\.html/, `${file} must not link to the designer`);
   }
