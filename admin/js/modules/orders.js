@@ -3,6 +3,8 @@ import {
   arrayUnion,
   collection,
   doc,
+  getDoc,
+  setDoc,
   onSnapshot,
   orderBy,
   query,
@@ -20,6 +22,7 @@ import {
   toMillis,
 } from '../i18n-admin.js';
 import { identityOf } from '../auth-guard.js';
+import { rankBestsellers, sameBestsellers } from '../../../js/core/bestsellers.js';
 import { writeAdminActivity } from './activity-log.js';
 import { emptyState, errorState, esc, icon, openDialog, showToast } from '../components/ui.js';
 import { googleMapsUrl, normalizeLocation } from '../../../js/store/location.js';
@@ -149,10 +152,27 @@ export function mountOrders(container, ctx = {}) {
   let selectedOrderId = null;
   let destroyed = false;
   const changingOrders = new Set();
+  let bestsellersChecked = false;
   const user = ctx.user || null;
   const actorId = user?.uid || '';
   const actorName =
     String(ctx.profile?.fullName || user?.displayName || '').trim() || identityOf(user);
+
+  /** Keeps the published bestsellers summary in step with the real orders. */
+  async function syncBestsellers(list) {
+    if (bestsellersChecked) return;
+    bestsellersChecked = true;
+    try {
+      const settingsRef = doc(db, 'storeSettings', 'site');
+      const snapshot = await getDoc(settingsRef);
+      const stored = snapshot.exists() ? snapshot.data()?.bestsellers : null;
+      const next = rankBestsellers(list);
+      if (sameBestsellers(stored, next)) return;
+      await setDoc(settingsRef, { bestsellers: next, bestsellersUpdatedAt: serverTimestamp() }, { merge: true });
+    } catch (error) {
+      console.warn('Bestsellers could not be summarised', error);
+    }
+  }
 
   function updateNewCount() {
     ctx.onNewCount?.(listenerError ? 0 : newOrdersCount(orders));
@@ -175,6 +195,7 @@ export function mountOrders(container, ctx = {}) {
         listenerError = null;
         updateNewCount();
         render();
+        syncBestsellers(orders);
       },
       (error) => {
         if (destroyed) return;

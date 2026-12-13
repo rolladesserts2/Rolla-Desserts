@@ -3,6 +3,7 @@ import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-
 import { db } from './firebase.js';
 import { normalizeStoreSettings } from './settings-utils.js';
 import { couponStoreFromSettings } from '../core/coupons.js';
+import { normalizeBestsellers } from '../core/bestsellers.js';
 
 export async function loadStoreSettings() {
   try {
@@ -25,5 +26,15 @@ export async function loadCouponSettings() {
     return couponStoreFromSettings(snapshot.exists() ? snapshot.data() : null);
   } catch {
     return couponStoreFromSettings(null);
+  }
+}
+
+/** The published bestsellers summary, written by the dashboard. */
+export async function loadBestsellers() {
+  try {
+    const snapshot = await getDoc(doc(db, 'storeSettings', 'site'));
+    return snapshot.exists() ? normalizeBestsellers(snapshot.data()?.bestsellers) : [];
+  } catch {
+    return [];
   }
 }

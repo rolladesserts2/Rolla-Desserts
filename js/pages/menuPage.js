@@ -6,6 +6,7 @@
  */
 
 import { initI18n, getLang } from '../store/i18n.js';
+import { loadBestsellers } from '../store/store-settings.js';
 import { getMenuEmptyState } from '../core/menu-empty-state.js';
 import {
   getAllProducts,
@@ -63,6 +64,7 @@ let state = {
   modalQty: 1,
   modalPhoto: 0,
   offers: [],
+  bestsellers: [],
 };
 
 const ui = {
@@ -276,6 +278,7 @@ function renderGrid() {
     currency,
     categories: getCategories(),
     offers: state.offers,
+    bestsellers: state.bestsellers,
     ui: state.ui,
   });
 
@@ -494,3 +497,7 @@ export function initMenuPage() {
     init();
   }
 }
+loadBestsellers().then((list) => {
+  state.bestsellers = list;
+  renderGrid();
+});

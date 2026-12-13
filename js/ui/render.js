@@ -1,6 +1,7 @@
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 import { isSoldOut } from '../core/available-products.js';
 import { photoCountLabel, productImageCount, resolveImageSrc } from '../core/product-gallery.js';
+import { bestsellerRanks } from '../core/bestsellers.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
 
@@ -19,7 +20,9 @@ function localized(value, lang) {
 }
 
 export function renderDishCards(dishes, container, options = {}) {
-  const { lang = 'en', currency = 'EGP', categories = [], offers = [], ui = {} } = options;
+  const { lang = 'en', currency = 'EGP', categories = [], offers = [], bestsellers = [], ui = {} } = options;
+  const ranks = bestsellerRanks(bestsellers);
+  const bestsellerLabel = ui.bestseller || (lang === 'ar' ? 'الأكثر مبيعًا' : 'Bestseller');
   const soldOutLabel = ui.soldOut || (lang === 'ar' ? 'خلصان' : 'Sold out');
 
   container.innerHTML = dishes.map((dish, index) => {
@@ -34,6 +37,7 @@ export function renderDishCards(dishes, container, options = {}) {
     const photoCount = productImageCount(dish);
     const photoMeta = photoCount ? photoCountLabel(photoCount, lang) : '';
     const soldOut = isSoldOut(dish);
+    const rank = ranks.get(String(dish.id));
     const price = offer
       ? `<span class="dish-price dish-price--offer"><del>${escapeHtml(dish.price + ' ' + currency)}</del><strong>${escapeHtml(discountedPrice + ' ' + currency)}</strong></span>`
       : `<span class="dish-price">${escapeHtml(dish.price + ' ' + currency)}</span>`;
@@ -44,6 +48,7 @@ export function renderDishCards(dishes, container, options = {}) {
         '<span class="dish-media">' +
           '<img src="' + escapeHtml(resolveImageSrc(dish.img || FALLBACK_IMAGE)) + '" alt="' + escapeHtml(name) + '" loading="lazy" decoding="async" width="400" height="300" />' +
           '<span class="dish-badge" aria-hidden="true">' + escapeHtml(category?.emoji || '🍰') + '</span>' +
+          (rank ? '<span class="dish-bestseller">#' + rank + ' ' + escapeHtml(bestsellerLabel) + '</span>' : '') +
           price +
           (soldOut
             ? '<span class="dish-stock dish-stock--out">' + escapeHtml(soldOutLabel) + '</span>'
