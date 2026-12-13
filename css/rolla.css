@@ -2509,3 +2509,27 @@ select.input {
 body.nav-open {
   overflow: hidden;
 }
+
+/* Bestseller badge: only the top three products carry it. */
+.dish-bestseller {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 3;
+  padding: 0.26rem 0.6rem;
+  border-radius: 999px;
+  background: #e8b93b;
+  color: #201501;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* With a bestseller badge in the corner, the category chip moves out of its way. */
+.dish-media:has(.dish-bestseller) .dish-badge {
+  top: auto;
+  bottom: 0.75rem;
+  inset-inline-start: 0.75rem;
+}

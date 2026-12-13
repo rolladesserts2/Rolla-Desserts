@@ -1445,19 +1445,3 @@
 .cart-coupon[hidden] {
   display: none !important;
 }
-
-/* Bestseller badge: only the top three products carry it. */
-.dish-bestseller {
-  position: absolute;
-  top: 0.7rem;
-  inset-inline-start: 0.7rem;
-  z-index: 2;
-  padding: 0.28rem 0.6rem;
-  border-radius: 999px;
-  background: #e8b93b;
-  color: #201501;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-}
