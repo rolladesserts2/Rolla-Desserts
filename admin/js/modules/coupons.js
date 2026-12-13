@@ -141,7 +141,7 @@ export function mountCouponsSection(root, { canManage = false } = {}) {
   /** A fresh random code for a coupon that already exists, shown once. */
   function randomCode() {
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const bytes = new Uint8Array(6);
+    const bytes = new Uint8Array(10);
     const webcrypto = globalThis.crypto;
     if (webcrypto && typeof webcrypto.getRandomValues === 'function') webcrypto.getRandomValues(bytes);
     else for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
