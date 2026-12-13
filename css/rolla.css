@@ -3072,3 +3072,19 @@ body.nav-open {
     white-space: nowrap;
   }
 }
+
+/* The box promo is one tappable line on a phone; the second label only made
+   it wrap onto two lines. */
+@media (max-width: 640px) {
+  .box-promo__body {
+    display: block;
+  }
+
+  .box-promo__cta {
+    display: none;
+  }
+
+  .box-promo__title {
+    font-size: 0.9rem;
+  }
+}
