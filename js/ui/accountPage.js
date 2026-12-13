@@ -3,11 +3,13 @@
  */
 
 import { initI18n, t, getLang } from '../store/i18n.js';
+import { readOrderHistory, reorderLines } from '../core/customer-memory.js';
+import { addToCart } from '../store/cart.js';
+import { subscribePublicCatalog } from '../store/catalog.js';
 import {
   watchAuth,
   getUserProfile,
   saveUserProfile,
-  getUserOrders,
   signOutUser,
   isOwner,
   formatOrderDate,
@@ -79,7 +81,19 @@ function statusClass(status) {
   return 'badge';
 }
 
-function renderOrders(orders) {
+function orderItemText(order) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  return items
+    .map((item) => {
+      const name = lang === 'ar' ? item.nameAr || item.nameEn : item.nameEn || item.nameAr;
+      return `${escapeHtml(name || item.productId)} × ${item.quantity}`;
+    })
+    .join(' · ');
+}
+
+/** The orders this browser placed. Nothing here is read from the server. */
+function renderHistory() {
+  const orders = readOrderHistory();
   ordersLoading.hidden = true;
   ordersError.classList.remove('is-visible');
   ordersList.innerHTML = '';
@@ -91,47 +105,65 @@ function renderOrders(orders) {
   ordersEmpty.hidden = true;
 
   ordersList.innerHTML = orders
-    .map((order) => {
-      const items = Array.isArray(order.items) ? order.items : [];
-      const itemText = items
-        .map((item) => {
-          const name = item.name?.[lang] || item.name?.en || item.nameAr || item.nameEn || item.productId;
-          return `${escapeHtml(name)} × ${item.quantity}`;
-        })
-        .join(' · ');
-
-      return `
+    .map(
+      (order) => `
         <article class="order-card">
           <div class="order-card__head">
-            <span class="order-card__ref">${escapeHtml(order.reference || order.id)}</span>
-            <span class="${statusClass(order.status)}">${escapeHtml(statusLabel(order.status))}</span>
+            <span class="order-card__ref">${escapeHtml(order.reference || '—')}</span>
+            <span class="badge">${escapeHtml(t('account.statusAt'))}</span>
           </div>
-          <div class="order-card__date">${escapeHtml(formatOrderDate(order.createdAt, lang))}</div>
-          <div class="order-card__items">${itemText || '—'}</div>
+          <div class="order-card__date">${escapeHtml(formatOrderDate(order.at, lang))}</div>
+          <div class="order-card__items">${orderItemText(order) || '—'}</div>
           <div class="order-card__foot">
-            <span class="order-card__total">${money(orderTotal(order))}</span>
-            <span class="store-hint">${escapeHtml(t('account.orderStatus'))}: ${escapeHtml(
-              statusLabel(order.status),
-            )}</span>
+            <span class="order-card__total">${money(order.total)}</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-reorder="${escapeHtml(
+              order.reference || '',
+            )}">${escapeHtml(t('account.reorder'))}</button>
           </div>
-        </article>`;
-    })
+        </article>`,
+    )
     .join('');
 }
 
-async function loadOrders(user) {
-  ordersLoading.hidden = false;
-  ordersList.innerHTML = '';
-  ordersEmpty.hidden = true;
-  try {
-    const orders = await getUserOrders(user.uid);
-    renderOrders(orders);
-  } catch {
-    ordersLoading.hidden = true;
-    ordersError.textContent = t('account.loadError', lang);
+let catalogDishes = [];
+
+function reorderFromHistory(reference) {
+  const order = readOrderHistory().find((entry) => entry.reference === reference);
+  if (!order) return;
+  const { items, unavailable } = reorderLines(order, catalogDishes);
+  if (!items.length) {
+    ordersError.textContent = t('account.reorderUnavailable');
     ordersError.classList.add('is-visible');
+    return;
   }
+  items.forEach((item) => addToCart(item, item.quantity));
+  ordersError.classList.remove('is-visible');
+  if (unavailable > 0) {
+    ordersError.textContent = t('account.reorderPartial')
+      .split('{count}')
+      .join(String(items.length))
+      .split('{missing}')
+      .join(String(unavailable));
+    ordersError.classList.add('is-visible');
+    return;
+  }
+  window.location.href = 'cart.html';
 }
+
+ordersList.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-reorder]');
+  if (!button) return;
+  reorderFromHistory(button.dataset.reorder);
+});
+
+subscribePublicCatalog(
+  (catalog) => {
+    catalogDishes = Array.isArray(catalog.dishes) ? catalog.dishes : [];
+  },
+  () => {
+    catalogDishes = [];
+  },
+);
 
 function fillProfile(profile, user = null) {
   const authUsername = String(user?.email || '').split('@')[0];

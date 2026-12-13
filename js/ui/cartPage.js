@@ -42,6 +42,7 @@ import {
   clearCustomerDetails,
   readCustomerDetails,
   readLastOrder,
+  saveOrderToHistory,
   reorderLines,
   saveCustomerDetails,
   saveLastOrder,
@@ -674,7 +675,7 @@ async function placeOrder() {
 function rememberOrder(details, result) {
   try {
     saveCustomerDetails(details);
-    saveLastOrder({
+    const saved = {
       reference: result.reference,
       at: new Date().toISOString(),
       total: cartTotal(),
@@ -687,7 +688,9 @@ function rememberOrder(details, result) {
         image: line.image,
         quantity: line.quantity,
       })),
-    });
+    };
+    saveLastOrder(saved);
+    saveOrderToHistory(saved);
     renderReorder();
   } catch {
     /* remembering is a convenience; it must never block a real order */

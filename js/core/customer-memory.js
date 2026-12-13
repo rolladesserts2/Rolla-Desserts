@@ -10,6 +10,8 @@
 
 export const CUSTOMER_KEY = 'rolla.customer';
 export const LAST_ORDER_KEY = 'rolla.lastOrder';
+export const ORDER_HISTORY_KEY = 'rolla.orderHistory.v1';
+export const ORDER_HISTORY_LIMIT = 20;
 
 const DETAIL_FIELDS = ['fullName', 'phone', 'address', 'landmark'];
 
@@ -130,6 +132,31 @@ export function saveLastOrder(order, storage) {
 export function readLastOrder(storage) {
   const stored = readJson(LAST_ORDER_KEY, storage);
   return stored ? normalizeOrder(stored) : null;
+}
+
+/**
+ * Every order this browser placed, newest first. It lives on the device only:
+ * the deployed rules let staff read orders, not the customer who placed one,
+ * so this is the honest way to give a customer their own list.
+ */
+export function readOrderHistory(storage) {
+  const stored = readJson(ORDER_HISTORY_KEY, storage);
+  const list = Array.isArray(stored) ? stored : Array.isArray(stored?.orders) ? stored.orders : [];
+  return list.map(normalizeOrder).filter(Boolean).slice(0, ORDER_HISTORY_LIMIT);
+}
+
+export function saveOrderToHistory(order, storage) {
+  const normalized = normalizeOrder({ at: new Date().toISOString(), ...order });
+  if (!normalized) return false;
+  const reference = text(normalized.reference);
+  const rest = readOrderHistory(storage).filter(
+    (entry) => !reference || text(entry.reference) !== reference,
+  );
+  return writeJson(ORDER_HISTORY_KEY, [normalized, ...rest].slice(0, ORDER_HISTORY_LIMIT), storage);
+}
+
+export function clearOrderHistory(storage) {
+  return removeKey(ORDER_HISTORY_KEY, storage);
 }
 
 export function clearLastOrder(storage) {
