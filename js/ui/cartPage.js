@@ -29,6 +29,7 @@ import { internationalPhoneDigits, orderEligibility } from '../store/settings-ut
 import { storeSettingsReady } from './site-settings.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
 import { soldOutLineIds } from '../core/available-products.js';
+import { whatsappOrderUrl } from '../core/whatsapp-order.js';
 import {
   clearCustomerDetails,
   readCustomerDetails,
@@ -60,6 +61,10 @@ const placeBtn = document.getElementById('placeOrderBtn');
 const successEl = document.getElementById('orderSuccess');
 const referenceEl = document.getElementById('orderReference');
 const whatsappLink = document.getElementById('whatsappLink');
+const signInGate = document.getElementById('signInGate');
+const confirmWrap = document.getElementById('confirmWrap');
+const sendWhatsappBtn = document.getElementById('sendWhatsappBtn');
+const whatsappOrderNote = document.getElementById('whatsappOrderNote');
 const signInNote = document.getElementById('signInNote');
 const useLocationBtn = document.getElementById('useLocationBtn');
 const locationStatus = document.getElementById('locationStatus');
@@ -74,6 +79,8 @@ const savedDetailsStatus = document.getElementById('savedDetailsStatus');
 const clearSavedDetailsBtn = document.getElementById('clearSavedDetailsBtn');
 
 let submitting = false;
+let signedIn = false;
+let whatsappUrl = '';
 let storeSettings = null;
 let policyReady = false;
 let lastOrder = null;
@@ -201,12 +208,6 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function updateWhatsApp(details) {
-  if (!whatsappLink) return;
-  const message = buildWhatsAppMessage(details, lang);
-  const number = internationalPhoneDigits(storeSettings?.business.whatsapp) || '201286273755';
-  whatsappLink.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-}
 
 function updateOrderPolicy() {
   if (!storeOrderNotice || !placeBtn) return;
@@ -226,7 +227,8 @@ function updateOrderPolicy() {
         ? t('cart.soldOutNotice')
         : note;
   placeBtn.disabled = submitting || !policyReady || closed || belowMinimum || soldOut;
-  if (whatsappLink) whatsappLink.hidden = closed;
+  placeBtn.hidden = !signedIn;
+  if (whatsappLink) whatsappLink.hidden = closed || !signedIn;
 }
 
 function render() {
@@ -305,7 +307,6 @@ function render() {
   totalEl.textContent = money(cartTotal());
 
   renderReview(currentDetails());
-  updateWhatsApp(currentDetails());
   updateOrderPolicy();
   renderReorder();
 }
@@ -394,7 +395,6 @@ linesEl.addEventListener('click', (event) => {
 formEl.addEventListener('input', () => {
   formError.classList.remove('is-visible');
   renderReview(currentDetails());
-  updateWhatsApp(currentDetails());
 });
 
 formEl.addEventListener('submit', (event) => {
@@ -418,8 +418,16 @@ function validate(details) {
   return '';
 }
 
+function goToSignIn() {
+  window.location.href = `sign-in.html?next=cart.html&lang=${lang}`;
+}
+
 async function placeOrder() {
   if (submitting) return;
+  if (!signedIn) {
+    goToSignIn();
+    return;
+  }
   if (!subscribeToCartSnapshot.items.length) return;
   await storeSettingsReady;
   if (!policyReady || !orderEligibility(storeSettings, cartTotal()).allowed || soldOutCount > 0) {
@@ -499,6 +507,94 @@ function rememberOrder(details, result) {
   }
 }
 
+function applyAuthState() {
+  if (signInGate) signInGate.hidden = signedIn;
+  if (confirmWrap) confirmWrap.hidden = !signedIn;
+  if (placeBtn) placeBtn.hidden = !signedIn;
+  if (whatsappLink) whatsappLink.hidden = !signedIn;
+  updateOrderPolicy();
+}
+
+/**
+ * The WhatsApp path is a real order: the document is written first, then the
+ * customer sends the message the site built from that same order.
+ */
+async function orderViaWhatsApp() {
+  if (submitting) return;
+  if (!signedIn) {
+    goToSignIn();
+    return;
+  }
+  if (!subscribeToCartSnapshot.items.length) return;
+  await storeSettingsReady;
+  if (!policyReady || !orderEligibility(storeSettings, cartTotal()).allowed || soldOutCount > 0) {
+    updateOrderPolicy();
+    return;
+  }
+
+  const details = currentDetails();
+  const invalid = validate(details);
+  if (invalid) {
+    formError.textContent = invalid;
+    formError.classList.add('is-visible');
+    formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  formError.classList.remove('is-visible');
+
+  if (!confirmCheck.checked) {
+    orderError.textContent = t('cart.confirmRequired');
+    orderError.classList.add('is-visible');
+    return;
+  }
+  orderError.classList.remove('is-visible');
+
+  submitting = true;
+  placeBtn.disabled = true;
+  whatsappLink.disabled = true;
+  const popup = window.open('about:blank', '_blank');
+
+  try {
+    const result = await submitOrder({ ...details, lang, channel: 'whatsapp' });
+    lastOrder = result;
+    rememberOrder(details, result);
+
+    const number = internationalPhoneDigits(storeSettings?.business.whatsapp) || '201286273755';
+    whatsappUrl = whatsappOrderUrl(
+      number,
+      buildWhatsAppMessage({ ...details, reference: result.reference }, lang),
+    );
+
+    referenceEl.textContent = result.reference;
+    if (sendWhatsappBtn) {
+      sendWhatsappBtn.href = whatsappUrl;
+      sendWhatsappBtn.hidden = false;
+    }
+    if (whatsappOrderNote) whatsappOrderNote.hidden = false;
+    show(flowEl, false);
+    show(successEl, true);
+    successEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    clearCart();
+
+    if (popup && !popup.closed) popup.location.href = whatsappUrl;
+    else popup?.close?.();
+  } catch (error) {
+    popup?.close?.();
+    orderError.textContent =
+      error && error.code === 'auth-required' ? t('cart.signInRequiredNote') : t('cart.error');
+    orderError.classList.add('is-visible');
+  } finally {
+    submitting = false;
+    if (whatsappLink) whatsappLink.disabled = false;
+    updateOrderPolicy();
+  }
+}
+
+whatsappLink?.addEventListener('click', (event) => {
+  event.preventDefault();
+  orderViaWhatsApp();
+});
+
 // A returning customer should not retype what they already told us.
 const savedDetails = readCustomerDetails();
 if (savedDetails && formEl) {
@@ -510,8 +606,7 @@ if (savedDetails && formEl) {
     });
     if (savedDetailsBar) savedDetailsBar.hidden = false;
     renderReview(currentDetails());
-    updateWhatsApp(currentDetails());
-  }
+    }
 }
 
 clearSavedDetailsBtn?.addEventListener('click', () => {
@@ -527,7 +622,6 @@ clearSavedDetailsBtn?.addEventListener('click', () => {
     savedDetailsStatus.hidden = false;
   }
   renderReview(currentDetails());
-  updateWhatsApp(currentDetails());
 });
 
 reorderBtn?.addEventListener('click', reorderLastOrder);
@@ -535,8 +629,10 @@ renderReorder();
 
 // Prefill genuinely available profile data when signed in.
 watchAuth(async (user) => {
+  signedIn = Boolean(user);
+  applyAuthState();
   if (!user) {
-    if (signInNote) signInNote.textContent = t('cart.guestNote');
+    if (signInNote) signInNote.textContent = t('cart.signInRequiredNote');
     return;
   }
   try {
@@ -561,8 +657,7 @@ watchAuth(async (user) => {
           : 'Your saved details are prefilled. You can edit them before sending.';
     }
     renderReview(currentDetails());
-    updateWhatsApp(currentDetails());
-  } catch {
+    } catch {
     /* prefill is best-effort only */
   }
 });

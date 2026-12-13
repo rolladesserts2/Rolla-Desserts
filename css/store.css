@@ -1086,3 +1086,28 @@
   font-weight: 800;
   vertical-align: middle;
 }
+
+/* Guest gate on the cart */
+.cart-gate {
+  margin-top: 1rem;
+  padding: 0.9rem;
+  border: 1px solid rgba(225, 29, 72, 0.35);
+  border-radius: 0.9rem;
+  background: rgba(225, 29, 72, 0.08);
+  display: grid;
+  gap: 0.55rem;
+}
+
+.cart-gate__title {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #fafafa;
+}
+
+.cart-gate__text {
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 0.7rem;
+  line-height: 1.6;
+}

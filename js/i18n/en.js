@@ -843,6 +843,8 @@ const en = {
     orderPrint: 'Print receipt',
     orderCancelConfirm: 'Cancel order {reference}? This cannot be undone.',
     orderHasLocation: 'Delivery location included',
+    channelWhatsapp: 'WhatsApp',
+    channelWebsite: 'Website',
     orderLocation: 'Delivery location',
     orderOpenMaps: 'Open in Google Maps',
     orderCopyCoordinates: 'Copy coordinates',

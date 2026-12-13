@@ -19,6 +19,7 @@ import { db } from './firebase.js';
 import { currentUser } from './auth.js';
 import { locationFields } from './location.js';
 import { calculateCartPricing } from '../core/offers.js';
+import { buildOrderMessage } from '../core/whatsapp-order.js';
 
 const STORAGE_KEY = 'rolla.cart';
 const LEGACY_COUNT_KEY = 'rolla.cart.count';
@@ -227,6 +228,12 @@ export async function submitOrder(details) {
   }
 
   const user = currentUser();
+  if (!user) {
+    // No guest orders: the customer must be recorded in the dashboard.
+    const error = new Error('auth-required');
+    error.code = 'auth-required';
+    throw error;
+  }
   const reference = orderReference();
   const lang = details.lang === 'ar' ? 'ar' : 'en';
   const pricing = cartPricing();
@@ -260,7 +267,7 @@ export async function submitOrder(details) {
     total: pricing.total,
     currency: 'EGP',
     paymentMethod: 'confirm-with-team',
-    channel: 'website',
+    channel: details.channel === 'whatsapp' ? 'whatsapp' : 'website',
     locale: lang,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -272,23 +279,22 @@ export async function submitOrder(details) {
 
 export function buildWhatsAppMessage(details, lang = 'en') {
   const lines = cartLines(lang);
-  const currency = lang === 'ar' ? 'ج.م' : 'EGP';
-  const parts = [
-    lang === 'ar' ? 'مرحبًا رولا ديزرتس، أريد أن أطلب:' : 'Hello ROLLA DESSERTS, I would like to order:',
-    '',
-    ...lines.map((line) => `• ${line.name} × ${line.quantity} — ${line.lineTotal} ${currency}`),
-    '',
-    `${lang === 'ar' ? 'الإجمالي' : 'Total'}: ${cartTotal()} ${currency}`,
-    '',
-    `${lang === 'ar' ? 'الاسم' : 'Name'}: ${details.fullName || '—'}`,
-    `${lang === 'ar' ? 'الهاتف' : 'Phone'}: ${details.phone || '—'}`,
-    `${lang === 'ar' ? 'العنوان' : 'Address'}: ${details.address || '—'}`,
-  ];
-  if (details.landmark) {
-    parts.push(`${lang === 'ar' ? 'علامة مميزة' : 'Landmark'}: ${details.landmark}`);
-  }
-  if (details.notes) {
-    parts.push(`${lang === 'ar' ? 'ملاحظات' : 'Notes'}: ${details.notes}`);
-  }
-  return parts.join('\n');
+  const pricing = cartPricing();
+  return buildOrderMessage(
+    {
+      reference: details.reference || '',
+      customer: details,
+      items: lines.map((line) => ({
+        name: line.name,
+        price: line.price,
+        quantity: line.quantity,
+        lineTotal: line.lineTotal,
+      })),
+      subtotal: pricing.subtotal,
+      discountTotal: pricing.discountTotal,
+      total: pricing.total,
+      currency: lang === 'ar' ? 'ج.م' : 'EGP',
+    },
+    lang,
+  );
 }

@@ -207,7 +207,27 @@
 
             <div id="reviewBox" class="cart-review"></div>
 
-            <label class="cart-confirm">
+            <div id="signInGate" class="cart-gate" hidden>
+              <p class="cart-gate__title" data-i18n="cart.signInGateTitle">Sign in to place your order</p>
+              <p class="cart-gate__text" data-i18n="cart.signInGateText">
+                Your order and your details are kept in your account so our team can follow it up with you.
+              </p>
+              <a
+                id="signInGateBtn"
+                class="btn btn-primary btn-sm w-full"
+                href="sign-in.html?next=cart.html"
+                data-i18n="cart.signInToOrder"
+                >Sign in to order</a
+              >
+              <a
+                class="mini-btn w-full text-center"
+                href="sign-up.html?next=cart.html"
+                data-i18n="cart.signUpToOrder"
+                >Create a new account</a
+              >
+            </div>
+
+            <label class="cart-confirm" id="confirmWrap">
               <input type="checkbox" id="confirmCheck" />
               <span data-i18n="cart.confirmLabel">
                 I confirm the items, quantities and delivery details above are correct.
@@ -221,15 +241,9 @@
             <p id="orderError" class="store-error mt-3" role="alert"></p>
 
             <div class="mt-4 grid gap-2">
-              <a
-                id="whatsappLink"
-                class="btn btn-ghost btn-sm w-full"
-                href="https://wa.me/201286273755"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-i18n="cart.whatsapp"
-                >Order via WhatsApp instead</a
-              >
+              <button type="button" id="whatsappLink" class="btn btn-ghost btn-sm w-full" data-i18n="cart.whatsapp">
+                Order via WhatsApp instead
+              </button>
               <a href="account.html" class="mini-btn w-full text-center" data-i18n="cart.signInNote">
                 Sign in to track this order
               </a>
@@ -248,7 +262,20 @@
             <span class="store-hint" data-i18n="cart.orderRef">Your order reference</span><br />
             <span id="orderReference" class="cart-success__ref">—</span>
           </div>
+          <p id="whatsappOrderNote" class="store-hint mt-3" data-i18n="cart.whatsappOrderNote" hidden>
+            Your order is saved. Send it on WhatsApp so the team sees it right away.
+          </p>
           <div class="store-actions">
+            <a
+              id="sendWhatsappBtn"
+              class="btn btn-primary btn-sm"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="cart.openWhatsapp"
+              hidden
+              >Open WhatsApp and send it</a
+            >
             <a href="account.html" class="btn btn-primary btn-sm" data-i18n="cart.viewOrders">
               View my orders
             </a>

@@ -265,6 +265,9 @@ export function mountOrders(container, ctx = {}) {
           <tr>
             <td>
               <span class="admin-table__ref">${esc(orderReference(order))}</span>
+              <span class="admin-order-channel admin-order-channel--${esc(order.channel || 'website')}">${esc(
+                order.channel === 'whatsapp' ? t('admin.channelWhatsapp') : t('admin.channelWebsite'),
+              )}</span>
               ${
                 customer.location
                   ? `<span class="admin-orders__location-pin" role="img" aria-label="${esc(

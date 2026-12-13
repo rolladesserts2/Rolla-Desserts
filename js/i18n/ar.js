@@ -843,6 +843,8 @@ const ar = {
     orderPrint: 'طباعة الإيصال',
     orderCancelConfirm: 'هل تريد إلغاء الطلب {reference}؟ لا يمكن التراجع عن ذلك.',
     orderHasLocation: 'يتضمن موقع التوصيل',
+    channelWhatsapp: 'واتساب',
+    channelWebsite: 'الموقع',
     orderLocation: 'موقع التوصيل',
     orderOpenMaps: 'افتح في خرائط Google',
     orderCopyCoordinates: 'نسخ الإحداثيات',
