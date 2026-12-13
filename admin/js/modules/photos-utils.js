@@ -1,25 +1,20 @@
 /**
- * ROLLA DESSERTS — customer photo moderation.
- *
- * Nothing a customer sends is public until it is approved here. The photo
- * itself lives in its own document, so opening the dashboard never touches
- * the product documents.
+ * ROLLA DESSERTS — customer photo helpers for the dashboard.
  */
 
-import { photoStatus, sortPhotosNewestFirst } from '../../../js/core/customer-photos.js';
+import { storedPhotos, visiblePhotos } from '../../../js/core/customer-photos.js';
 
-export function filterPhotos(photos = [], status = 'pending', search = '') {
-  const wanted = String(status || 'all').trim().toLowerCase();
+export function filterPhotos(photos = [], scope = 'all', search = '') {
   const query = String(search || '').trim().toLowerCase();
-  const sorted = sortPhotosNewestFirst(photos);
-  return sorted.filter((photo) => {
-    const photoState = photoStatus(photo);
-    const matchesStatus = wanted === 'all' || photoState === wanted;
-    const name = String(photo?.name || '').toLowerCase();
-    return matchesStatus && (!query || name.includes(query));
+  const list = scope === 'visible' ? visiblePhotos(photos) : storedPhotos(photos);
+  return list.filter((photo) => {
+    if (!query) return true;
+    const caption = `${photo.caption?.ar || ''} ${photo.caption?.en || ''}`.toLowerCase();
+    return caption.includes(query);
   });
 }
 
-export function pendingPhotoCount(photos = []) {
-  return photos.filter((photo) => photoStatus(photo) === 'pending').length;
+export function photoCounts(photos = []) {
+  const list = storedPhotos(photos);
+  return { total: list.length, visible: list.filter((photo) => photo.visible).length };
 }

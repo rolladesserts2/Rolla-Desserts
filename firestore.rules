@@ -117,7 +117,7 @@ service cloud.firestore {
           && hasPerm('offers')
         )
         || (
-          type in ['review.approved', 'review.rejected', 'photo.approved', 'photo.rejected', 'photo.deleted']
+          type in ['review.approved', 'review.rejected']
           && canManageReviews()
         );
     }
@@ -262,20 +262,6 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
-    function validCustomerPhoto(data) {
-      return data.keys().hasOnly(['userId', 'name', 'image', 'status', 'createdAt'])
-        && data.keys().hasAll(['userId', 'name', 'image', 'status', 'createdAt'])
-        && data.userId == request.auth.uid
-        && data.name is string
-        && data.name.size() > 0
-        && data.name.size() <= 80
-        && data.image is string
-        && data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$')
-        && data.image.size() <= 800 * 1024
-        && data.status == 'pending'
-        && data.createdAt is timestamp;
-    }
-
     function validOffer(data) {
       return data.keys().hasOnly([
           'title', 'discountType', 'discountValue', 'startDate', 'endDate',
@@ -330,7 +316,6 @@ service cloud.firestore {
           'gallery.reordered', 'gallery.deleted',
           'admin.added', 'admin.updated', 'admin.removed',
           'review.approved', 'review.rejected',
-          'photo.approved', 'photo.rejected', 'photo.deleted',
           'offer.created', 'offer.edited', 'offer.enabled',
           'offer.disabled', 'offer.deleted'
         ]
@@ -437,20 +422,6 @@ service cloud.firestore {
         && request.resource.data.reviewedAt is timestamp
         && request.resource.data.updatedAt is timestamp;
       allow delete: if false;
-    }
-
-    match /customerPhotos/{photoId} {
-      allow get, list: if canManageReviews() || resource.data.status == 'approved';
-      allow create: if signedIn() && validCustomerPhoto(request.resource.data);
-      allow update: if canManageReviews()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'status', 'reviewedBy', 'reviewedAt', 'updatedAt'
-        ])
-        && request.resource.data.status in ['approved', 'rejected']
-        && request.resource.data.reviewedBy == request.auth.uid
-        && request.resource.data.reviewedAt is timestamp
-        && request.resource.data.updatedAt is timestamp;
-      allow delete: if canManageReviews();
     }
 
     match /offers/{offerId} {

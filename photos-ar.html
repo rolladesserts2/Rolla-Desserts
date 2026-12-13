@@ -150,36 +150,21 @@
            ================================================================== -->
       <section class="border-b border-line/70 py-10 sm:py-12">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="photo-share" data-photo-gate hidden>
-            <p class="photo-share__title">سجّل الدخول عشان ترفع صورة طلبك</p>
-            <p class="photo-share__text">الصور بتاعة العملاء بتظهر هنا بعد ما نراجعها ونوافق عليها.</p>
+          <div class="photo-share">
+            <p class="photo-share__title">عندك صورة من طلبك؟</p>
+            <p class="photo-share__text">
+              ابعتها لنا على واتساب. إحنا بنحط الصور هنا بنفسنا بعد ما نشوفها.
+            </p>
             <div class="photo-share__actions">
-              <a class="btn btn-primary btn-sm" href="sign-in.html?next=photos-ar.html" data-photo-signin>سجّل الدخول</a>
-              <a class="btn btn-ghost btn-sm" href="sign-up.html?next=photos-ar.html" data-photo-signup>اعمل حساب جديد</a>
+              <a
+                class="btn btn-primary btn-sm"
+                href="https://wa.me/201286273755"
+                target="_blank"
+                rel="noopener noreferrer"
+                >ابعت على واتساب</a
+              >
             </div>
           </div>
-
-          <form class="photo-share" data-photo-form hidden novalidate>
-            <p class="photo-share__title">ابعت صورة من طلبك</p>
-            <div class="photo-share__fields">
-              <label class="field">
-                <span>صورة الطلب</span>
-                <input class="input" type="file" accept="image/*" data-photo-file />
-              </label>
-              <label class="field">
-                <span>اسمك</span>
-                <input class="input" type="text" maxlength="80" autocomplete="name" data-photo-name />
-              </label>
-            </div>
-            <img class="photo-share__preview" data-photo-preview alt="معاينة الصورة" hidden />
-            <div class="photo-share__actions">
-              <button class="btn btn-primary btn-sm" type="submit" data-photo-submit>ابعت الصورة</button>
-            </div>
-            <p class="photo-share__note">
-              كل صورة بنراجعها قبل ما تنشر، وبتتصغّر على جهازك قبل الإرسال.
-            </p>
-            <p class="photo-share__feedback" data-photo-feedback role="status" hidden></p>
-          </form>
         </div>
       </section>
 

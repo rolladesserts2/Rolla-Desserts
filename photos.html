@@ -151,36 +151,21 @@
            ================================================================== -->
       <section class="border-b border-line/70 py-10 sm:py-12">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="photo-share" data-photo-gate hidden>
-            <p class="photo-share__title">Sign in to share a photo of your order</p>
-            <p class="photo-share__text">Customer photos appear here after we review and approve them.</p>
+          <div class="photo-share">
+            <p class="photo-share__title">Have a photo of your order?</p>
+            <p class="photo-share__text">
+              Send it to us on WhatsApp. We add the photos here ourselves, after we look at them.
+            </p>
             <div class="photo-share__actions">
-              <a class="btn btn-primary btn-sm" href="sign-in.html?next=photos.html" data-photo-signin>Sign in</a>
-              <a class="btn btn-ghost btn-sm" href="sign-up.html?next=photos.html" data-photo-signup>Create an account</a>
+              <a
+                class="btn btn-primary btn-sm"
+                href="https://wa.me/201286273755"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Send it on WhatsApp</a
+              >
             </div>
           </div>
-
-          <form class="photo-share" data-photo-form hidden novalidate>
-            <p class="photo-share__title">Share a photo of your order</p>
-            <div class="photo-share__fields">
-              <label class="field">
-                <span>Photo of your order</span>
-                <input class="input" type="file" accept="image/*" data-photo-file />
-              </label>
-              <label class="field">
-                <span>Your name</span>
-                <input class="input" type="text" maxlength="80" autocomplete="name" data-photo-name />
-              </label>
-            </div>
-            <img class="photo-share__preview" data-photo-preview alt="Photo preview" hidden />
-            <div class="photo-share__actions">
-              <button class="btn btn-primary btn-sm" type="submit" data-photo-submit>Send the photo</button>
-            </div>
-            <p class="photo-share__note">
-              Every photo is reviewed before it is published, and it is resized on your device first.
-            </p>
-            <p class="photo-share__feedback" data-photo-feedback role="status" hidden></p>
-          </form>
         </div>
       </section>
 
