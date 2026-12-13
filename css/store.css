@@ -1541,3 +1541,12 @@
     min-height: 44px;
   }
 }
+
+/* Auth pages: the sign-in / create-account links are real tap targets too. */
+@media (max-width: 640px) {
+  .store-link-row a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
