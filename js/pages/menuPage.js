@@ -22,6 +22,7 @@ import { renderDishCards } from '../ui/render.js';
 import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { initProductMotion } from '../ui/productMotion.js';
+import { mountShareButton } from '../ui/shareProduct.js';
 import { nextPhotoIndex } from '../core/motion.js';
 import { enablePhotoSwipe } from '../ui/photo-swipe.js';
 import { bestProductOffer, isOfferActive, offerDiscount } from '../core/offers.js';
@@ -310,6 +311,12 @@ function startProductMotion() {
 }
 
 function openModal(dish) {
+  if (modal) {
+    mountShareButton(modal, () => state.modalDish, {
+      lang,
+      getPriceText: (entry) => money(entry.price, state.ui.unit || currency),
+    });
+  }
   state.modalDish = dish;
   state.modalQty = 1;
   state.modalPhoto = 0;
