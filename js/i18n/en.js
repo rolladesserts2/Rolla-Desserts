@@ -502,6 +502,7 @@ const en = {
     moduleNotAllowedTitle: 'Not allowed',
     moduleNotAllowedText: 'Your account does not have permission to open this module.',
     messagesPage: {
+      whatsapp: 'WhatsApp',
       intro: 'Read and manage messages sent from the public contact form.',
       filterLabel: 'Show messages',
       filterAll: 'All messages',

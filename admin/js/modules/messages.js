@@ -73,6 +73,16 @@ export function mountMessages(root, { onUnread } = {}) {
     });
   }
 
+  /** One tap to answer on WhatsApp, which is where the shop actually replies. */
+  function whatsappLink(phone) {
+    const digits = String(phone || '').replace(/[^0-9]/g, '');
+    if (digits.length < 8) return '';
+    const international = digits.startsWith('0') ? `20${digits.slice(1)}` : digits;
+    return `<a class="admin-btn admin-btn--ghost admin-btn--sm" href="https://wa.me/${esc(
+      international,
+    )}" target="_blank" rel="noopener">${esc(t('admin.messagesPage.whatsapp'))}</a>`;
+  }
+
   function messageCard(message) {
     const unread = isUnreadMessage(message);
     return `
@@ -81,6 +91,7 @@ export function mountMessages(root, { onUnread } = {}) {
           <div class="admin-message-card__identity">
             <h2>${esc(message.name || t('admin.messagesPage.unknownSender'))}</h2>
             <a href="tel:${esc(message.phone || '')}">${esc(message.phone || '—')}</a>
+            ${whatsappLink(message.phone)}
           </div>
           <time>${esc(formatDate(message.createdAt))}</time>
         </header>

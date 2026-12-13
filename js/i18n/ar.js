@@ -502,6 +502,7 @@ const ar = {
     moduleNotAllowedTitle: 'غير مسموح',
     moduleNotAllowedText: 'لا يملك حسابك صلاحية فتح هذه الوحدة.',
     messagesPage: {
+      whatsapp: 'واتساب',
       intro: 'اقرأ الرسائل المُرسلة من نموذج التواصل العام وأدرها.',
       filterLabel: 'عرض الرسائل',
       filterAll: 'كل الرسائل',
