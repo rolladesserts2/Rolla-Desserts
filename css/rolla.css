@@ -2749,4 +2749,30 @@ body.nav-open {
   .modal__close { width: 2.75rem; height: 2.75rem; font-size: 1.2rem; }
   .site-header #navToggle { width: 2.75rem; height: 2.75rem; }
   .qty-btn, .modal__nav { min-width: 2.75rem; min-height: 2.75rem; }
+
+  /* Phone: cart line steppers get a full 44px thumb target without changing the row */
+  .cart-line .qty-btn { width: 2.75rem; height: 2.75rem; font-size: 1.15rem; }
+  .cart-line .qty-control { padding: 0.1rem !important; }
+  .cart-line__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.45rem;
+  }
+  .cart-line__meta .ms-2 { margin-inline-start: 0; }
+
+  /* Phone: compact page hero so the first products reach the first screen */
+  #pageHero { padding-block: 0.9rem 1rem; }
+  #pageHero .eyebrow { font-size: 0.64rem; letter-spacing: 0.16em; }
+  #pageHero .section-title {
+    margin-top: 0.35rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  #pageHero p {
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+  #pageHero + section { padding-block: 0.7rem; }
 }
