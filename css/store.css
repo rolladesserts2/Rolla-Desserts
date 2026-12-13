@@ -1557,3 +1557,10 @@
     font-size: 0.8rem !important;
   }
 }
+
+@media (max-width: 640px) {
+  /* The sticky cart bar's "Total" word was the last string under the floor. */
+  .cart-bar__total > span {
+    font-size: 0.8rem !important;
+  }
+}

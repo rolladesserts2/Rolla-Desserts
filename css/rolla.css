@@ -2934,3 +2934,13 @@ body.nav-open {
     min-height: 44px;
   }
 }
+
+@media (max-width: 640px) {
+  /* The home header's logo link was 43px tall, one short of the tap target. */
+  header a[aria-label*='home'],
+  header a[aria-label*='الرئيسية'] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
