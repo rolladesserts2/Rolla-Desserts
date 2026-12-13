@@ -1445,3 +1445,75 @@
 .cart-coupon[hidden] {
   display: none !important;
 }
+
+/* ---------------------------------------------------------------- */
+/* Touch targets: no small control below 44x44                      */
+/* ---------------------------------------------------------------- */
+
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.cart-line__remove {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.3rem;
+}
+
+.cart-confirm {
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.8rem;
+}
+
+.cart-confirm input {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0;
+  flex: 0 0 auto;
+}
+
+/* The cart's order action rides at the bottom of a phone screen. */
+.cart-bar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .cart-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.85rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: rgb(9 9 11 / 0.96);
+    backdrop-filter: blur(10px);
+  }
+
+  .cart-bar__total {
+    display: grid;
+    gap: 0.1rem;
+    font-size: 0.7rem;
+    color: #a1a1aa;
+    line-height: 1.2;
+  }
+
+  .cart-bar__total strong {
+    color: #fda4af;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cart-bar .btn {
+    flex: 1 1 auto;
+    min-height: 3rem;
+  }
+}

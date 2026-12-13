@@ -340,6 +340,16 @@
     <script src="js/rolla-data.js"></script>
     <script type="module" src="js/ui/public-header.js"></script>
     <script type="module" src="js/ui/pwa.js"></script>
+    <div class="cart-bar" id="cartBar" hidden>
+      <span class="cart-bar__total">
+        <span data-i18n="cart.total">Total</span>
+        <strong id="cartBarTotal">0 EGP</strong>
+      </span>
+      <button type="button" class="btn btn-primary" id="cartBarOrder" data-i18n="cart.placeOrder">
+        Place Order
+      </button>
+    </div>
+
     <script type="module" src="js/ui/cartPage.js"></script>
   </body>
 </html>

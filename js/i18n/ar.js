@@ -16,6 +16,7 @@ const ar = {
       description: 'استكشف تشكيلة روللا من الحلويات الفاخرة والمنتجات المميزة.',
     },
     cart: {
+      notEntered: 'لم يُدخل بعد',
       title: 'عربة التسوق — ROLLA DESSERTS',
       description: 'راجع منتجاتك في عربة التسوق وأكمل طلبك.',
     },
@@ -298,6 +299,7 @@ const ar = {
   },
 
   admin: {
+    noOrdersYet: 'لسه مفيش طلبات في الفترة دي',
     title: 'لوحة الإدارة',
     overview: 'نظرة عامة',
     orders: 'الطلبات',

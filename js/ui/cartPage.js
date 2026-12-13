@@ -61,6 +61,9 @@ const subtotalEl = document.getElementById('cartSubtotal');
 const discountRow = document.getElementById('cartDiscountRow');
 const discountEl = document.getElementById('cartDiscount');
 const totalEl = document.getElementById('cartTotal');
+const cartBarEl = document.getElementById('cartBar');
+const cartBarTotalEl = document.getElementById('cartBarTotal');
+const cartBarOrderBtn = document.getElementById('cartBarOrder');
 const reviewEl = document.getElementById('reviewBox');
 const formEl = document.getElementById('customerForm');
 const formError = document.getElementById('formError');
@@ -350,9 +353,9 @@ couponRemoveBtn?.addEventListener('click', () => {
 function renderReview(details) {
   if (!reviewEl) return;
   const rows = [
-    [t('cart.name'), details.fullName || '—'],
-    [t('cart.phone'), details.phone || '—'],
-    [t('cart.address'), details.address || '—'],
+    [t('cart.name'), details.fullName || t('cart.notEntered')],
+    [t('cart.phone'), details.phone || t('cart.notEntered')],
+    [t('cart.address'), details.address || t('cart.notEntered')],
   ];
   if (details.landmark) rows.push([t('cart.landmark'), details.landmark]);
   if (details.notes) rows.push([t('cart.notes'), details.notes]);
@@ -485,6 +488,8 @@ function render() {
   discountRow.hidden = cartDiscount() <= 0;
   discountEl.textContent = `−${money(cartDiscount())}`;
   totalEl.textContent = money(cartTotal());
+  if (cartBarTotalEl) cartBarTotalEl.textContent = money(cartTotal());
+  if (cartBarEl) cartBarEl.hidden = lines.length === 0;
 
   renderReview(currentDetails());
   renderCoupon();
@@ -577,6 +582,12 @@ formEl.addEventListener('input', () => {
   formError.classList.remove('is-visible');
   renderReview(currentDetails());
 });
+
+if (cartBarOrderBtn) {
+  cartBarOrderBtn.addEventListener('click', () => {
+    placeBtn?.click();
+  });
+}
 
 formEl.addEventListener('submit', (event) => {
   event.preventDefault();

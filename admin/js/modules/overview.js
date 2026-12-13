@@ -440,7 +440,11 @@ export function mountOverview(container, ctx = {}) {
           }</span>
         </div>
         <div class="admin-stat-grid admin-stat-grid--orders">
-          ${statCard({ labelKey: 'admin.totalOrders', value: counts ? rangeOrders.length : null })}
+          ${statCard({
+            labelKey: 'admin.totalOrders',
+            value: counts ? rangeOrders.length : null,
+            hint: counts && rangeOrders.length === 0 ? t('admin.noOrdersYet') : '',
+          })}
           ${statCard({
             labelKey: 'admin.newOrders',
             value: counts ? counts.pending : null,

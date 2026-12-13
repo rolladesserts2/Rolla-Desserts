@@ -2776,3 +2776,73 @@ body.nav-open {
   }
   #pageHero + section { padding-block: 0.7rem; }
 }
+
+/* ---------------------------------------------------------------- */
+/* Phone fixes: header clearance, thumb-sized header controls, type */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  /* The fixed site header used to cover the first heading on a page. */
+  #pageHero {
+    padding-block-start: calc(3.6rem + 0.9rem);
+  }
+
+  .site-header a,
+  .site-header button,
+  .store-nav-toggle,
+  .cart-pill,
+  .menu-tabs button,
+  .menu-tabs a {
+    min-height: 2.75rem;
+  }
+
+  .site-header .cart-pill,
+  .site-header .lang-pill,
+  .store-nav-toggle {
+    min-width: 2.75rem;
+  }
+
+  /* "Order Now" must stay on one line inside the header pill. */
+  .site-header .btn {
+    white-space: nowrap;
+    padding-inline: 0.7rem;
+    font-size: 0.78rem;
+  }
+
+  a[href*="instagram.com"],
+  a[href*="facebook.com"],
+  a[href*="tiktok.com"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  /* Readable floor: nothing below 11px, body copy at 12px. */
+  .stat-label,
+  .brand-sub,
+  .store-brand__sub,
+  .site-footer small,
+  .footer-meta {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .cart-line__meta,
+  .store-hint,
+  .field > span,
+  .store-form label > span,
+  .cart-location__helper {
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  /* The box builder keeps its total and add button on screen. */
+  .box-summary {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    box-shadow: 0 -14px 28px rgb(0 0 0 / 0.6);
+  }
+}

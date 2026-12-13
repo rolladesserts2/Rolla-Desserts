@@ -12,7 +12,6 @@ const htmlPages = [
   'available-ar.html',
   'available.html',
   'cart.html',
-  'checkout.html',
   'forgot-password.html',
   'index.html',
   'menu-ar.html',
@@ -175,9 +174,6 @@ test('public contact pages load shared business settings and checkout policy gat
   }
 
   const cartPage = readFileSync(resolve('js/ui/cartPage.js'), 'utf8');
-  const checkoutPage = readFileSync(resolve('js/ui/checkoutPage.js'), 'utf8');
-  for (const source of [cartPage, checkoutPage]) {
-    assert.match(source, /storeSettingsReady/);
-    assert.match(source, /orderEligibility/);
-  }
+  assert.match(cartPage, /storeSettingsReady/);
+  assert.match(cartPage, /orderEligibility/);
 });

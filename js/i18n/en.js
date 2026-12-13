@@ -16,6 +16,7 @@ const en = {
       description: 'Explore ROLLA selection of premium desserts and featured products.',
     },
     cart: {
+      notEntered: 'Not entered yet',
       title: 'Shopping Cart — ROLLA DESSERTS',
       description: 'Review your items and complete your order.',
     },
@@ -298,6 +299,7 @@ const en = {
   },
 
   admin: {
+    noOrdersYet: 'No orders in this period yet',
     title: 'Admin Dashboard',
     overview: 'Overview',
     orders: 'Orders',
