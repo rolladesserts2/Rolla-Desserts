@@ -144,6 +144,14 @@ function detectLang() {
   return lang;
 }
 
+/** The category's real name in the current language, never its raw document id. */
+function categoryLabel(categoryId) {
+  const id = String(categoryId || '');
+  const entry = getCategories().find((category) => category.id === id);
+  const fallbackKey = 'menu' + id.charAt(0).toUpperCase() + id.slice(1);
+  return entry?.name?.[lang] || state.ui[fallbackKey] || id;
+}
+
 function buildCategoryTabs() {
   const tabsWrap = $('#menuTabs');
   if (!tabsWrap) return;
@@ -177,8 +185,7 @@ function buildCategoryTabs() {
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-selected', 'false');
     tab.setAttribute('data-category', cat);
-    const category = getCategories().find((entry) => entry.id === cat);
-    const label = category?.name?.[lang] || state.ui['menu' + cat.charAt(0).toUpperCase() + cat.slice(1)] || cat;
+    const label = categoryLabel(cat);
     tab.innerHTML = '<span>' + esc(label) + '</span>';
     tabsWrap.appendChild(tab);
   });
@@ -288,7 +295,7 @@ function openModal(dish) {
     next: lang === 'ar' ? 'الصورة التالية' : 'Next photo',
   });
 
-  modalCat.textContent = dish.category;
+  modalCat.textContent = categoryLabel(dish.category);
   modalTitle.textContent = esc(dish.name?.[lang] || dish.name?.en || dish.id);
   const offer = bestProductOffer(dish, state.offers);
   const discountedPrice = offer
