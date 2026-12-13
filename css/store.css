@@ -1111,3 +1111,180 @@
   font-size: 0.7rem;
   line-height: 1.6;
 }
+
+/* Build your box */
+.box-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.box-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.box-field__label {
+  color: #a1a1aa;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.box-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.box-chips .mini-btn.is-active {
+  border-color: rgba(225, 29, 72, 0.6);
+  background: rgba(225, 29, 72, 0.16);
+  color: #fff;
+}
+
+.box-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.box-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.box-list {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.box-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.box-item__img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.7rem;
+  object-fit: cover;
+  background: #1a1a20;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+}
+
+.box-item__body {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.box-item__name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fafafa;
+}
+
+.box-item__meta {
+  color: #8d8d98;
+  font-size: 0.66rem;
+}
+
+.box-item__price {
+  margin-inline-start: auto;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fca5a5;
+  white-space: nowrap;
+}
+
+.box-item__swap {
+  flex: 0 0 auto;
+}
+
+.box-empty {
+  margin-top: 0.6rem;
+  color: #a1a1aa;
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.box-summary__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.box-summary__row strong {
+  font-size: 1.1rem;
+}
+
+.box-summary__row--muted {
+  margin-top: 0.35rem;
+  color: #a1a1aa;
+  font-weight: 600;
+}
+
+/* Menu page: entry into the box builder */
+.box-promo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid rgba(225, 29, 72, 0.4);
+  border-radius: 1.1rem;
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.16), rgba(245, 158, 11, 0.08));
+}
+
+.box-promo__body {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.box-promo__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fafafa;
+}
+
+[dir="rtl"] .box-promo__title {
+  font-family: "Amiri", "Playfair Display", serif;
+}
+
+.box-promo__text {
+  color: #d4d4d8;
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+
+.box-promo__cta {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #fca5a5;
+  white-space: nowrap;
+}
+
+.store-lead {
+  margin-top: 0.5rem;
+  color: #a1a1aa;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  max-width: 46rem;
+}
