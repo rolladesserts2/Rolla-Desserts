@@ -165,6 +165,17 @@ subscribePublicCatalog(
   },
 );
 
+/** The list is read from this device, so there is nothing to wait for. */
+function loadOrders() {
+  try {
+    renderHistory();
+  } catch (error) {
+    ordersLoading.hidden = true;
+    ordersError.textContent = t('account.loadError', lang);
+    ordersError.classList.add('is-visible');
+  }
+}
+
 function fillProfile(profile, user = null) {
   const authUsername = String(user?.email || '').split('@')[0];
   usernameField.value = profile?.username || authUsername || '';
@@ -209,7 +220,7 @@ watchAuth(async (user) => {
     profileError.classList.add('is-visible');
   }
 
-  loadOrders(user);
+  loadOrders();
 
   try {
     if (await isOwner(user)) {
