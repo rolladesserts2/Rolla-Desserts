@@ -1,3 +1,5 @@
+import { versionedUrl } from './site-cache.js';
+
 /**
  * ROLLA DESSERTS — product photo gallery helpers.
  *
@@ -23,7 +25,7 @@ export function resolveImageSrc(value) {
   if (!src) return '';
   if (/^(?:data:|blob:|javascript:)/i.test(src)) return src;
   try {
-    return new URL(src, SITE_ROOT).href;
+    return versionedUrl(new URL(src, SITE_ROOT).href);
   } catch {
     return src;
   }

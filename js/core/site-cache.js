@@ -35,6 +35,42 @@ export function shouldPurge(storedVersion, serverVersion) {
   return server > stored;
 }
 
+let cachedVersion = null;
+
+/** The version this page should stamp on the files it loads. */
+export function currentAssetVersion() {
+  if (cachedVersion === null) {
+    try {
+      cachedVersion = normalizeVersion(globalThis.localStorage?.getItem(CACHE_VERSION_KEY));
+    } catch {
+      cachedVersion = 0;
+    }
+  }
+  return cachedVersion;
+}
+
+export function setAssetVersion(version) {
+  cachedVersion = normalizeVersion(version);
+  return cachedVersion;
+}
+
+/**
+ * Stamp a same-origin file with the published version. A new version therefore
+ * means a new URL, so the browser and the CDN cannot answer with the old file.
+ */
+export function versionedUrl(href, version = currentAssetVersion()) {
+  const source = String(href == null ? '' : href).trim();
+  if (!source || !version) return source;
+  try {
+    const url = new URL(source);
+    if (url.origin !== globalThis.location?.origin) return source;
+    url.searchParams.set('v', String(version));
+    return url.href;
+  } catch {
+    return source;
+  }
+}
+
 /** The page URL to reload with, carrying the version so the HTML is fetched fresh. */
 export function freshUrl(href, version) {
   const url = new URL(href);
@@ -108,6 +144,7 @@ export async function enforceSiteCache(version, scope = globalThis) {
     session?.setItem(PURGE_MARK_KEY, String(server));
     await clearSiteCaches(scope);
     storage?.setItem(CACHE_VERSION_KEY, String(server));
+    setAssetVersion(server);
     if (typeof scope.location?.replace === 'function') {
       scope.location.replace(freshUrl(scope.location.href, server));
     }
