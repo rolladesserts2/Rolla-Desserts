@@ -23,6 +23,7 @@ import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { mountShareButton } from '../ui/shareProduct.js';
 import { starsMarkup } from '../core/rating.js';
+import { isNewProduct, newBadgeLabel } from '../core/new-badge.js';
 import { enablePhotoSwipe } from '../ui/photo-swipe.js';
 import { bestProductOffer, isOfferActive, offerDiscount } from '../core/offers.js';
 import { isSoldOut } from '../core/available-products.js';
@@ -321,7 +322,11 @@ function openModal(dish) {
     starsEl.setAttribute('data-modal-stars', '');
     modalTitle.insertAdjacentElement('afterend', starsEl);
   }
-  if (starsEl) starsEl.innerHTML = starsMarkup(dish, lang);
+  if (starsEl) {
+    starsEl.innerHTML =
+      (isNewProduct(dish) ? `<span class="dish-new dish-new--inline">${newBadgeLabel(lang)}</span>` : '') +
+      starsMarkup(dish, lang);
+  }
   const offer = bestProductOffer(dish, state.offers);
   const discountedPrice = offer
     ? Math.max(0, Number(dish.price) - offerDiscount(dish.price, offer))

@@ -932,6 +932,7 @@ const en = {
 
     /* ---- Module 02 · Products ---------------------------------------- */
     catalog: {
+      isNew: 'New badge',
       rating: 'Product rating',
       ratingHint: 'From 0 to 5. Leave it empty while the product has no rating.',
       ratingCount: 'Number of reviews',

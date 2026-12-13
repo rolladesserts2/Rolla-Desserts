@@ -629,6 +629,7 @@ export function mountProducts(container, ctx = {}) {
         </div>
         <div class="admin-product-form__flags">
           <label class="admin-check"><input type="checkbox" name="available"${isAvailable(dish || {}) ? ' checked' : ''} /> ${esc(t('admin.catalog.available'))}</label>
+          <label class="admin-check"><input type="checkbox" name="isNew"${dish?.isNew === true ? ' checked' : ''} /> ${esc(t('admin.catalog.isNew'))}</label>
           <label class="admin-check"><input type="checkbox" name="visible"${isVisible(dish || {}) ? ' checked' : ''} /> ${esc(t('admin.catalog.visible'))}</label>
           <label class="admin-check"><input type="checkbox" name="featured"${dish?.featured === true ? ' checked' : ''} /> ${esc(t('admin.featured'))}</label>
         </div>
@@ -921,6 +922,7 @@ export function mountProducts(container, ctx = {}) {
           badgeAr,
         }),
         availableQuantity,
+        isNew: data.has('isNew'),
         ...ratingFields(data),
       };
 

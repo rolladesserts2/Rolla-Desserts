@@ -2659,3 +2659,12 @@ body.nav-open {
 .menu-offers-btn[hidden] {
   display: none !important;
 }
+
+/* The same badge, inline in the product window instead of over a photo. */
+.dish-new--inline {
+  position: static;
+  display: inline-block;
+  margin-inline-end: 0.45rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.72rem;
+}
