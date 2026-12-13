@@ -42,6 +42,7 @@ export const activityLogsRef = collection(db, 'activityLogs');
 export const offersRef = collection(db, 'offers');
 export const galleryRef = collection(db, 'gallery');
 export const reviewsRef = collection(db, 'reviews');
+export const customerPhotosRef = collection(db, 'customerPhotos');
 export const productImagesRef = collection(db, 'productImages');
 
 /* ------------------------------------------------------------------ */

@@ -17,6 +17,7 @@ const MODULE_PERMISSIONS = Object.freeze({
   customers: 'customers',
   messages: 'messages',
   reviews: 'reviews',
+  photos: 'reviews',
   offers: 'offers',
   gallery: 'gallery',
   settings: 'settings',

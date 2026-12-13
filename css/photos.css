@@ -1,0 +1,142 @@
+/* ==========================================================================
+   ROLLA DESSERTS — customer photos (صور العملاء)
+   The share card and the approved photo wall.
+   ========================================================================== */
+
+.photo-share {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 42rem;
+  padding: 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: var(--card);
+}
+
+.photo-share[hidden] {
+  display: none;
+}
+
+.photo-share__title {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.photo-share__text {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.photo-share__fields {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .photo-share__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.photo-share__preview {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.photo-share__preview[hidden] {
+  display: none;
+}
+
+.photo-share__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.photo-share__note {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.photo-share__feedback {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.photo-share__feedback[data-tone="success"] {
+  color: #4ade80;
+}
+
+.photo-share__feedback[data-tone="error"] {
+  color: #fca5a5;
+}
+
+.photo-grid-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.photo-grid__count {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.photo-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+  .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .photo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.photo-card {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--card);
+}
+
+.photo-card__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.photo-card__name {
+  padding: 0.6rem 0.75rem;
+  color: var(--soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.photo-state {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.photo-state[hidden] {
+  display: none;
+}
