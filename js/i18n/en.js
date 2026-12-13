@@ -671,7 +671,7 @@ const en = {
       couponDuplicate: 'This code already exists.',
       couponLimit: 'You have reached the maximum number of coupons.',
       couponHidden: 'Hidden code',
-      couponTooShort: 'The code needs at least 6 letters or numbers.',
+      couponTooShort: 'The code needs at least 8 letters or numbers.',
       couponSavedOnce: 'Saved. The code itself is never stored or shown again, so keep it now:',
       couponSaveError: 'The coupon could not be saved.',
       intro: 'Create time-limited discounts for products, categories, or the whole order.',

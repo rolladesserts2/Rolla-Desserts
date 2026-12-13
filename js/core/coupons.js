@@ -13,7 +13,7 @@ const HASH_PATTERN = /^[0-9a-f]{64}$/;
 
 export const COUPON_LIMITS = Object.freeze({
   maxCodeLength: 24,
-  minCodeLength: 6,
+  minCodeLength: 8,
   maxCoupons: 20,
   iterations: 210000,
   minIterations: 10000,
