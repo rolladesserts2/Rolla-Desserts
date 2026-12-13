@@ -23,6 +23,7 @@ import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { initProductMotion } from '../ui/productMotion.js';
 import { mountShareButton } from '../ui/shareProduct.js';
+import { starsMarkup } from '../core/rating.js';
 import { nextPhotoIndex } from '../core/motion.js';
 import { enablePhotoSwipe } from '../ui/photo-swipe.js';
 import { bestProductOffer, isOfferActive, offerDiscount } from '../core/offers.js';
@@ -332,6 +333,13 @@ function openModal(dish) {
 
   modalCat.textContent = categoryLabel(dish.category);
   modalTitle.textContent = esc(dish.name?.[lang] || dish.name?.en || dish.id);
+  let starsEl = modal ? modal.querySelector('[data-modal-stars]') : null;
+  if (modal && !starsEl) {
+    starsEl = document.createElement('div');
+    starsEl.setAttribute('data-modal-stars', '');
+    modalTitle.insertAdjacentElement('afterend', starsEl);
+  }
+  if (starsEl) starsEl.innerHTML = starsMarkup(dish, lang);
   const offer = bestProductOffer(dish, state.offers);
   const discountedPrice = offer
     ? Math.max(0, Number(dish.price) - offerDiscount(dish.price, offer))

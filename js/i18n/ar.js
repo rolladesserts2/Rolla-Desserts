@@ -932,6 +932,9 @@ const ar = {
 
     /* ---- Module 02 · Products ---------------------------------------- */
     catalog: {
+      rating: 'تقييم الصنف',
+      ratingHint: 'من ٠ لـ ٥، سيبها فاضية لو الصنف لسه من غير تقييم.',
+      ratingCount: 'عدد التقييمات',
       firestoreTitle: 'كتالوج Firestore',
       firestoreText: 'تُقرأ المنتجات والفئات مباشرةً من مجموعات Firestore المعتمدة.',
       nameEn: 'الاسم بالإنجليزية',

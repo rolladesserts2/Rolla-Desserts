@@ -932,6 +932,9 @@ const en = {
 
     /* ---- Module 02 · Products ---------------------------------------- */
     catalog: {
+      rating: 'Product rating',
+      ratingHint: 'From 0 to 5. Leave it empty while the product has no rating.',
+      ratingCount: 'Number of reviews',
       firestoreTitle: 'Firestore catalog',
       firestoreText: 'Products and categories are read directly from the approved Firestore collections.',
       nameEn: 'Name (English)',

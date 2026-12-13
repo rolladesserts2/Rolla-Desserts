@@ -596,6 +596,15 @@ export function mountProducts(container, ctx = {}) {
             <input class="admin-input" name="price" type="number" min="0" step="0.01" value="${esc(dish?.price ?? '')}" required />
           </label>
           <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.rating'))}</span>
+            <input class="admin-input" name="rating" type="number" min="0" max="5" step="0.1" value="${esc(dish?.rating ?? '')}" />
+            <span class="admin-field__hint">${esc(t('admin.catalog.ratingHint'))}</span>
+          </label>
+          <label class="admin-field">
+            <span class="admin-field__label">${esc(t('admin.catalog.ratingCount'))}</span>
+            <input class="admin-input" name="ratingCount" type="number" min="0" step="1" value="${esc(dish?.ratingCount ?? '')}" />
+          </label>
+          <label class="admin-field">
             <span class="admin-field__label">${esc(t('admin.catalog.categoryLabel'))}</span>
             <select class="admin-select" name="category" required>
               <option value="">${esc(t('admin.catalog.selectCategory'))}</option>${categoryOptions}
@@ -881,6 +890,14 @@ export function mountProducts(container, ctx = {}) {
         return;
       }
 
+      const ratingFields = (form) => {
+        const value = Number(form.get('rating'));
+        const count = Number(form.get('ratingCount'));
+        return Number.isFinite(value) && value > 0
+          ? { rating: Math.min(5, Math.round(value * 10) / 10), ratingCount: Number.isFinite(count) && count > 0 ? Math.round(count) : 0 }
+          : { rating: 0, ratingCount: 0 };
+      };
+
       const payload = {
         name: { en: nameEn, ar: nameAr },
         desc: { en: descEn, ar: descAr },
@@ -904,6 +921,7 @@ export function mountProducts(container, ctx = {}) {
           badgeAr,
         }),
         availableQuantity,
+        ...ratingFields(data),
       };
 
       if (!productFitsFirestoreDocument(editing ? dish : null, payload, editing ? dish.id : null)) {

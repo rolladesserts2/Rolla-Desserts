@@ -3,6 +3,7 @@ import { isSoldOut } from '../core/available-products.js';
 import { photoCountLabel, productImageCount, resolveImageSrc } from '../core/product-gallery.js';
 import { bestsellerRanks } from '../core/bestsellers.js';
 import { isNewProduct, newBadgeLabel } from '../core/new-badge.js';
+import { starsMarkup } from '../core/rating.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
 
@@ -60,6 +61,7 @@ export function renderDishCards(dishes, container, options = {}) {
         '</span>' +
         '<span class="dish-body">' +
           '<span class="dish-name">' + escapeHtml(name) + '</span>' +
+          starsMarkup(dish, lang) +
           (offerName ? '<span class="dish-offer-label">' + escapeHtml(offerName) + '</span>' : '') +
           '<span class="dish-desc">' + escapeHtml(description) + '</span>' +
           '<span class="dish-foot">' +
