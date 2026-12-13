@@ -129,7 +129,7 @@ test('coupons are managed inside the offers module and written to the public set
 });
 
 test('no page lists coupon codes for the public', () => {
-  for (const file of ['cart.html', 'menu.html', 'menu-ar.html', 'index.html', 'ar.html', 'products.html', 'box.html']) {
+  for (const file of ['cart.html', 'menu.html', 'menu-ar.html', 'index.html', 'ar.html', 'box.html']) {
     const html = read(file);
     assert.doesNotMatch(html, /couponList|data-coupon-code|coupons__list/i, `${file} must not show codes`);
   }

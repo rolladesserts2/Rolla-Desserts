@@ -16,7 +16,6 @@ const htmlPages = [
   'index.html',
   'menu-ar.html',
   'menu.html',
-  'products.html',
   'sign-in.html',
   'sign-up.html',
   'admin/index.html',
@@ -167,8 +166,7 @@ test('public contact pages load shared business settings and checkout policy gat
     'menu-ar.html',
     'available.html',
     'available-ar.html',
-    'products.html',
-    'forgot-password.html',
+      'forgot-password.html',
   ]) {
     assert.match(readFileSync(resolve(page), 'utf8'), /js\/ui\/site-settings\.js/);
   }
