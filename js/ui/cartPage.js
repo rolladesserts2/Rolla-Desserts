@@ -27,7 +27,8 @@ import {
   hasActiveCoupons,
   setCartCoupons,
 } from '../store/cart.js';
-import { couponStoreFromSettings, normalizeCode } from '../core/coupons.js';
+import { normalizeCode } from '../core/coupons.js';
+import { loadCouponSettings } from '../store/store-settings.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { watchAuth, getUserProfile } from '../store/auth.js';
 import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
@@ -855,7 +856,11 @@ if (lastOrder && referenceEl) referenceEl.textContent = lastOrder.reference;
 storeSettingsReady.then((settings) => {
   storeSettings = settings;
   policyReady = true;
-  setCartCoupons(couponStoreFromSettings(settings));
+  render();
+});
+
+loadCouponSettings().then((store) => {
+  setCartCoupons(store);
   renderCoupon();
   render();
 });

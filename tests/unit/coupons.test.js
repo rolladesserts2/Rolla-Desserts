@@ -111,7 +111,7 @@ test('the cart has a coupon box and applies it through the cart store', () => {
   assert.match(html, /id="couponRemoveBtn"/);
   const page = read('js/ui/cartPage.js');
   assert.match(page, /await applyCoupon\(/);
-  assert.match(page, /setCartCoupons\(couponStoreFromSettings\(settings\)\)/);
+  assert.match(page, /loadCouponSettings\(\)\.then/);
   assert.match(page, /box\.hidden = !code && !hasActiveCoupons\(\)/, 'the box follows live coupons');
   const store = read('js/store/cart.js');
   assert.match(store, /couponDiscountAmount\(pricing\.total, appliedCoupon\)/);
