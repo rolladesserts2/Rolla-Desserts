@@ -462,11 +462,17 @@ function render() {
                   lang === 'ar' ? 'زيادة الكمية' : 'Increase quantity'
                 }">+</button>
               </span>
-              <span class="ms-2">${item.originalPrice > item.price ? `<del>${money(item.originalPrice)}</del> <strong>${money(item.price)}</strong>` : money(item.price)} ${lang === 'ar' ? 'لكل صنف' : 'each'}</span>
+              <span class="ms-2">${
+                item.custom
+                  ? `<strong>${lang === 'ar' ? 'السعر يتأكد من المحل' : 'Price confirmed by the shop'}</strong>`
+                  : `${item.originalPrice > item.price ? `<del>${money(item.originalPrice)}</del> <strong>${money(item.price)}</strong>` : money(item.price)} ${lang === 'ar' ? 'لكل صنف' : 'each'}`
+              }</span>
             </div>
           </div>
           <div class="cart-line__side">
-            <span class="cart-line__price">${money(item.price * item.quantity)}</span>
+            <span class="cart-line__price">${
+              item.custom ? (lang === 'ar' ? '—' : '—') : money(item.price * item.quantity)
+            }</span>
             <button type="button" class="cart-line__remove" data-action="remove">${
               lang === 'ar' ? 'إزالة' : 'Remove'
             }</button>
