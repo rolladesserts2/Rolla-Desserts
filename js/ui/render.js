@@ -1,4 +1,5 @@
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
+import { isSoldOut } from '../core/available-products.js';
 import { photoCountLabel, productImageCount, resolveImageSrc } from '../core/product-gallery.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
@@ -19,6 +20,7 @@ function localized(value, lang) {
 
 export function renderDishCards(dishes, container, options = {}) {
   const { lang = 'en', currency = 'EGP', categories = [], offers = [], ui = {} } = options;
+  const soldOutLabel = ui.soldOut || (lang === 'ar' ? 'خلصان' : 'Sold out');
 
   container.innerHTML = dishes.map((dish, index) => {
     const category = categories.find((entry) => entry.id === dish.category);
@@ -31,17 +33,21 @@ export function renderDishCards(dishes, container, options = {}) {
     const offerName = offer ? localized(offer.title, lang) : '';
     const photoCount = productImageCount(dish);
     const photoMeta = photoCount ? photoCountLabel(photoCount, lang) : '';
+    const soldOut = isSoldOut(dish);
     const price = offer
       ? `<span class="dish-price dish-price--offer"><del>${escapeHtml(dish.price + ' ' + currency)}</del><strong>${escapeHtml(discountedPrice + ' ' + currency)}</strong></span>`
       : `<span class="dish-price">${escapeHtml(dish.price + ' ' + currency)}</span>`;
 
     return (
-      '<button type="button" class="dish-card reveal is-visible" style="--d:' + (index % 3) * 70 + 'ms" ' +
-        'data-id="' + escapeHtml(dish.id) + '" aria-label="' + escapeHtml(name) + '">' +
+      '<button type="button" class="dish-card reveal is-visible' + (soldOut ? ' is-sold-out' : '') + '" style="--d:' + (index % 3) * 70 + 'ms" ' +
+        'data-id="' + escapeHtml(dish.id) + '" aria-label="' + escapeHtml(soldOut ? name + ' — ' + soldOutLabel : name) + '">' +
         '<span class="dish-media">' +
           '<img src="' + escapeHtml(resolveImageSrc(dish.img || FALLBACK_IMAGE)) + '" alt="' + escapeHtml(name) + '" loading="lazy" decoding="async" width="400" height="300" />' +
           '<span class="dish-badge" aria-hidden="true">' + escapeHtml(category?.emoji || '🍰') + '</span>' +
           price +
+          (soldOut
+            ? '<span class="dish-stock dish-stock--out">' + escapeHtml(soldOutLabel) + '</span>'
+            : '') +
         '</span>' +
         '<span class="dish-body">' +
           '<span class="dish-name">' + escapeHtml(name) + '</span>' +

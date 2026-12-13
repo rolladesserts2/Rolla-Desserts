@@ -293,6 +293,8 @@ const DICT = {
         'We filled this in from your last order. You can change anything before ordering.',
       clearSavedDetails: 'Forget my saved details',
       savedDetailsCleared: 'Your saved details were removed from this device.',
+      soldOut: 'Sold out',
+      soldOutNotice: 'An item in your cart is sold out right now. Remove it to place your order.',
     },
   },
   ar: {
@@ -571,6 +573,8 @@ const DICT = {
       savedDetailsNote: 'عبّينا بياناتك من طلبك السابق، وتقدر تعدّل أي حاجة قبل الطلب.',
       clearSavedDetails: 'امسح بياناتي المحفوظة',
       savedDetailsCleared: 'مسحنا بياناتك المحفوظة من الجهاز.',
+      soldOut: 'خلصان',
+      soldOutNotice: 'في صنف في سلتك خلصان دلوقتي. شيله عشان تكمل الطلب.',
     },
   },
 };

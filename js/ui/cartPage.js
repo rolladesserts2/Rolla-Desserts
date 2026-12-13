@@ -28,6 +28,7 @@ import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
 import { internationalPhoneDigits, orderEligibility } from '../store/settings-utils.js';
 import { storeSettingsReady } from './site-settings.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
+import { soldOutLineIds } from '../core/available-products.js';
 import {
   clearCustomerDetails,
   readCustomerDetails,
@@ -80,6 +81,7 @@ let selectedLocation = null;
 let locating = false;
 let locationMessageKey = '';
 let catalogDishes = [];
+let soldOutCount = 0;
 
 function money(value) {
   return `${value} ${currency}`;
@@ -214,13 +216,16 @@ function updateOrderPolicy() {
   const note = policyReady
     ? storeSettings.delivery.areasNote[lang]
     : '';
-  storeOrderNotice.hidden = !closed && !belowMinimum && !note;
+  const soldOut = soldOutCount > 0;
+  storeOrderNotice.hidden = !closed && !belowMinimum && !soldOut && !note;
   storeOrderNotice.textContent = closed
     ? t('cart.storeClosed')
     : belowMinimum
       ? t('cart.minimumOrder', { amount: money(policy.minimumOrder) })
-      : note;
-  placeBtn.disabled = submitting || !policyReady || closed || belowMinimum;
+      : soldOut
+        ? t('cart.soldOutNotice')
+        : note;
+  placeBtn.disabled = submitting || !policyReady || closed || belowMinimum || soldOut;
   if (whatsappLink) whatsappLink.hidden = closed;
 }
 
@@ -236,6 +241,7 @@ function render() {
     show(flowEl, false);
     show(successEl, showingReceipt);
     if (countLabel) countLabel.textContent = '';
+    soldOutCount = 0;
     renderReorder();
     return;
   }
@@ -252,19 +258,24 @@ function render() {
   }
 
   const lines = cartLines(lang);
+  const soldOutIds = new Set(soldOutLineIds(lines, catalogDishes));
+  soldOutCount = soldOutIds.size;
   linesEl.innerHTML = lines
     .map((item) => {
       const name = nameOf(item);
+      const soldOut = soldOutIds.has(String(item.id));
       const image = item.image
         ? `<img class="cart-line__img" src="${escapeHtml(resolveImageSrc(item.image))}" alt="" loading="lazy" />`
         : `<span class="cart-line__img grid place-items-center text-lg" aria-hidden="true">${
             lang === 'ar' ? '🍰' : '🍰'
           }</span>`;
       return `
-        <div class="cart-line" data-id="${escapeHtml(item.id)}">
+        <div class="cart-line${soldOut ? ' cart-line--sold-out' : ''}" data-id="${escapeHtml(item.id)}">
           ${image}
           <div>
-            <div class="cart-line__name">${escapeHtml(name)}</div>
+            <div class="cart-line__name">${escapeHtml(name)}${
+              soldOut ? `<span class="cart-line__sold-out">${escapeHtml(t('cart.soldOut'))}</span>` : ''
+            }</div>
             <div class="cart-line__meta">
               <span class="qty-control" style="padding:0.15rem">
                 <button type="button" class="qty-btn" data-action="minus" aria-label="${
@@ -411,7 +422,7 @@ async function placeOrder() {
   if (submitting) return;
   if (!subscribeToCartSnapshot.items.length) return;
   await storeSettingsReady;
-  if (!policyReady || !orderEligibility(storeSettings, cartTotal()).allowed) {
+  if (!policyReady || !orderEligibility(storeSettings, cartTotal()).allowed || soldOutCount > 0) {
     updateOrderPolicy();
     return;
   }

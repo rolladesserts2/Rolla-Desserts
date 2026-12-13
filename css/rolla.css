@@ -175,6 +175,20 @@ body.is-locked {
   box-shadow: 0 20px 42px -12px rgba(225, 29, 72, 0.9);
 }
 
+/* A disabled action must look disabled, not just ignore clicks */
+.btn:disabled,
+.btn[disabled] {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.btn:disabled:hover,
+.btn[disabled]:hover {
+  transform: none;
+  box-shadow: none;
+}
+
 .btn-amber {
   color: #1c1204;
   background: linear-gradient(135deg, #fbbf24 0%, var(--amber) 60%, #f97316 100%);
@@ -942,6 +956,39 @@ body.is-locked {
   background: rgba(9, 9, 11, 0.72);
   font-size: 0.95rem;
   backdrop-filter: blur(8px);
+}
+
+/* The owner's "available" checkbox is the only sold-out signal */
+.dish-stock {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 9, 11, 0.82);
+  color: #f4f4f5;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(6px);
+}
+
+.dish-stock--out {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--brand), var(--crimson));
+  color: #fff;
+}
+
+.dish-card.is-sold-out .dish-media img {
+  filter: grayscale(0.75) brightness(0.72);
+}
+
+.dish-card.is-sold-out .dish-cta {
+  color: #a1a1aa;
 }
 
 .dish-price {

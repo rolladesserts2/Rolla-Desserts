@@ -22,6 +22,7 @@ import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { enablePhotoSwipe } from '../ui/photo-swipe.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
+import { isSoldOut } from '../core/available-products.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
 
@@ -85,6 +86,8 @@ const ui = {
     quantity: 'Quantity',
     addedToCart: 'added to your cart',
     viewCart: 'View Cart',
+    soldOut: 'Sold out',
+    soldOutNotice: 'This item is sold out right now.',
   },
   ar: {
     menuAll: 'الكل',
@@ -106,6 +109,8 @@ const ui = {
     quantity: 'الكمية',
     addedToCart: 'أُضيف إلى سلتك',
     viewCart: 'عرض السلة',
+    soldOut: 'خلصان',
+    soldOutNotice: 'الصنف ده خلصان دلوقتي.',
   },
 };
 
@@ -311,6 +316,10 @@ function openModal(dish) {
   modalIngredients.textContent = esc(dish.ingredients?.[lang] || dish.ingredients?.en || '');
   modalDesc.textContent = esc(dish.desc?.[lang] || dish.desc?.en || '');
 
+  const soldOut = isSoldOut(dish);
+  modalAdd.disabled = soldOut;
+  modalAdd.textContent = soldOut ? state.ui.soldOut : state.ui.addToCart;
+
   qtyValue.textContent = '1';
   updateModalTotal();
 
@@ -362,6 +371,10 @@ function switchPhoto(index) {
 
 function addToCartFromModal() {
   if (!state.modalDish) return;
+  if (isSoldOut(state.modalDish)) {
+    showToast(state.ui.soldOutNotice);
+    return;
+  }
   addToCart(state.modalDish, state.modalQty);
   showToast(state.ui.addedToCart || 'Added to cart');
   closeModal();

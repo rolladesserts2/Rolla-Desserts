@@ -22,6 +22,9 @@ export function normalizePublicProduct(raw) {
     images: productExtraImages(raw),
     imageCount: productImageCount(raw),
     available: raw.available !== false && raw.inStock !== false,
+    // The dashboard's "available" checkbox is the only thing that makes a
+    // product sold out. A missing field means available, like the admin list.
+    soldOut: raw.available === false,
     availableNow: raw.availableNow === true,
     availableQuantity: raw.availableQuantity ?? null,
     visible: raw.visible !== false && raw.published !== false,

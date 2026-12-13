@@ -1069,3 +1069,20 @@
   font-size: 0.7rem;
   line-height: 1.55;
 }
+
+/* A line the owner has marked unavailable */
+.cart-line--sold-out {
+  opacity: 0.72;
+}
+
+.cart-line__sold-out {
+  display: inline-block;
+  margin-inline-start: 0.4rem;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(225, 29, 72, 0.9);
+  color: #fff;
+  font-size: 0.56rem;
+  font-weight: 800;
+  vertical-align: middle;
+}

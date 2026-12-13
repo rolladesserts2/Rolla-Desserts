@@ -9,6 +9,28 @@ export function selectAvailableNowProducts(products) {
   );
 }
 
+/**
+ * A product is sold out only when the owner unticked "available" on it.
+ * A missing field, an empty quantity or a product that is not on the
+ * Available Now list all stay orderable.
+ */
+export function isSoldOut(product) {
+  if (!product) return false;
+  if (product.soldOut === true) return true;
+  if (product.soldOut === false) return false;
+  return product.available === false;
+}
+
+/** Cart lines whose product the owner has marked unavailable. */
+export function soldOutLineIds(lines, catalogDishes) {
+  const byId = new Map(
+    (Array.isArray(catalogDishes) ? catalogDishes : []).map((dish) => [String(dish?.id), dish]),
+  );
+  return (Array.isArray(lines) ? lines : [])
+    .filter((line) => isSoldOut(byId.get(String(line?.id))))
+    .map((line) => String(line.id));
+}
+
 export function formatAvailableNowBadge(label, quantity, lang = 'en') {
   const availableLabel = String(label || '');
   if (quantity == null || quantity === '') return availableLabel;
