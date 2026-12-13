@@ -933,6 +933,7 @@ const en = {
       validationRequired: 'Enter bilingual names, a category and a valid non-negative price.',
       validationImage: 'Select a supported image or use an assets/ or images/ repository path.',
       validationFeaturedOrder: 'Featured order must be a non-negative whole number.',
+      saveBusy: 'A photo is still uploading or a save is already running. Wait a second and try again.',
       validationSize: 'This product record is too large for Firestore. Choose a smaller image or shorten its text.',
       categoryAdd: 'Add category',
       categoryId: 'Category ID',

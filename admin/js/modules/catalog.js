@@ -751,6 +751,9 @@ export function mountProducts(container, ctx = {}) {
       const removeButton = event.target.closest('[data-image-delete]');
       if (removeButton) {
         gallery.splice(Number(removeButton.dataset.imageDelete), 1);
+        // Deleting the last photo must also clear the typed path, otherwise the
+        // cover falls back to it on save and the deleted photo comes back.
+        if (!gallery.length && imagePathInput) imagePathInput.value = '';
         clearImageError();
         renderGallery();
         return;
@@ -806,7 +809,17 @@ export function mountProducts(container, ctx = {}) {
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (saving || imageTasks > 0) return;
+      const errorBox = form.querySelector('[data-product-error]');
+      const showSubmitError = (message) => {
+        if (!errorBox) return;
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+      };
+      if (saving || imageTasks > 0) {
+        // Never fail silently: a blocked save used to look like a dead button.
+        showSubmitError(t('admin.catalog.saveBusy'));
+        return;
+      }
       saving = true;
       syncSubmit();
       const releaseSubmit = () => {
@@ -828,10 +841,11 @@ export function mountProducts(container, ctx = {}) {
       const availableQuantityValue = String(data.get('availableQuantity') || '').trim();
       const availableQuantity = availableQuantityValue === '' ? null : Number(availableQuantityValue);
       const error = form.querySelector('[data-product-error]');
-      const coverSrc = String(gallery[0]?.src || typedPath || '').trim();
+      const remaining = gallery.map(({ src }) => String(src || '').trim()).filter(Boolean);
+      const coverSrc = String(remaining[0] || typedPath || '').trim();
       const coverIsEmbedded = /^data:image\//i.test(coverSrc);
       const imagePath = coverIsEmbedded ? '' : coverSrc;
-      const imageCount = coverSrc ? Math.max(1, gallery.length) : 0;
+      const imageCount = coverSrc ? Math.max(1, remaining.length) : 0;
 
       if (!nameEn || !nameAr || !category || !Number.isFinite(price) || price < 0) {
         if (error) {
@@ -877,7 +891,7 @@ export function mountProducts(container, ctx = {}) {
         imagePath,
         imageUrl: imagePath,
         img: coverSrc,
-        images: gallery.slice(1).map(({ src }) => src).filter(Boolean),
+        images: remaining.slice(1),
         imageCount,
         available: data.has('available'),
         inStock: data.has('available'),
@@ -906,7 +920,10 @@ export function mountProducts(container, ctx = {}) {
           ? await updateDocument(productsRef, dish.id, payload).then(() => dish.id)
           : await createDocument(productsRef, payload);
         close();
-        showToast(editing ? t('admin.catalog.saved') : t('admin.catalog.created'), 'info');
+        showToast(
+          `${editing ? t('admin.catalog.saved') : t('admin.catalog.created')} · ${t('admin.catalog.photosCount', { count: formatNumber(imageCount) })}`,
+          'info',
+        );
         try {
           await writeAdminActivity({
             user: ctx.user,
@@ -920,7 +937,9 @@ export function mountProducts(container, ctx = {}) {
         await store.load();
       } catch (saveError) {
         if (error) {
-          error.textContent = `${t('admin.catalog.saveError')}${saveError?.code ? ` (${saveError.code})` : ''}`;
+          const detail = saveError?.code ? ` (${saveError.code})` : '';
+          const message = saveError?.message ? `: ${saveError.message}` : '';
+          error.textContent = `${t('admin.catalog.saveError')}${detail}${message}`;
           error.hidden = false;
         }
         releaseSubmit();

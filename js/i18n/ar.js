@@ -933,6 +933,7 @@ const ar = {
       validationRequired: 'أدخل اسماً بالعربية والإنجليزية وفئة وسعراً غير سالب صالحاً.',
       validationImage: 'اختر صورة مدعومة أو استخدم مساراً داخل assets/ أو images/.',
       validationFeaturedOrder: 'يجب أن يكون ترتيب المميز رقماً صحيحاً غير سالب.',
+      saveBusy: 'لسه في صورة بتترفع أو في حفظ شغال. استنى ثانية وجرب تاني.',
       validationSize: 'سجل المنتج أكبر من الحد الآمن لـ Firestore. اختر صورة أصغر أو اختصر النص.',
       categoryAdd: 'إضافة فئة',
       categoryId: 'معرّف الفئة',
