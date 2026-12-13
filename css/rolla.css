@@ -2696,3 +2696,57 @@ body.nav-open {
   .site-header #navToggle { width: 2.25rem; height: 2.25rem; }
   .site-header a.btn { padding-inline: 0.65rem; font-size: 0.78rem; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Phone pass: the menu is the main surface on a phone                 */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  .dish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+  .dish-card { border-radius: 16px; }
+  .dish-name { font-size: 0.92rem; line-height: 1.25; }
+  .dish-desc {
+    font-size: 0.74rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .dish-foot { margin-top: 0.4rem; }
+  .dish-cta, .dish-meta { font-size: 0.7rem; }
+  .dish-price { font-size: 0.8rem; padding: 0.2rem 0.45rem; }
+  .product-stars { font-size: 0.72rem; }
+  .product-stars__count { font-size: 0.66rem; }
+
+  .menu-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.35rem;
+    scrollbar-width: none;
+  }
+  .menu-tabs::-webkit-scrollbar { display: none; }
+  .menu-tabs > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    min-height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .modal { padding: 0; align-items: stretch; }
+  .modal__panel {
+    max-width: none;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+  .modal__media { min-height: 0; height: 40dvh; }
+  .modal__close { width: 2.75rem; height: 2.75rem; font-size: 1.2rem; }
+  .site-header #navToggle { width: 2.75rem; height: 2.75rem; }
+  .qty-btn, .modal__nav { min-width: 2.75rem; min-height: 2.75rem; }
+}
