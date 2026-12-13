@@ -23,7 +23,6 @@ import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { mountShareButton } from '../ui/shareProduct.js';
 import { starsMarkup } from '../core/rating.js';
-import { compareBackLabel, compareLabel, createCompareView } from '../ui/compare-slider.js';
 import { enablePhotoSwipe } from '../ui/photo-swipe.js';
 import { bestProductOffer, isOfferActive, offerDiscount } from '../core/offers.js';
 import { isSoldOut } from '../core/available-products.js';
@@ -294,51 +293,7 @@ function renderGrid() {
   });
 }
 
-/** Drag to compare: only offered when the product really has two photos. */
-function syncCompareToggle() {
-  if (!modal || !modalMedia) return;
-  let button = modal.querySelector('[data-compare-toggle]');
-  const canCompare = modalImages.length >= 2;
-  if (!canCompare) {
-    if (button) button.remove();
-    const open = modal.querySelector('[data-compare]');
-    if (open) open.remove();
-    return;
-  }
-  if (!button) {
-    button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn btn-ghost btn-sm';
-    button.setAttribute('data-compare-toggle', '');
-    const host = modal.querySelector('.modal__actions') || modal;
-    host.appendChild(button);
-    button.addEventListener('click', () => toggleCompare());
-  }
-  button.textContent = modal.querySelector('[data-compare]') ? compareBackLabel(lang) : compareLabel(lang);
-}
-
-function toggleCompare() {
-  if (!modal || !modalMedia) return;
-  const open = modal.querySelector('[data-compare]');
-  if (open) {
-    open.remove();
-    modalMedia.classList.remove('is-comparing');
-    syncCompareToggle();
-    return;
-  }
-  const view = createCompareView({
-    images: modalImages.slice(0, 2),
-    alt: modalImg ? modalImg.alt : '',
-    lang,
-    start: 50,
-  });
-  modalMedia.appendChild(view);
-  modalMedia.classList.add('is-comparing');
-  syncCompareToggle();
-}
-
 function openModal(dish) {
-  syncCompareToggle();
   if (modal) {
     mountShareButton(modal, () => state.modalDish, {
       lang,
@@ -357,7 +312,6 @@ function openModal(dish) {
     prev: lang === 'ar' ? 'الصورة السابقة' : 'Previous photo',
     next: lang === 'ar' ? 'الصورة التالية' : 'Next photo',
   });
-  syncCompareToggle();
 
   modalCat.textContent = categoryLabel(dish.category);
   modalTitle.textContent = esc(dish.name?.[lang] || dish.name?.en || dish.id);
