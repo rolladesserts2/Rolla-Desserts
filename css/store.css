@@ -1440,3 +1440,8 @@
   border: 0;
   cursor: pointer;
 }
+
+/* The coupon box is absent entirely while no code is live. */
+.cart-coupon[hidden] {
+  display: none !important;
+}

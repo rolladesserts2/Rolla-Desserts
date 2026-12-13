@@ -24,6 +24,7 @@ import {
   applyCoupon,
   appliedCouponCode,
   clearCoupon,
+  hasActiveCoupons,
   setCartCoupons,
 } from '../store/cart.js';
 import { couponStoreFromSettings, normalizeCode } from '../core/coupons.js';
@@ -286,6 +287,9 @@ function renderCoupon() {
   const code = appliedCouponCode();
   if (couponRemoveBtn) couponRemoveBtn.hidden = !code;
   if (couponInput && code) couponInput.value = code;
+  // Like the offers button: no coupon box at all while no code is live.
+  const box = document.querySelector('[data-coupon-box]');
+  if (box) box.hidden = !code && !hasActiveCoupons();
 }
 
 function showCouponStatus(key, tone) {

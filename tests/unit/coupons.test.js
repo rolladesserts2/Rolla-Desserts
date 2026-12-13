@@ -105,12 +105,14 @@ const read = (file) => readFileSync(fileURLToPath(new URL(`../../${file}`, impor
 
 test('the cart has a coupon box and applies it through the cart store', () => {
   const html = read('cart.html');
+  assert.match(html, /data-coupon-box hidden/, 'the coupon box starts hidden');
   assert.match(html, /id="couponInput"/);
   assert.match(html, /id="couponApplyBtn"/);
   assert.match(html, /id="couponRemoveBtn"/);
   const page = read('js/ui/cartPage.js');
   assert.match(page, /await applyCoupon\(/);
   assert.match(page, /setCartCoupons\(couponStoreFromSettings\(settings\)\)/);
+  assert.match(page, /box\.hidden = !code && !hasActiveCoupons\(\)/, 'the box follows live coupons');
   const store = read('js/store/cart.js');
   assert.match(store, /couponDiscountAmount\(pricing\.total, appliedCoupon\)/);
   assert.match(store, /Math\.max\(0, Math\.round\(\(pricing\.total - couponDiscount\)/);

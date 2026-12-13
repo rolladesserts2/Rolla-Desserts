@@ -19,7 +19,7 @@ import { db } from './firebase.js';
 import { currentUser } from './auth.js';
 import { locationFields } from './location.js';
 import { calculateCartPricing } from '../core/offers.js';
-import { COUPON_LIMITS, couponDiscountAmount, findCoupon, normalizeCode } from '../core/coupons.js';
+import { COUPON_LIMITS, couponDiscountAmount, findCoupon, isCouponActive, normalizeCode } from '../core/coupons.js';
 import { buildOrderMessage } from '../core/whatsapp-order.js';
 
 const STORAGE_KEY = 'rolla.cart';
@@ -148,6 +148,11 @@ export function setCartCoupons(store) {
     appliedCoupon = null;
   }
   emit();
+}
+
+/** Whether any published coupon is live right now: the cart box shows only then. */
+export function hasActiveCoupons(now = new Date()) {
+  return availableCoupons.coupons.some((coupon) => isCouponActive(coupon, now));
 }
 
 /** The code the customer typed, kept only in memory to show in the box. */
