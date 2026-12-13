@@ -2714,7 +2714,7 @@ body.nav-open {
     overflow: hidden;
   }
   .dish-foot { margin-top: 0.4rem; }
-  .dish-cta, .dish-meta { font-size: 0.7rem; }
+  .dish-cta, .dish-meta { font-size: 0.8rem; }
   .dish-price { font-size: 0.8rem; padding: 0.2rem 0.45rem; }
   .product-stars { font-size: 0.72rem; }
   .product-stars__count { font-size: 0.66rem; }
