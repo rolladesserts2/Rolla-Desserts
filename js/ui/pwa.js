@@ -100,6 +100,16 @@ if (!standalone && !wasDismissed()) {
 }
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js', { scope: './' })
+  /* Registered with the published cache version, so pressing the dashboard's
+     cache-clear control installs a new worker and a new cache instead of
+     waiting for the browser to notice on its own. */
+  let version = 0;
+  try {
+    version = Number(window.localStorage?.getItem('rolla.siteCacheVersion')) || 0;
+  } catch {
+    version = 0;
+  }
+  const worker = version ? `./sw.js?v=${version}` : './sw.js';
+  navigator.serviceWorker.register(worker, { scope: './' })
     .catch((error) => console.error('Service worker registration failed.', error));
 }

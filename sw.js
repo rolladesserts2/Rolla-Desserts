@@ -1,4 +1,20 @@
-const CACHE_NAME = 'rolla-shell-v9';
+/* The page registers this worker as sw.js?v=<published version>, so a cache
+   purge installs a fresh worker and a fresh cache instead of waiting. */
+const VERSION = (() => {
+  try {
+    return new URL(self.location.href).searchParams.get('v') || 'v9';
+  } catch {
+    return 'v9';
+  }
+})();
+const CACHE_NAME = 'rolla-shell-' + VERSION;
+const ASSET_REF = /\b(src|href)="((?!https?:|\/\/|#|data:|mailto:|tel:)[^"]*?\.(?:js|css))(?:\?[^"]*)?"/gi;
+
+/* Stamp the page's script and stylesheet URLs with this worker's version, so
+   every file the page asks for is a URL the caches have never seen. */
+function stampAssets(html) {
+  return html.replace(ASSET_REF, (match, attr, path) => `${attr}="${path}?v=${VERSION}"`);
+}
 const APP_SHELL = [
   './index.html',
   './ar.html',
@@ -44,9 +60,20 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then(async (response) => {
           if (response.ok && url.origin === self.location.origin) {
+            const type = response.headers.get('content-type') || '';
+            if (type.includes('text/html')) {
+              const stamped = stampAssets(await response.clone().text());
+              const fresh = new Response(stamped, {
+                status: response.status,
+                statusText: response.statusText,
+                headers: response.headers,
+              });
+              await caches.open(CACHE_NAME).then((cache) => cache.put(request, fresh.clone()));
+              return fresh;
+            }
             await caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
           }
           return response;

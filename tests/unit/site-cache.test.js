@@ -11,6 +11,8 @@ import {
   freshUrl,
   normalizeVersion,
   shouldPurge,
+  stampAssetUrls,
+  workerUrl,
 } from '../../js/core/site-cache.js';
 
 function memoryStorage(initial = {}) {
@@ -141,4 +143,24 @@ test('the dashboard writes the version the storefront reads', () => {
   assert.match(source, /cacheVersion: version/);
   assert.match(source, /data-cache-clear/);
   assert.match(source, /clearSiteCaches\(\)/);
+});
+
+test('a purge stamps script and stylesheet URLs with the published version', () => {
+  const html = '<link rel="stylesheet" href="css/rolla.css" /><script type="module" src="js/rolla.js"></script>';
+  const out = stampAssetUrls(html, 1750000000000);
+  assert.match(out, /href="css\/rolla\.css\?v=1750000000000"/);
+  assert.match(out, /src="js\/rolla\.js\?v=1750000000000"/);
+});
+
+test('stamping leaves other links and an existing stamp alone', () => {
+  const html = '<a href="menu.html">Menu</a><script src="js/rolla.js?v=42"></script><link rel="stylesheet" href="https://cdn.example/x.css">';
+  const out = stampAssetUrls(html, 7);
+  assert.match(out, /href="menu\.html"/);
+  assert.match(out, /src="js\/rolla\.js\?v=7"/);
+  assert.match(out, /https:\/\/cdn\.example\/x\.css/);
+});
+
+test('the worker URL carries the version so a purge installs a new worker', () => {
+  assert.equal(workerUrl(123), './sw.js?v=123');
+  assert.equal(workerUrl(0), './sw.js');
 });

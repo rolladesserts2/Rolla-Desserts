@@ -153,3 +153,29 @@ export async function enforceSiteCache(version, scope = globalThis) {
     return 'error';
   }
 }
+
+/**
+ * Point the service worker at the published version. A new version is a new
+ * worker URL, so the browser installs it at once instead of waiting out its
+ * own update schedule.
+ */
+export function workerUrl(version = currentAssetVersion()) {
+  const v = normalizeVersion(version);
+  return v ? `./sw.js?v=${v}` : './sw.js';
+}
+
+/**
+ * Stamp same-origin script and stylesheet URLs in an HTML string with the
+ * published version. A new version means new URLs, so neither the browser cache
+ * nor the CDN edge can answer with the old file. Used by the service worker on
+ * every page it serves, which is the one place the stamp lands before the page
+ * starts parsing.
+ */
+const ASSET_REF = /\b(src|href)="((?!https?:|\/\/|#|data:|mailto:|tel:)[^"]*?\.(?:js|css))(?:\?[^"]*)?"/gi;
+
+export function stampAssetUrls(html, version = currentAssetVersion()) {
+  const v = normalizeVersion(version);
+  const source = String(html == null ? '' : html);
+  if (!v) return source;
+  return source.replace(ASSET_REF, (match, attr, path) => `${attr}="${path}?v=${v}"`);
+}
