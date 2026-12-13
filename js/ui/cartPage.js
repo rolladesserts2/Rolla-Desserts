@@ -21,7 +21,12 @@ import {
   submitOrder,
   buildWhatsAppMessage,
   clearCart,
+  applyCoupon,
+  appliedCouponCode,
+  clearCoupon,
+  setCartCoupons,
 } from '../store/cart.js';
+import { couponsFromSettings, normalizeCode } from '../core/coupons.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { watchAuth, getUserProfile } from '../store/auth.js';
 import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
@@ -76,6 +81,10 @@ const locationConfirmAddress = document.getElementById('locationConfirmAddress')
 const locationConfirmHint = document.getElementById('locationConfirmHint');
 const locationConfirmYes = document.getElementById('locationConfirmYes');
 const locationConfirmNo = document.getElementById('locationConfirmNo');
+const couponInput = document.getElementById('couponInput');
+const couponApplyBtn = document.getElementById('couponApplyBtn');
+const couponStatus = document.getElementById('couponStatus');
+const couponRemoveBtn = document.getElementById('couponRemoveBtn');
 const storeOrderNotice = document.getElementById('storeOrderNotice');
 const reorderCard = document.getElementById('reorderCard');
 const reorderSummary = document.getElementById('reorderSummary');
@@ -273,6 +282,58 @@ function forgetLocation() {
   updateOrderPolicy();
 }
 
+function renderCoupon() {
+  const code = appliedCouponCode();
+  if (couponRemoveBtn) couponRemoveBtn.hidden = !code;
+  if (couponInput && code) couponInput.value = code;
+}
+
+function showCouponStatus(key, tone) {
+  if (!couponStatus) return;
+  couponStatus.textContent = key ? t(key) : '';
+  couponStatus.hidden = !key;
+  couponStatus.dataset.tone = tone || '';
+}
+
+const COUPON_MESSAGES = {
+  unknown: 'cart.couponUnknown',
+  expired: 'cart.couponExpired',
+  inactive: 'cart.couponExpired',
+  empty: 'cart.couponEmpty',
+};
+
+function submitCoupon() {
+  const value = couponInput ? couponInput.value : '';
+  if (!normalizeCode(value)) {
+    showCouponStatus('cart.couponEmpty', 'error');
+    return;
+  }
+  const result = applyCoupon(value);
+  if (result.ok) {
+    showCouponStatus('cart.couponApplied', 'success');
+    renderCoupon();
+    render();
+    return;
+  }
+  showCouponStatus(COUPON_MESSAGES[result.reason] || 'cart.couponUnknown', 'error');
+  render();
+}
+
+couponApplyBtn?.addEventListener('click', submitCoupon);
+couponInput?.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    submitCoupon();
+  }
+});
+couponRemoveBtn?.addEventListener('click', () => {
+  clearCoupon();
+  showCouponStatus('', '');
+  if (couponInput) couponInput.value = '';
+  renderCoupon();
+  render();
+});
+
 function renderReview(details) {
   if (!reviewEl) return;
   const rows = [
@@ -407,6 +468,7 @@ function render() {
   totalEl.textContent = money(cartTotal());
 
   renderReview(currentDetails());
+  renderCoupon();
   updateOrderPolicy();
   renderReorder();
 }
@@ -782,6 +844,8 @@ if (lastOrder && referenceEl) referenceEl.textContent = lastOrder.reference;
 storeSettingsReady.then((settings) => {
   storeSettings = settings;
   policyReady = true;
+  setCartCoupons(couponsFromSettings(settings));
+  renderCoupon();
   render();
 });
 

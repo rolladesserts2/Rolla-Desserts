@@ -12,6 +12,7 @@ import { db } from '../../../js/store/firebase.js';
 import { isOfferActive, normalizeOffer, validateOffer } from '../../../js/core/offers.js';
 import { formatCurrency, t } from '../i18n-admin.js';
 import { emptyState, errorState, esc, icon, showToast } from '../components/ui.js';
+import { mountCouponsSection } from './coupons.js';
 import { writeAdminActivity } from './activity-log.js';
 
 export function mountOffers(root, { user, canManage = false } = {}) {
@@ -198,7 +199,10 @@ export function mountOffers(root, { user, canManage = false } = {}) {
         ${offers.length
           ? `<div class="admin-offers__list">${offers.map(offerCard).join('')}</div>`
           : emptyState({ iconName: 'i-percent', title: t('admin.offersPage.emptyTitle'), text: t('admin.offersPage.emptyText') })}
-      </section>`;
+      </section>
+      <section class="admin-section admin-offers__section" id="couponsSection"></section>`;
+
+    mountCouponsSection(root.querySelector('#couponsSection'), { canManage });
 
     const form = root.querySelector('[data-offer-form]');
     form?.addEventListener('submit', saveOffer);

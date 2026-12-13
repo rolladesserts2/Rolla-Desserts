@@ -1380,3 +1380,63 @@
   line-height: 1.7;
   max-width: 46rem;
 }
+
+/* --------------------------------------------------------------------------
+   Coupon box (cart)
+   -------------------------------------------------------------------------- */
+.cart-coupon {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+  padding: 0.8rem;
+  border: 1px dashed rgba(245, 158, 11, 0.4);
+  border-radius: 0.9rem;
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.cart-coupon__label {
+  color: #a1a1aa;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cart-coupon__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cart-coupon__row .input {
+  flex: 1 1 auto;
+  text-transform: uppercase;
+}
+
+.cart-coupon__row .btn {
+  flex: 0 0 auto;
+}
+
+.cart-coupon__status {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.cart-coupon__status[data-tone="success"] {
+  color: #86efac;
+}
+
+.cart-coupon__status[data-tone="error"] {
+  color: #fca5a5;
+}
+
+.cart-coupon__remove {
+  justify-self: start;
+  color: #fca5a5;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}

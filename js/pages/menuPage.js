@@ -21,7 +21,7 @@ import { renderDishCards } from '../ui/render.js';
 import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { enablePhotoSwipe } from '../ui/photo-swipe.js';
-import { bestProductOffer, offerDiscount } from '../core/offers.js';
+import { bestProductOffer, isOfferActive, offerDiscount } from '../core/offers.js';
 import { isSoldOut } from '../core/available-products.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
@@ -447,10 +447,18 @@ function init() {
     switchPhoto(stepPhotoIndex(state.modalPhoto, Number(stepButton.dataset.photoStep), modalImages.length));
   });
 
+  /** The offers button exists only while at least one offer is really active. */
+  function syncOffersButton() {
+    const button = document.querySelector('[data-offers-cta]');
+    if (!button) return;
+    button.hidden = !state.offers.some((offer) => isOfferActive(offer));
+  }
+
   subscribePublicCatalog(
     (catalog) => {
       setFirestoreCatalog(catalog);
       state.offers = catalog.offers || [];
+      syncOffersButton();
       setCartCatalog(catalog.dishes);
       setCartOffers(state.offers);
       products = getAllProducts();

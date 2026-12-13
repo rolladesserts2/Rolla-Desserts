@@ -19,6 +19,7 @@ import { db } from './firebase.js';
 import { currentUser } from './auth.js';
 import { locationFields } from './location.js';
 import { calculateCartPricing } from '../core/offers.js';
+import { couponDiscountAmount, findCoupon, normalizeCode } from '../core/coupons.js';
 import { buildOrderMessage } from '../core/whatsapp-order.js';
 
 const STORAGE_KEY = 'rolla.cart';
@@ -26,6 +27,8 @@ const LEGACY_COUNT_KEY = 'rolla.cart.count';
 
 const listeners = new Set();
 let activeOffers = [];
+let availableCoupons = [];
+let appliedCoupon = null;
 
 function emptyCart() {
   return { items: [], currency: 'EGP' };
@@ -105,7 +108,19 @@ export function cartSubtotal() {
 }
 
 export function cartPricing() {
-  return calculateCartPricing(cart.items, activeOffers);
+  const pricing = calculateCartPricing(cart.items, activeOffers);
+  if (!appliedCoupon) return pricing;
+
+  const couponDiscount = couponDiscountAmount(pricing.total, appliedCoupon);
+  if (couponDiscount <= 0) return pricing;
+
+  return {
+    ...pricing,
+    coupon: appliedCoupon,
+    couponDiscount,
+    discountTotal: Math.round((pricing.discountTotal + couponDiscount) * 100) / 100,
+    total: Math.max(0, Math.round((pricing.total - couponDiscount) * 100) / 100),
+  };
 }
 
 export function cartDiscount() {
@@ -119,6 +134,38 @@ export function cartTotal() {
 export function setCartOffers(offers) {
   activeOffers = Array.isArray(offers) ? offers : [];
   emit();
+}
+
+/** The coupon list the dashboard publishes in the store settings. */
+export function setCartCoupons(coupons) {
+  availableCoupons = Array.isArray(coupons) ? coupons : [];
+  if (appliedCoupon && !findCoupon(availableCoupons, appliedCoupon.code).coupon) appliedCoupon = null;
+  emit();
+}
+
+export function appliedCouponCode() {
+  return appliedCoupon ? appliedCoupon.code : '';
+}
+
+export function applyCoupon(code) {
+  const check = findCoupon(availableCoupons, code);
+  if (!check.coupon) {
+    appliedCoupon = null;
+    emit();
+    return { ok: false, reason: check.reason };
+  }
+  appliedCoupon = check.coupon;
+  emit();
+  return { ok: true, coupon: check.coupon, reason: '' };
+}
+
+export function clearCoupon() {
+  appliedCoupon = null;
+  emit();
+}
+
+export function isCouponCode(value) {
+  return normalizeCode(value).length > 0;
 }
 
 export function setCartCatalog(products) {

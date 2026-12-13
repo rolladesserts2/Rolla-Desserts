@@ -116,6 +116,26 @@
                   <strong id="cartTotal">0 EGP</strong>
                 </div>
               </div>
+              <div class="cart-coupon">
+                <label class="cart-coupon__label" for="couponInput" data-i18n="cart.couponLabel">Coupon code</label>
+                <div class="cart-coupon__row">
+                  <input
+                    class="input"
+                    id="couponInput"
+                    type="text"
+                    autocomplete="off"
+                    maxlength="24"
+                    placeholder="ROLLA10"
+                  />
+                  <button class="btn btn-ghost btn-sm" type="button" id="couponApplyBtn" data-i18n="cart.couponApply">
+                    Apply
+                  </button>
+                </div>
+                <p class="cart-coupon__status" id="couponStatus" role="status" aria-live="polite" hidden></p>
+                <button class="cart-coupon__remove" type="button" id="couponRemoveBtn" data-i18n="cart.couponRemove" hidden>
+                  Remove coupon
+                </button>
+              </div>
               <p class="store-hint mt-2" data-i18n="cart.deliveryNote">
                 Delivery timing and any delivery fee are confirmed by our team after you order.
               </p>
