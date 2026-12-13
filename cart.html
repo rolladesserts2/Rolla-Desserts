@@ -58,6 +58,23 @@
         <span class="store-eyebrow" data-i18n="cart.eyebrow">Your order</span>
         <h1 class="store-title" data-i18n="cart.title">Your Cart</h1>
 
+        <!-- One tap to place the last order again (saved on this device only) -->
+        <section id="reorderCard" class="store-card reorder-card mt-4" hidden>
+          <div class="reorder-card__row">
+            <div>
+              <h2 class="store-card__title" data-i18n="cart.reorderTitle">Order it again</h2>
+              <p class="store-card__sub" id="reorderSummary"></p>
+            </div>
+            <button
+              type="button"
+              id="reorderBtn"
+              class="btn btn-primary btn-sm"
+              data-i18n="cart.reorderButton"
+            >Add my last order to the cart</button>
+          </div>
+          <p id="reorderHint" class="store-hint mt-2" role="status" aria-live="polite" hidden></p>
+        </section>
+
         <!-- Empty state -->
         <section id="cartEmpty" class="store-card cart-empty" hidden>
           <div class="cart-empty__icon" aria-hidden="true">🍽️</div>
@@ -109,6 +126,19 @@
               <p class="store-card__sub" id="signInNote" data-i18n="cart.guestNote">
                 You can order as a guest. Sign in if you want the order saved to your account.
               </p>
+
+              <div id="savedDetailsBar" class="cart-saved" hidden>
+                <p class="cart-saved__text" data-i18n="cart.savedDetailsNote">
+                  We filled this in from your last order. You can change anything before ordering.
+                </p>
+                <button
+                  type="button"
+                  id="clearSavedDetailsBtn"
+                  class="mini-btn mini-btn--danger"
+                  data-i18n="cart.clearSavedDetails"
+                >Forget my saved details</button>
+              </div>
+              <p id="savedDetailsStatus" class="store-hint mt-2" role="status" aria-live="polite" hidden></p>
 
               <div class="store-form store-form--two">
                 <label class="field">

@@ -282,6 +282,17 @@ const DICT = {
       whatsappNotes: 'Notes',
       signInPrompt: 'Sign in to track this order',
       guestNote: 'You can order as a guest. Sign in if you want the order saved to your account.',
+      reorderTitle: 'Order it again',
+      reorderSummaryLabel: 'Last order',
+      reorderButton: 'Add my last order to the cart',
+      reorderAdded: 'Your last order is back in the cart. Check it before you confirm.',
+      reorderPartial: 'Added {count} items. {missing} are not available right now.',
+      reorderUnavailable:
+        'The items from your last order are not available right now. Please pick from the menu.',
+      savedDetailsNote:
+        'We filled this in from your last order. You can change anything before ordering.',
+      clearSavedDetails: 'Forget my saved details',
+      savedDetailsCleared: 'Your saved details were removed from this device.',
     },
   },
   ar: {
@@ -551,6 +562,15 @@ const DICT = {
       whatsappNotes: 'ملاحظات',
       signInPrompt: 'سجّل الدخول لمتابعة هذا الطلب',
       guestNote: 'يمكنك الطلب كزائر. سجّل الدخول إذا أردت حفظ الطلب في حسابك.',
+      reorderTitle: 'اطلب تاني',
+      reorderSummaryLabel: 'آخر طلب',
+      reorderButton: 'أضف آخر طلب للسلة',
+      reorderAdded: 'رجّعنا آخر طلب للسلة. راجعه قبل ما تأكد الطلب.',
+      reorderPartial: 'أضفنا {count} صنف، و{missing} صنف مش متاح دلوقتي.',
+      reorderUnavailable: 'أصناف آخر طلب مش متاحة دلوقتي. اختار من القائمة.',
+      savedDetailsNote: 'عبّينا بياناتك من طلبك السابق، وتقدر تعدّل أي حاجة قبل الطلب.',
+      clearSavedDetails: 'امسح بياناتي المحفوظة',
+      savedDetailsCleared: 'مسحنا بياناتك المحفوظة من الجهاز.',
     },
   },
 };

@@ -8,6 +8,7 @@
 
 import { initI18n, t, getLang } from '../store/i18n.js';
 import {
+  addToCart,
   subscribeToCart,
   updateQuantity,
   removeFromCart,
@@ -27,6 +28,14 @@ import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
 import { internationalPhoneDigits, orderEligibility } from '../store/settings-utils.js';
 import { storeSettingsReady } from './site-settings.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
+import {
+  clearCustomerDetails,
+  readCustomerDetails,
+  readLastOrder,
+  reorderLines,
+  saveCustomerDetails,
+  saveLastOrder,
+} from '../core/customer-memory.js';
 
 initI18n();
 
@@ -55,6 +64,13 @@ const useLocationBtn = document.getElementById('useLocationBtn');
 const locationStatus = document.getElementById('locationStatus');
 const removeLocationBtn = document.getElementById('removeLocationBtn');
 const storeOrderNotice = document.getElementById('storeOrderNotice');
+const reorderCard = document.getElementById('reorderCard');
+const reorderSummary = document.getElementById('reorderSummary');
+const reorderBtn = document.getElementById('reorderBtn');
+const reorderHint = document.getElementById('reorderHint');
+const savedDetailsBar = document.getElementById('savedDetailsBar');
+const savedDetailsStatus = document.getElementById('savedDetailsStatus');
+const clearSavedDetailsBtn = document.getElementById('clearSavedDetailsBtn');
 
 let submitting = false;
 let storeSettings = null;
@@ -63,16 +79,18 @@ let lastOrder = null;
 let selectedLocation = null;
 let locating = false;
 let locationMessageKey = '';
+let catalogDishes = [];
 
 function money(value) {
   return `${value} ${currency}`;
 }
 
 function nameOf(item) {
-  const savedName = item.name?.[lang] || item.name?.en;
-  const catalogDish = window.ROLLA_DATA?.dishes?.find((dish) => dish.id === item.id);
-  if (savedName && savedName !== item.id) return savedName;
-  return catalogDish?.name?.[lang] || catalogDish?.name?.en || savedName || item.id;
+  const saved = typeof item.name === 'string' ? item.name : item.name?.[lang] || item.name?.en;
+  const live = catalogDishes.find((dish) => String(dish.id) === String(item.id))?.name;
+  const liveName = live?.[lang] || live?.en;
+  const bundled = window.ROLLA_DATA?.dishes?.find((dish) => dish.id === item.id)?.name?.[lang];
+  return liveName || (saved && saved !== item.id ? saved : '') || bundled || saved || item.id;
 }
 
 function show(el, visible) {
@@ -211,15 +229,20 @@ function render() {
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
 
   if (!items.length) {
-    show(emptyEl, true);
+    // The cart empties itself once the order is accepted; keep the receipt on
+    // screen instead of dropping the customer back to the empty-cart message.
+    const showingReceipt = Boolean(lastOrder) && Boolean(successEl) && !successEl.hidden;
+    show(emptyEl, !showingReceipt);
     show(flowEl, false);
-    show(successEl, false);
+    show(successEl, showingReceipt);
     if (countLabel) countLabel.textContent = '';
+    renderReorder();
     return;
   }
 
   show(emptyEl, false);
   show(flowEl, true);
+  show(successEl, false);
 
   if (countLabel) {
     countLabel.textContent =
@@ -273,6 +296,54 @@ function render() {
   renderReview(currentDetails());
   updateWhatsApp(currentDetails());
   updateOrderPolicy();
+  renderReorder();
+}
+
+function fillTemplate(template, values) {
+  return Object.entries(values).reduce(
+    (text, [key, value]) => text.split(`{${key}}`).join(String(value)),
+    template,
+  );
+}
+
+function reorderSummaryText(order) {
+  const count = order.items.reduce((sum, item) => sum + item.quantity, 0);
+  const items = `${count} ${t(count === 1 ? 'cart.item' : 'cart.items')}`;
+  return [t('cart.reorderSummaryLabel'), order.reference, items, money(order.total)]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function renderReorder() {
+  if (!reorderCard) return;
+  const order = readLastOrder();
+  reorderCard.hidden = !order;
+  if (order && reorderSummary) reorderSummary.textContent = reorderSummaryText(order);
+}
+
+function showReorderHint(message) {
+  if (!reorderHint) return;
+  reorderHint.textContent = message;
+  reorderHint.hidden = !message;
+}
+
+function reorderLastOrder() {
+  const order = readLastOrder();
+  if (!order) return;
+  const { items, unavailable } = reorderLines(order, catalogDishes);
+
+  if (!items.length) {
+    showReorderHint(t('cart.reorderUnavailable'));
+    return;
+  }
+
+  items.forEach((item) => addToCart(item, item.quantity));
+  showReorderHint(
+    unavailable > 0
+      ? fillTemplate(t('cart.reorderPartial'), { count: items.length, missing: unavailable })
+      : t('cart.reorderAdded'),
+  );
+  if (linesEl) linesEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // Keep a local snapshot updated by the subscription.
@@ -284,6 +355,7 @@ subscribeToCart((cart) => {
 
 subscribePublicCatalog(
   (catalog) => {
+    catalogDishes = Array.isArray(catalog.dishes) ? catalog.dishes : [];
     setCartCatalog(catalog.dishes);
     setCartOffers(catalog.offers);
   },
@@ -370,6 +442,7 @@ async function placeOrder() {
   try {
     const result = await submitOrder({ ...details, lang });
     lastOrder = result;
+    rememberOrder(details, result);
     referenceEl.textContent = result.reference;
     show(flowEl, false);
     show(successEl, true);
@@ -390,6 +463,64 @@ async function placeOrder() {
   submitting = false;
   updateOrderPolicy();
 }
+
+// Remember this order so the next one is one tap away.
+function rememberOrder(details, result) {
+  try {
+    saveCustomerDetails(details);
+    saveLastOrder({
+      reference: result.reference,
+      at: new Date().toISOString(),
+      total: cartTotal(),
+      currency: 'EGP',
+      items: cartLines(lang).map((line) => ({
+        productId: line.id,
+        nameEn: line.nameEn,
+        nameAr: line.nameAr,
+        price: line.price,
+        image: line.image,
+        quantity: line.quantity,
+      })),
+    });
+    renderReorder();
+  } catch {
+    /* remembering is a convenience; it must never block a real order */
+  }
+}
+
+// A returning customer should not retype what they already told us.
+const savedDetails = readCustomerDetails();
+if (savedDetails && formEl) {
+  const fields = formEl.elements;
+  const names = ['fullName', 'phone', 'address', 'landmark'];
+  if (names.every((name) => !fields[name]?.value)) {
+    names.forEach((name) => {
+      if (fields[name]) fields[name].value = savedDetails[name] || '';
+    });
+    if (savedDetailsBar) savedDetailsBar.hidden = false;
+    renderReview(currentDetails());
+    updateWhatsApp(currentDetails());
+  }
+}
+
+clearSavedDetailsBtn?.addEventListener('click', () => {
+  clearCustomerDetails();
+  if (formEl) {
+    ['fullName', 'phone', 'address', 'landmark'].forEach((name) => {
+      if (formEl.elements[name]) formEl.elements[name].value = '';
+    });
+  }
+  if (savedDetailsBar) savedDetailsBar.hidden = true;
+  if (savedDetailsStatus) {
+    savedDetailsStatus.textContent = t('cart.savedDetailsCleared');
+    savedDetailsStatus.hidden = false;
+  }
+  renderReview(currentDetails());
+  updateWhatsApp(currentDetails());
+});
+
+reorderBtn?.addEventListener('click', reorderLastOrder);
+renderReorder();
 
 // Prefill genuinely available profile data when signed in.
 watchAuth(async (user) => {
@@ -438,5 +569,6 @@ document.addEventListener('localechange', () => {
   lang = getLang();
   currency = lang === 'ar' ? 'ج.م' : 'EGP';
   renderLocationState();
+  renderReorder();
   render();
 });
