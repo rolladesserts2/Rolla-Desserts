@@ -178,9 +178,10 @@ function reorderFromHistory(reference) {
       .split('{missing}')
       .join(String(unavailable));
     ordersError.classList.add('is-visible');
+    setTimeout(() => window.location.assign('cart.html'), 1400);
     return;
   }
-  window.location.href = 'cart.html';
+  window.location.assign('cart.html');
 }
 
 ordersList.addEventListener('click', (event) => {
