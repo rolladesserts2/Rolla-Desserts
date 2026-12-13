@@ -20,6 +20,7 @@ import { subscribePublicCatalog } from '../store/catalog.js';
 import { renderDishCards } from '../ui/render.js';
 import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
+import { enablePhotoSwipe } from '../ui/photo-swipe.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
@@ -47,6 +48,7 @@ const qtyValue = document.getElementById('qtyValue');
 const qtyMinus = document.getElementById('qtyMinus');
 const qtyPlus = document.getElementById('qtyPlus');
 const thumbsWrap = modal ? modal.querySelector('.modal__thumbs') : null;
+const modalMedia = modal ? modal.querySelector('.modal__media') : null;
 const toast = document.getElementById('toast');
 const toastText = document.getElementById('toastText');
 
@@ -312,6 +314,7 @@ function openModal(dish) {
   qtyValue.textContent = '1';
   updateModalTotal();
 
+  if (modalMedia) modalMedia.classList.toggle('is-swipable', modalImages.length > 1);
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('is-locked');
@@ -319,6 +322,7 @@ function openModal(dish) {
 }
 
 function closeModal() {
+  if (modalMedia) modalMedia.classList.remove('is-swipable', 'is-dragging');
   modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('is-locked');
@@ -402,6 +406,15 @@ function init() {
 
   searchInput?.addEventListener('input', handleSearch);
   sortSelect?.addEventListener('change', handleSort);
+
+  if (modalMedia) {
+    enablePhotoSwipe(modalMedia, {
+      isEnabled: () => modalImages.length > 1 && modal.classList.contains('is-open'),
+      isRtl: () => document.documentElement.dir === 'rtl' || lang === 'ar',
+      getImage: () => modalImg,
+      onStep: (step) => switchPhoto(stepPhotoIndex(state.modalPhoto, step, modalImages.length)),
+    });
+  }
 
   modalAdd?.addEventListener('click', addToCartFromModal);
   modalOrder?.addEventListener('click', goToCartFromModal);

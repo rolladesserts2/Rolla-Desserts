@@ -1630,6 +1630,24 @@ select.input {
   stroke-linejoin: round;
 }
 
+
+/* Photo swipe: the photo follows a finger or a mouse, so the browser must not
+   start its own image drag, vertical page scrolling keeps working, and the
+   cursor says the photo can be dragged. */
+.modal__media > img {
+  touch-action: pan-y;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.modal__media.is-swipable > img {
+  cursor: grab;
+}
+
+.modal__media.is-dragging > img {
+  cursor: grabbing;
+}
 .modal__content {
   padding: 1.35rem;
 }
