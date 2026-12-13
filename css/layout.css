@@ -465,3 +465,47 @@
     gap: var(--space-5);
   }
 }
+
+/* ------------------------------------------------------------------
+   Phone pass: the header row overflowed at 360px on products.html, and a
+   few controls there were under the 44px tap target.
+   ------------------------------------------------------------------ */
+@media (max-width: 30em) {
+  .site-header__inner {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .brand {
+    min-width: 0;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .brand > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nav-toggle {
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .nav-cart {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .site-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

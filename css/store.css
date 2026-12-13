@@ -1517,3 +1517,27 @@
     min-height: 3rem;
   }
 }
+
+/* ------------------------------------------------------------------
+   Phone polish pass, round two: the store pages' own small text and
+   controls at 390x844 and 360x640.
+   ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  .mini-btn,
+  .cart-line__remove,
+  .box-item__swap {
+    font-size: 0.8rem !important;
+    min-height: 44px;
+  }
+
+  .box-item__meta,
+  .badge,
+  .order-card__date {
+    font-size: 0.8rem !important;
+  }
+
+  /* The menu and cart shortcuts are full rows on a phone. */
+  .mini-btn.w-full {
+    min-height: 44px;
+  }
+}

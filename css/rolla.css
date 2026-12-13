@@ -2887,3 +2887,48 @@ body.nav-open {
     margin-top: 0.5rem;
   }
 }
+
+/* ------------------------------------------------------------------
+   Phone polish pass, round two (audit at 390x844 and 360x640).
+
+   The first pass set a floor on the store components. This one closes the
+   same gap on the home page and footer, and makes every remaining control a
+   44px tap target.
+   ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  /* Nothing readable below 0.78rem. Tailwind's arbitrary sizes on the home
+     page (0.52rem to 0.62rem) are the worst offenders. */
+  [class*='text-[0.52rem]'],
+  [class*='text-[0.55rem]'],
+  [class*='text-[0.58rem]'],
+  [class*='text-[0.6rem]'],
+  [class*='text-[0.62rem]'],
+  [class*='text-[0.65rem]'],
+  .eyebrow,
+  .form-note,
+  .contact-label {
+    font-size: 0.8rem !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Footer and social: every link is a real tap target. */
+  .site-footer .footer-link,
+  .site-footer li a,
+  .site-footer a.footer-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .social-btn {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  /* Small buttons keep their look but reach 44px. */
+  .btn-sm,
+  .btn.btn-sm {
+    min-height: 44px;
+  }
+}
