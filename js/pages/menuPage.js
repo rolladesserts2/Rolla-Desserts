@@ -27,6 +27,7 @@ import { enablePhotoSwipe } from '../ui/photo-swipe.js';
 import { bestProductOffer, isOfferActive, offerDiscount } from '../core/offers.js';
 import { isSoldOut } from '../core/available-products.js';
 import { createProductReviews } from '../ui/product-reviews.js';
+import { productWhatsAppLink } from '../core/product-whatsapp.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
 
@@ -44,6 +45,7 @@ const modal = document.getElementById('dishModal');
 const modalImg = document.getElementById('modalImg');
 const modalCat = document.getElementById('modalCat');
 const modalTitle = document.getElementById('modalTitle');
+const modalWhatsapp = document.getElementById('modalWhatsapp');
 const modalUnit = document.getElementById('modalUnit');
 const modalTotal = document.getElementById('modalTotal');
 const modalIngredients = document.getElementById('modalIngredients');
@@ -332,6 +334,9 @@ function openModal(dish) {
 
   modalCat.textContent = categoryLabel(dish.category);
   modalTitle.textContent = esc(dish.name?.[lang] || dish.name?.en || dish.id);
+  if (modalWhatsapp) {
+    modalWhatsapp.href = productWhatsAppLink(dish.name?.[lang] || dish.name?.en || dish.id, lang);
+  }
   let starsEl = modal ? modal.querySelector('[data-modal-stars]') : null;
   if (modal && !starsEl) {
     starsEl = document.createElement('div');

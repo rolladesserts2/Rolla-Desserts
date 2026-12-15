@@ -450,6 +450,7 @@ import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
   var modalImg = $("#modalImg");
   var modalCat = $("#modalCat");
   var modalTitle = $("#modalTitle");
+  var waBtn = $("#modalWhatsapp");
   var modalUnit = $("#modalUnit");
   var modalTotal = $("#modalTotal");
   var modalIngredients = $("#modalIngredients");
@@ -501,6 +502,12 @@ import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
     }
 
     if (modalTitle) modalTitle.textContent = dish.name[lang];
+    if (waBtn) {
+      var waText = lang === "ar"
+        ? "مرحبًا رولا ديزرتس، عايز أسأل عن «" + dish.name[lang] + "»"
+        : 'Hello ROLLA DESSERTS, I would like to ask about "' + dish.name[lang] + '"';
+      waBtn.href = "https://wa.me/" + (waBtn.dataset.waNumber || "201286273755") + "?text=" + encodeURIComponent(waText);
+    }
     if (modalIngredients) modalIngredients.textContent = dish.ingredients[lang];
     if (modalDesc) modalDesc.textContent = dish.desc[lang];
     modalImages = productGallery(dish);

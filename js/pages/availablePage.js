@@ -5,6 +5,7 @@
  */
 
 import {
+import { productWhatsAppLink } from '../core/product-whatsapp.js';
   getAvailableProducts,
   getCategories,
   getCategory,
@@ -180,6 +181,7 @@ function openDish(id) {
   const modalImg = $('#modalImg');
   const modalCat = $('#modalCat');
   const modalTitle = $('#modalTitle');
+  const modalWhatsapp = $('#modalWhatsapp');
   const modalUnit = $('#modalUnit');
   const modalTotal = $('#modalTotal');
   const modalIngredients = $('#modalIngredients');
@@ -197,6 +199,7 @@ function openDish(id) {
       esc(category ? category.name[state.lang] : '');
   }
   if (modalTitle) modalTitle.textContent = dish.name[state.lang];
+  if (modalWhatsapp) modalWhatsapp.href = productWhatsAppLink(dish.name[state.lang], state.lang);
   if (modalIngredients) modalIngredients.textContent = dish.ingredients[state.lang];
   if (modalDesc) modalDesc.textContent = dish.desc[state.lang];
   modalImages = productGallery(dish).map(resolveImageSrc);
