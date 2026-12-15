@@ -48,7 +48,10 @@ test('Firestore user profiles stay self-readable and writable, with owner direct
   const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
   const userRules = rules.match(/match \/users\/\{uid\} \{[\s\S]*?\n    \}/)?.[0] || '';
 
-  assert.match(userRules, /allow read: if \(signedIn\(\) && request\.auth\.uid == uid\) \|\| activeOwner\(\);/);
+  /* Changed on purpose: the Customers tab reads every customer document, so an
+     admin holding the customers permission reads them too; the dashboard masks
+     the personal fields for an admin without the personal-data permission. */
+  assert.match(userRules, /allow read: if \(signedIn\(\) && request\.auth\.uid == uid\) \|\| activeOwner\(\) \|\| hasPerm\('customers'\);/);
   assert.match(userRules, /allow update: if signedIn\(\) && request\.auth\.uid == uid;/);
   assert.match(userRules, /allow create: if signedIn\(\) && request\.auth\.uid == uid;/);
   /* A customer may remove their own profile; nobody else's, and admins cannot
