@@ -2612,3 +2612,45 @@ header.site-header {
 .cart-confirm {
   color: var(--color-ink-muted) !important;
 }
+
+/* ==========================================================================
+   Quantity steppers
+   --------------------------------------------------------------------------
+   The stepper kept the old dark pill: a near-black track, a white minus and
+   the count in dark grey on top of it. It is used on product cards, in the
+   dish dialog, on box pieces, in the cart and for the custom-request
+   headcount, so one light treatment covers all of them.
+   ========================================================================== */
+.qty-control {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+}
+
+.qty-btn {
+  background: #ffffff !important;
+  border: 1px solid var(--color-line) !important;
+  color: var(--color-ink) !important;
+}
+
+.qty-btn:hover {
+  background: var(--color-surface-muted) !important;
+}
+
+.qty-btn--plus {
+  background: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  color: #ffffff !important;
+}
+
+.qty-btn--plus:hover {
+  background: #9c6d2f !important;
+  border-color: #9c6d2f !important;
+}
+
+.qty-value {
+  color: var(--color-ink) !important;
+}
+
+.qty-label {
+  color: var(--color-ink-subtle) !important;
+}
