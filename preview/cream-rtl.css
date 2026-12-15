@@ -2001,3 +2001,13 @@ header.site-header {
   background-image: none !important;
   border-top-color: #e6edf3 !important;
 }
+
+/* no gradient hairline on any card */
+#order .form-card::before,
+#order .form-card::after,
+.customer-photo-form::before,
+.customer-photo-form::after {
+  display: none !important;
+  background: none !important;
+  content: none !important;
+}
