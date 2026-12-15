@@ -1,8 +1,10 @@
 import {
   collection,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
+  where,
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { db } from '../../../js/store/firebase.js';
@@ -11,6 +13,7 @@ import { formatCurrency, formatDate, formatNumber, t } from '../i18n-admin.js';
 import { emptyState, errorState, esc, icon, openDialog, showToast } from '../components/ui.js';
 import { orderReference, statusId, ORDER_STATUSES } from './order-utils.js';
 import { hasPermission } from './admins-utils.js';
+import { profileMarkup } from './customer-profile.js';
 import {
   buildCustomerRows,
   customerOrderTotal,
@@ -74,6 +77,8 @@ export function mountCustomers(container, ctx = {}) {
      for them, the owner always has it. */
   const canSeePersonalData = hasPermission(ctx.access, 'personal-data');
   const personal = (value) => maskPersonal(value, { allowed: canSeePersonalData });
+  let profileReviews = null;
+  let profileReviewsKey = '';
   let destroyed = false;
 
   function rebuild() {
@@ -244,6 +249,7 @@ export function mountCustomers(container, ctx = {}) {
       ? `${formatNumber(customer.orderCount)} ${t('admin.ordersCount')}`
       : t('admin.customerNeverOrdered');
     return `
+      <div class="admin-customer-row">
       <button class="admin-customer-card" type="button" data-customer-details="${esc(customer.key)}">
         <span class="admin-customer-card__identity">
           <strong>${esc(name)}</strong>
@@ -264,7 +270,11 @@ export function mountCustomers(container, ctx = {}) {
             t('admin.orderHasLocation'),
           )}" title="${esc(t('admin.orderHasLocation'))}">${icon('i-pin')}</span>` : ''}
         </span>
-      </button>`;
+      </button>
+      <a class="admin-btn admin-btn--ghost admin-btn--sm admin-customer-row__profile" href="#/customers/${encodeURIComponent(
+        customer.key,
+      )}">${icon('i-eye')} ${esc(t('admin.customerProfileOpen'))}</a>
+      </div>`;
   }
 
   function listMarkup(visibleCustomers) {
@@ -419,8 +429,58 @@ export function mountCustomers(container, ctx = {}) {
     });
   }
 
+  /* The full profile page lives on the same tab, addressed by the customer key
+     in the hash, so a refresh lands back on the same customer. */
+  function renderProfile(key) {
+    const customer = customers.find((entry) => entry.key === key);
+    if (!customer) {
+      container.innerHTML = `${emptyState({
+        iconName: 'i-users',
+        title: t('admin.customerProfileMissing'),
+        text: '',
+      })}<p class="admin-customer-profile__back-wrap"><a class="admin-btn admin-btn--ghost" href="#/customers">${esc(
+        t('admin.customerProfileBack'),
+      )}</a></p>`;
+      return;
+    }
+    const account = accounts.find((entry) => entry.id === customer.accountId) || null;
+    container.innerHTML = profileMarkup(customer, {
+      canSeePersonalData,
+      account,
+      reviews: profileReviewsKey === key ? profileReviews : null,
+      reviewsAllowed: Boolean(ctx.canModerate),
+      backHref: '#/customers',
+    });
+    loadProfileReviews(customer);
+  }
+
+  /* Reviews are read only for the account that wrote them, and only when this
+     admin is allowed to read reviews at all. */
+  async function loadProfileReviews(customer) {
+    if (!ctx.canModerate || !customer?.accountId) return;
+    if (profileReviewsKey === customer.key) return;
+    profileReviewsKey = customer.key;
+    profileReviews = null;
+    try {
+      const snapshot = await getDocs(
+        query(collection(db, 'reviews'), where('userId', '==', customer.accountId)),
+      );
+      profileReviews = snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+    } catch (error) {
+      console.error('Customer reviews could not be read', error);
+      profileReviews = [];
+    }
+    if (destroyed) return;
+    if (String(ctx.customerKey || '') !== customer.key) return;
+    renderProfile(customer.key);
+  }
+
   function render() {
     if (destroyed) return;
+    if (String(ctx.customerKey || '')) {
+      renderProfile(String(ctx.customerKey));
+      return;
+    }
     const visibleCustomers = sortCustomers(
       filterCustomers(customers, { search, filter: selectedFilter, view: selectedView }),
       selectedSort,

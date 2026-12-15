@@ -127,8 +127,26 @@ function resetSignInForm() {
 function routeFromHash() {
   const raw = String(window.location.hash || '')
     .replace(/^#\/?/, '')
-    .split('?')[0];
+    .split('?')[0]
+    .split('/')[0];
   return findModule(raw) ? raw : DEFAULT_MODULE;
+}
+
+/**
+ * The Customers tab can carry a customer key: #/customers/account:UID opens
+ * that customer's own profile page.
+ */
+function customerKeyFromHash() {
+  const raw = String(window.location.hash || '')
+    .replace(/^#\/?/, '')
+    .split('?')[0];
+  const parts = raw.split('/');
+  if (parts[0] !== 'customers' || !parts[1]) return '';
+  try {
+    return decodeURIComponent(parts[1]);
+  } catch {
+    return '';
+  }
 }
 
 function soonMarkup(module) {
@@ -185,7 +203,11 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
   }
   currentRoute = module.id;
 
-  if (String(window.location.hash || '') !== `#/${module.id}`) {
+  const hashBase = String(window.location.hash || '')
+    .replace(/^#\/?/, '')
+    .split('?')[0]
+    .split('/')[0];
+  if (hashBase !== module.id) {
     window.history.replaceState(null, '', `#/${module.id}`);
   }
 
@@ -214,6 +236,7 @@ function renderRoute(routeId, { moveFocus = false } = {}) {
       user: signedInUser,
       profile: signedInProfile,
       access: signedInAccess,
+      customerKey: customerKeyFromHash(),
       onUnread: (count) => shell.setUnread(count),
       onNewCount: (count) => shell.setNewOrders(count),
       onPendingCount: (count) => shell.setPendingRequests(count),
