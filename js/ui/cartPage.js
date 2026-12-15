@@ -875,6 +875,47 @@ clearSavedDetailsBtn?.addEventListener('click', () => {
 reorderBtn?.addEventListener('click', reorderLastOrder);
 renderReorder();
 
+/* The account's saved addresses: they fill the address box when the profile has
+   no plain address of its own, and he can switch between them when there are
+   several. A guest never reaches this. */
+function escapeAddress(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function applySavedAddress(entry) {
+  if (!entry || !formEl) return;
+  if (formEl.elements.address) formEl.elements.address.value = entry.address || '';
+  if (formEl.elements.landmark) formEl.elements.landmark.value = entry.landmark || '';
+  renderReview(currentDetails());
+}
+
+function renderAddressPicker(addresses, chosenIndex) {
+  if (!formEl || !formEl.elements.address || addresses.length < 2) return;
+  const host = formEl.elements.address.closest('.field');
+  if (!host || !host.parentElement) return;
+  let picker = document.getElementById('savedAddressPicker');
+  if (!picker) {
+    const wrap = document.createElement('div');
+    wrap.className = 'field field--full';
+    wrap.innerHTML =
+      `<label class="field__label" for="savedAddressPicker">${t('cart.savedAddressLabel')}</label>` +
+      '<select class="input" id="savedAddressPicker"></select>';
+    host.parentElement.insertBefore(wrap, host);
+    picker = wrap.querySelector('select');
+    picker.addEventListener('change', () => {
+      applySavedAddress(addresses[Number(picker.value)]);
+    });
+  }
+  picker.innerHTML = addresses
+    .map((entry, index) => `<option value="${index}">${escapeAddress(entry.address)}${entry.landmark ? ` — ${escapeAddress(entry.landmark)}` : ''}</option>`)
+    .join('');
+  picker.value = String(chosenIndex);
+}
+
 // Prefill genuinely available profile data when signed in.
 watchAuth(async (user) => {
   signedIn = Boolean(user);
@@ -897,6 +938,14 @@ watchAuth(async (user) => {
     }
     if (!formEl.elements.landmark.value && profile.landmark) {
       formEl.elements.landmark.value = profile.landmark;
+    }
+    /* A saved address is where he actually lives now: the newest one wins, and
+       the box stays editable. */
+    const savedAddresses = (Array.isArray(profile.addresses) ? profile.addresses : []).filter((entry) => entry && entry.address);
+    if (savedAddresses.length) {
+      const newestIndex = savedAddresses.length - 1;
+      if (!formEl.elements.address.value) applySavedAddress(savedAddresses[newestIndex]);
+      renderAddressPicker(savedAddresses, newestIndex);
     }
     if (signInNote) {
       signInNote.textContent =

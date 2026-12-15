@@ -655,6 +655,18 @@ addressForm?.addEventListener('submit', async (event) => {
   ];
   try {
     await saveAddresses(next);
+    /* The newest saved address is also the default one the cart starts from, so
+       a customer who only ever saved an address here still gets it filled in. */
+    if (currentUid && !(addressInput?.value || '').trim()) {
+      const patch = { address };
+      if (landmark) patch.landmark = landmark;
+      if (addressLandmarkInput && !(landmarkInput?.value || '').trim()) {
+        if (addressLandmarkInput.value.trim()) patch.landmark = addressLandmarkInput.value.trim();
+      }
+      await saveUserProfile(currentUid, patch);
+      if (addressInput) addressInput.value = address;
+      if (landmarkInput && patch.landmark) landmarkInput.value = patch.landmark;
+    }
     if (addressNewInput) addressNewInput.value = '';
     if (addressLandmarkInput) addressLandmarkInput.value = '';
     addressLocation = null;

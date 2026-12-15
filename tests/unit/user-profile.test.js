@@ -92,3 +92,18 @@ test('the account page offers the location button and fills the address from it'
   assert.match(page, /t\(geolocationErrorKey\(error && error\.code\), lang\)/);
   assert.match(page, /\.\.\.\(addressLocation \? \{ location: addressLocation \} : \{\}\)/);
 });
+
+test('saving the details form keeps every field it was given', () => {
+  const written = userProfileWriteData({
+    username: 'ahmed',
+    fullName: 'أحمد عادل',
+    phone: '01000000000',
+    address: 'شارع ٩، سموحة',
+    landmark: 'عمارة ٤، الدور ٢',
+  });
+  assert.equal(written.username, 'ahmed');
+  assert.equal(written.fullName, 'أحمد عادل');
+  assert.equal(written.phone, '01000000000');
+  assert.equal(written.address, 'شارع ٩، سموحة');
+  assert.equal(written.landmark, 'عمارة ٤، الدور ٢');
+});
