@@ -1102,3 +1102,15 @@ main > section:first-of-type h1,
   color: #fff8f2 !important;
   border-color: #c2603a !important;
 }
+
+/* an empty showcase container should not sit as a blank panel */
+.special-card:has(.special-stage:empty),
+.special-card[hidden] {
+  display: none !important;
+}
+
+.preview-hero-copy .eyebrow {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+}
