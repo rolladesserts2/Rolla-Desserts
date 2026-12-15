@@ -2039,3 +2039,14 @@ header.site-header {
 #order a[href*="wa.me"] {
   border-radius: 999px !important;
 }
+
+/* each card keeps its own height on the order page */
+#order .form-card {
+  align-self: start !important;
+}
+
+/* the dock has no active item on pages it does not list */
+.preview-tabs__item:first-child:not(.is-current) {
+  color: #6b7c8a !important;
+  background: none !important;
+}
