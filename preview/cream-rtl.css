@@ -2785,3 +2785,35 @@ main.bx-page {
   flex: 1 1 8rem;
   justify-content: space-between;
 }
+
+/* The budget, its chips and the headcount stack in the mockup's order */
+.bx-step .box-controls {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+
+.bx-step .box-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.bx-step .box-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.bx-step .box-stepper {
+  justify-self: start;
+}
+
+/* the box stays a box, not a wall: six slots fit a card */
+.bx-box {
+  max-width: 27rem;
+  margin-inline: auto;
+}
+
+.bx-box .box-item__img {
+  max-height: 7.2rem;
+}
