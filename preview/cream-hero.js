@@ -244,7 +244,9 @@ function watchCards() {
 }
 
 function boxPhoto() {
-  // The box builder page gets the same framed photograph treatment.
+  // The box builder shows the box itself, filled with the real pieces, so the
+  // framed strawberry photograph the other pages use is not added here.
+  return;
   if (!/^box(-ar)?\.html$/.test(here())) return;
   const shell = document.querySelector('.store-shell');
   if (!shell || document.querySelector('.preview-box-photo')) return;

@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="../css/rolla.css" />
     <link rel="stylesheet" href="../css/store.css" />
   <script>try{localStorage.setItem("rolla.locale","en");localStorage.setItem("rolla.lang","en");}catch(e){}document.documentElement.lang="en";document.documentElement.dir="ltr";</script>
-    <link rel="stylesheet" href="cream-rtl.css?v=theme33" />
+    <link rel="stylesheet" href="cream-rtl.css?v=theme34" />
 </head>
 
   <body class="store-body font-sans text-zinc-50 antialiased">
@@ -111,12 +111,16 @@
       </div>
     </header>
 
-      <main id="main">
-        <span class="store-eyebrow">Made for you</span>
-        <h1 class="store-title">Build your box</h1>
-        <p class="store-lead">Pick a budget and how many people the box is for. We fill it from the menu, and you can swap anything you do not fancy.</p>
+      <main id="main" class="bx-page">
+        <div class="bx-intro">
+          <span class="store-eyebrow">Made for you</span>
+          <h1 class="store-title">Build your box</h1>
+          <p class="store-lead">Pick a budget and how many people the box is for. We fill it from the menu, and you can swap anything you do not fancy.</p>
+        </div>
 
-        <section class="store-card mt-5">
+        <div class="bx-grid">
+          <section class="store-card bx-step">
+            <h2 class="store-card__title bx-step__title">Step 1: set your budget and headcount</h2>
           <div class="box-controls">
             <label class="box-field">
               <span class="box-field__label">Budget (EGP)</span>
@@ -138,34 +142,35 @@
               </div>
             </div>
           </div>
-        </section>
+            <p class="store-hint bx-step__note">We pick the best mix that fits your budget.</p>
+          </section>
 
-        <section class="store-card mt-4">
-          <div class="box-head">
-            <h2 class="store-card__title">Your box</h2>
-            <span class="store-hint" id="boxCount"></span>
-          </div>
-          <div id="boxList" class="box-list" aria-live="polite"></div>
-          <p class="store-hint mt-3">You can swap any piece in one tap. The box never goes over your budget.</p>
-        </section>
-
-        <section class="store-card store-card--accent mt-4 box-summary">
-          <div class="box-summary__row">
-            <span>Box total</span>
-            <strong id="boxTotal">0</strong>
-          </div>
-          <div class="box-summary__row box-summary__row--muted">
-            <span>Left in your budget</span>
-            <strong id="boxRemaining">0</strong>
-          </div>
-          <p class="store-hint" id="boxNote"></p>
-          <button type="button" id="boxAdd" class="btn btn-primary w-full mt-3" disabled>Add the box to the cart</button>
-        </section>
+          <section class="store-card bx-box-card">
+            <div class="box-head">
+              <h2 class="store-card__title">Your box</h2>
+              <span class="store-hint" id="boxCount"></span>
+            </div>
+            <p class="store-hint bx-box-card__hint">Swap any piece with one tap. The box never goes over your budget.</p>
+            <div id="boxList" class="box-list bx-box" aria-live="polite"></div>
+            <div class="bx-box__totals">
+              <div class="box-summary__row">
+                <span>Box total</span>
+                <strong id="boxTotal">0</strong>
+              </div>
+              <div class="box-summary__row box-summary__row--muted">
+                <span>Left in your budget</span>
+                <strong id="boxRemaining">0</strong>
+              </div>
+            </div>
+            <p class="store-hint" id="boxNote"></p>
+            <button type="button" id="boxAdd" class="btn btn-primary w-full mt-3" disabled>Add the box to the cart</button>
+          </section>
+        </div>
       </main>
     </div>
 
     <script type="module" src="../js/ui/public-header.js"></script>
     <script type="module" src="../js/pages/boxPage.js"></script>
-    <script src="cream-hero.js?v=theme33" defer></script>
+    <script src="cream-hero.js?v=theme34" defer></script>
 </body>
 </html>

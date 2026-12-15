@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="../css/rolla.css" />
     <link rel="stylesheet" href="../css/store.css" />
   <script>try{localStorage.setItem("rolla.locale","ar");localStorage.setItem("rolla.lang","ar");}catch(e){}document.documentElement.lang="ar";document.documentElement.dir="rtl";</script>
-    <link rel="stylesheet" href="cream-rtl.css?v=theme33" />
+    <link rel="stylesheet" href="cream-rtl.css?v=theme34" />
 </head>
 
   <body class="store-body font-sans text-zinc-50 antialiased">
@@ -111,12 +111,16 @@
       </div>
     </header>
 
-      <main id="main">
-        <span class="store-eyebrow">معمول على مقاسك</span>
-        <h1 class="store-title">اعمل بوكسك</h1>
-        <p class="store-lead">حدد ميزانيتك والبوكس لعدد كام شخص، وإحنا نملاه من القائمة، وتقدر تبدّل أي حاجة مش عاجبانك.</p>
+      <main id="main" class="bx-page">
+        <div class="bx-intro">
+          <span class="store-eyebrow">معمول على مقاسك</span>
+          <h1 class="store-title">اعمل بوكسك</h1>
+          <p class="store-lead">حدد ميزانيتك والبوكس لعدد كام شخص، وإحنا نملاه من القائمة، وتقدر تبدّل أي حاجة مش عاجبانك.</p>
+        </div>
 
-        <section class="store-card mt-5">
+        <div class="bx-grid">
+          <section class="store-card bx-step">
+            <h2 class="store-card__title bx-step__title">خطوة ١: حدد ميزانيتك والعدد</h2>
           <div class="box-controls">
             <label class="box-field">
               <span class="box-field__label">الميزانية (ج.م)</span>
@@ -138,34 +142,35 @@
               </div>
             </div>
           </div>
-        </section>
+            <p class="store-hint bx-step__note">إحنا نحضر لك أفضل تشكيلة تناسب ميزانيتك.</p>
+          </section>
 
-        <section class="store-card mt-4">
-          <div class="box-head">
-            <h2 class="store-card__title">البوكس بتاعك</h2>
-            <span class="store-hint" id="boxCount"></span>
-          </div>
-          <div id="boxList" class="box-list" aria-live="polite"></div>
-          <p class="store-hint mt-3">تقدر تبدّل أي قطعة بضغطة. البوكس عمره ما يعدي ميزانيتك.</p>
-        </section>
-
-        <section class="store-card store-card--accent mt-4 box-summary">
-          <div class="box-summary__row">
-            <span>إجمالي البوكس</span>
-            <strong id="boxTotal">0</strong>
-          </div>
-          <div class="box-summary__row box-summary__row--muted">
-            <span>فاضل من الميزانية</span>
-            <strong id="boxRemaining">0</strong>
-          </div>
-          <p class="store-hint" id="boxNote"></p>
-          <button type="button" id="boxAdd" class="btn btn-primary w-full mt-3" disabled>أضف البوكس للسلة</button>
-        </section>
+          <section class="store-card bx-box-card">
+            <div class="box-head">
+              <h2 class="store-card__title">البوكس بتاعك</h2>
+              <span class="store-hint" id="boxCount"></span>
+            </div>
+            <p class="store-hint bx-box-card__hint">تقدر تبدّل أي قطعة بضغطة. البوكس عمره ما يعدي ميزانيتك.</p>
+            <div id="boxList" class="box-list bx-box" aria-live="polite"></div>
+            <div class="bx-box__totals">
+              <div class="box-summary__row">
+                <span>إجمالي البوكس</span>
+                <strong id="boxTotal">0</strong>
+              </div>
+              <div class="box-summary__row box-summary__row--muted">
+                <span>فاضل من الميزانية</span>
+                <strong id="boxRemaining">0</strong>
+              </div>
+            </div>
+            <p class="store-hint" id="boxNote"></p>
+            <button type="button" id="boxAdd" class="btn btn-primary w-full mt-3" disabled>أضف البوكس للسلة</button>
+          </section>
+        </div>
       </main>
     </div>
 
     <script type="module" src="../js/ui/public-header.js"></script>
     <script type="module" src="../js/pages/boxPage.js"></script>
-    <script src="cream-hero.js?v=theme33" defer></script>
+    <script src="cream-hero.js?v=theme34" defer></script>
 </body>
 </html>
