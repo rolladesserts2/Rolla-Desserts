@@ -44,7 +44,6 @@ function copy(lang) {
     return {
       pollEyebrow: 'رأيك يهمنا',
       voted: 'صوتك اتسجل، شكراً.',
-      changed: 'صوتك اتغيّر.',
       voteError: 'الصوت مااتسجّلش، جرّب تاني.',
       saving: 'بنسجّل صوتك…',
       alreadyVoted: 'اختيارك الحالي',
@@ -53,7 +52,6 @@ function copy(lang) {
   return {
     pollEyebrow: 'Your opinion matters',
     voted: 'Your vote is in. Thank you.',
-    changed: 'Your vote has been changed.',
     voteError: 'The vote did not save. Please try again.',
     saving: 'Saving your vote…',
     alreadyVoted: 'Your current choice',
@@ -126,6 +124,9 @@ function paintPoll() {
   if (!pollOptionsHost) return;
 
   const myVote = currentVote();
+  /* The first choice is the only choice: once there is a vote, every option is
+     locked and the pick stays marked. */
+  const locked = Boolean(myVote);
   pollOptionsHost.innerHTML = poll.options
     .map((option) => {
       const picked = option.id === myVote;
@@ -133,7 +134,7 @@ function paintPoll() {
         <button class="owner-poll__option${picked ? ' is-picked' : ''}" type="button"
           data-poll-option="${escapeHtml(option.id)}"
           aria-pressed="${picked ? 'true' : 'false'}"
-          ${saving ? 'disabled' : ''}>
+          ${saving || locked ? 'disabled' : ''}>
           <span class="owner-poll__tick" aria-hidden="true"></span>
           <span class="owner-poll__label">${escapeHtml(option.label)}</span>
           ${picked ? `<span class="owner-poll__mine">${escapeHtml(words.alreadyVoted)}</span>` : ''}
@@ -151,6 +152,8 @@ function paintPoll() {
 async function vote(optionId, host) {
   const poll = pollView(settings?.poll, lang);
   if (!poll || !optionId || saving) return;
+  /* A vote that is already in cannot be changed. */
+  if (currentVote()) return;
 
   const allowed = await askSignIn({ host: host?.parentElement || pollOptionsHost });
   if (!allowed) return;
@@ -161,7 +164,6 @@ async function vote(optionId, host) {
   const payload = pollVotePayload(poll.id, optionId);
   if (!payload) return;
 
-  const previous = currentVote();
   saving = true;
   say(words.saving);
   paintPoll();
@@ -171,7 +173,7 @@ async function vote(optionId, host) {
       ...(profile || {}),
       pollVotes: { ...(profile?.pollVotes || {}), ...payload.pollVotes },
     };
-    say(previous && previous !== optionId ? words.changed : words.voted);
+    say(words.voted);
   } catch (error) {
     console.warn('The vote did not save.', error);
     say(`${words.voteError}${error?.code ? ` (${error.code})` : ''}`);
