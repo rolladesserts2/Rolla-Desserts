@@ -1036,3 +1036,37 @@ footer .text-zinc-500 {
   color: #a8542f !important;
   background: rgba(194, 96, 58, 0.1) !important;
 }
+
+/* ---------- menu page: centred title, terracotta active pill, terracotta price ---------- */
+
+main > section:first-of-type h1,
+.menu-title,
+.page-title {
+  text-align: center;
+}
+
+.menu-tabs [aria-selected="true"],
+.menu-tabs .is-active {
+  background: #c2603a !important;
+  border-color: #c2603a !important;
+  color: #fff8f2 !important;
+}
+
+.dish-price--foot,
+.dish-price {
+  color: #a8542f !important;
+}
+
+.dish-cta {
+  background: #2b211c !important;
+  color: #fdf8f1 !important;
+}
+
+/* the box banner strip that sits above the grid, if the page has one */
+.box-banner,
+.promo-strip {
+  background: #fbf1e6 !important;
+  border: 1px solid rgba(194, 96, 58, 0.18) !important;
+  border-radius: 18px !important;
+  color: #a8542f !important;
+}
