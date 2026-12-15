@@ -1,6 +1,6 @@
 import { featuredBadgeText } from './core/featured-products.js';
 import { bestProductOffer, offerDiscount } from './core/offers.js';
-import { photoCountLabel, productGallery, productImageCount } from './core/product-gallery.js';
+import { photoCountLabel, productGallery, productImageCount, resolveImageSrc } from './core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
 
 /* ==========================================================================
@@ -75,7 +75,7 @@ import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
     img.addEventListener("error", function handle() {
       if (img.dataset.fallback) return;
       img.dataset.fallback = "1";
-      img.src = FALLBACK;
+      img.src = resolveImageSrc(FALLBACK);
     });
   }
 
@@ -510,9 +510,9 @@ import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
     }
     if (modalIngredients) modalIngredients.textContent = dish.ingredients[lang];
     if (modalDesc) modalDesc.textContent = dish.desc[lang];
-    modalImages = productGallery(dish);
+    modalImages = productGallery(dish).map(resolveImageSrc);
     if (modalImg) {
-      modalImg.src = modalImages[0] || FALLBACK;
+      modalImg.src = modalImages[0] || resolveImageSrc(FALLBACK);
       modalImg.alt = dish.name[lang];
       guardImage(modalImg);
     }

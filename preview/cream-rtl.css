@@ -3052,3 +3052,9 @@ body.home-page #featured .section-title {
   font-size: 0.8rem;
   letter-spacing: 0.06em;
 }
+
+/* The dish photo is shown whole, not cropped to fill the panel */
+.modal__media > img {
+  object-fit: contain !important;
+  background: var(--color-surface-muted);
+}
