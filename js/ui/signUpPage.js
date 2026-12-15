@@ -7,7 +7,6 @@ import {
   signUpWithUsername,
   authErrorKey,
   isValidUsername,
-  watchAuth,
   currentUser,
   saveUserProfile,
 } from '../store/auth.js';
@@ -40,10 +39,6 @@ function setBusy(busy) {
   submitBtn.disabled = busy;
   label.textContent = busy ? t('common.loading') : t('auth.createButton');
 }
-
-watchAuth((user) => {
-  if (user) window.location.replace(safeNext('account.html'));
-});
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
