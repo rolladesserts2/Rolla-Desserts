@@ -39,6 +39,9 @@ test('Firestore exposes approved reviews publicly and limits moderation to autho
   assert.match(reviewRules, /allow get, list: if canManageReviews\(\) \|\| resource\.data\.status == 'approved'/);
   assert.match(reviewRules, /allow update: if canManageReviews\(\)/);
   assert.match(reviewRules, /request\.resource\.data\.status in \['approved', 'rejected'\]/);
-  assert.match(reviewRules, /allow delete: if false/);
+  assert.match(
+    rules,
+    /allow delete: if request\.auth != null\s*&& exists\(\/databases\/\$\(database\)\/documents\/adminUsers/,
+  );
   assert.match(rules, /'review\.approved', 'review\.rejected'/);
 });

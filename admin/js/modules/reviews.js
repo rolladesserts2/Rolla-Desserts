@@ -1,4 +1,5 @@
 import {
+  deleteDoc,
   doc,
   onSnapshot,
   orderBy,
@@ -91,6 +92,7 @@ export function mountReviews(root, { user, canModerate = false } = {}) {
       ? [
           status === 'approved' ? '' : `<button class="admin-btn admin-btn--primary admin-btn--sm" type="button" data-review-action="approve" data-review-id="${esc(review.id)}"${isBusy ? ' disabled' : ''}>${esc(t('admin.reviewsPage.approve'))}</button>`,
           status === 'rejected' ? '' : `<button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-review-action="reject" data-review-id="${esc(review.id)}"${isBusy ? ' disabled' : ''}>${esc(t('admin.reviewsPage.reject'))}</button>`,
+          `<button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-review-action="delete" data-review-id="${esc(review.id)}"${isBusy ? ' disabled' : ''}>${esc(t('admin.reviewsPage.delete'))}</button>`,
         ].filter(Boolean)
       : [];
     return `
@@ -106,6 +108,7 @@ export function mountReviews(root, { user, canModerate = false } = {}) {
           </div>
         </header>
         <p class="admin-review-card__text" dir="auto">${esc(review.text || '')}</p>
+        ${review.image ? `<img class="admin-review-card__photo" src="${esc(review.image)}" alt="" loading="lazy" />` : ''}
         ${buttons.length ? `<div class="admin-review-card__actions">${buttons.join('')}</div>` : ''}
       </article>`;
   }
@@ -136,12 +139,20 @@ export function mountReviews(root, { user, canModerate = false } = {}) {
   async function handleAction(action, id) {
     const review = reviews.find((entry) => entry.id === id);
     if (!review || pending.has(id)) return;
-    if (!canModerate || !['approve', 'reject'].includes(action)) return;
+    if (!canModerate || !['approve', 'reject', 'delete'].includes(action)) return;
     if (action === 'reject' && !window.confirm(t('admin.reviewsPage.rejectConfirm'))) return;
+    if (action === 'delete' && !window.confirm(t('admin.reviewsPage.deleteConfirm'))) return;
     pending.add(id);
     renderResults();
     try {
       if (!user?.uid) throw new Error('review-action-invalid');
+      if (action === 'delete') {
+        // Product reviews are written already approved, so a junk one has to be
+        // removable instead of rejected. The rules allow an active admin this.
+        await deleteDoc(doc(reviewsRef, id));
+        showToast(t('admin.reviewsPage.delete'));
+        return;
+      }
       const status = action === 'approve' ? 'approved' : 'rejected';
       const batch = writeBatch(db);
       batch.update(doc(reviewsRef, id), {
