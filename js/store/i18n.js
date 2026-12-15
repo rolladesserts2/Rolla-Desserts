@@ -763,11 +763,27 @@ function lookup(dict, key) {
     .reduce((value, part) => (value && typeof value === 'object' ? value[part] : undefined), dict);
 }
 
-export function t(key, lang = getLang()) {
+/** Fill {name} placeholders; an unknown name is left visible rather than blank. */
+export function interpolateMessage(template, variables) {
+  return String(template).replace(/\{(\w+)\}/g, (match, name) => {
+    if (!variables || !Object.prototype.hasOwnProperty.call(variables, name)) return match;
+    return String(variables[name]);
+  });
+}
+
+/**
+ * Translate a key. The second argument is either a language code or a set of
+ * placeholder values: t('cart.minimumOrder', { amount }) used to be read as a
+ * language, which fell back to English and left the {amount} visible.
+ */
+export function t(key, langOrVariables = getLang(), maybeVariables = {}) {
+  const variablesOnly = langOrVariables && typeof langOrVariables === 'object';
+  const lang = variablesOnly ? getLang() : langOrVariables;
+  const variables = variablesOnly ? langOrVariables : (maybeVariables || {});
   const value = lookup(getDict(lang), key);
-  if (typeof value === 'string') return value;
   const fallback = lookup(DICT.en, key);
-  return typeof fallback === 'string' ? fallback : key;
+  const message = typeof value === 'string' ? value : (typeof fallback === 'string' ? fallback : key);
+  return interpolateMessage(message, variables);
 }
 
 export function applyI18n(root = document) {

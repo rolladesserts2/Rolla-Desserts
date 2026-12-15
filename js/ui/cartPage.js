@@ -947,12 +947,6 @@ watchAuth(async (user) => {
       if (!formEl.elements.address.value) applySavedAddress(savedAddresses[newestIndex]);
       renderAddressPicker(savedAddresses, newestIndex);
     }
-    if (signInNote) {
-      signInNote.textContent =
-        lang === 'ar'
-          ? `تم تعبئة بياناتك المحفوظة. يمكنك تعديلها قبل الإرسال.`
-          : 'Your saved details are prefilled. You can edit them before sending.';
-    }
     renderReview(currentDetails());
     } catch {
     /* prefill is best-effort only */
