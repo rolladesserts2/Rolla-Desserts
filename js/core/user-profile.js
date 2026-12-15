@@ -49,11 +49,13 @@ export function normalizeAddresses(value) {
 }
 
 export function userProfileWriteData(profile = {}) {
-  /* Only the fields the caller actually passed are written, so a save from the
-     details form cannot wipe a photo or a saved address. */
-  const data = Object.fromEntries(
-    PROFILE_FIELDS.map((field) => [field, String(profile[field] || '')]),
-  );
+  /* Only the fields the caller actually passed are written. A save that only
+     carries an address or a photo must not blank the name, the username or the
+     phone, which is what a full-field map used to do. */
+  const data = {};
+  PROFILE_FIELDS.forEach((field) => {
+    if (field in profile) data[field] = String(profile[field] || '');
+  });
   if ('photo' in profile) data.photo = normalizePhoto(profile.photo);
   if ('notifications' in profile) data.notifications = profile.notifications === true;
   if ('addresses' in profile) data.addresses = normalizeAddresses(profile.addresses);

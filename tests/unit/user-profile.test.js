@@ -31,13 +31,9 @@ test('user profile fields map from a Firestore document and write back consisten
     address: 'Alexandria',
     landmark: 'Near the library',
   });
-  assert.deepEqual(userProfileWriteData({}), {
-    username: '',
-    fullName: '',
-    phone: '',
-    address: '',
-    landmark: '',
-  });
+  /* A save that carries nothing must write nothing: writing the five name and
+     address fields as empty strings is what blanked real profiles. */
+  assert.deepEqual(userProfileWriteData({}), {});
 
   /* The switch and the photo come back with the profile, or the page always
      showed them off and empty. */
