@@ -299,11 +299,31 @@ function run() {
   loadCairo();
   storeTopbar();
   sameLanguageLinks();
+  translateHeader();
 }
 
 run();
 [300, 800, 1500, 2500, 4000, 6000, 8000].forEach((delay) => setTimeout(run, delay));
 storeTopbar();
 sameLanguageLinks();
+translateHeader();
 bottomTabs();
 motion();
+
+function translateHeader() {
+  if (pageLang() !== 'en') return;
+  const labels = {
+    'index.html': 'Home', 'menu.html': 'Menu', 'available.html': 'Available now',
+    'photos.html': 'Customer photos', 'order.html': 'Contact', 'cart.html': 'Cart', 'account.html': 'Account',
+  };
+  document.querySelectorAll('.site-header .nav-link, .mobile-nav .nav-link').forEach((a) => {
+    const href = (a.getAttribute('href') || '').split('#')[0].split('?')[0].split('/').pop().toLowerCase();
+    if (labels[href]) a.textContent = labels[href];
+  });
+  const title = document.querySelector('.mobile-nav__title');
+  if (title) title.textContent = 'Menu';
+  const order = document.querySelector('.site-header .btn.btn-primary, .mobile-nav__actions .btn-primary');
+  if (order && order.textContent.trim()) order.textContent = 'Order Now';
+  const cart = document.querySelector('#cartPill span');
+  if (cart && cart.textContent.trim()) cart.textContent = 'Cart';
+}
