@@ -165,9 +165,13 @@
               <span>رأيك</span>
               <textarea name="text" rows="3" maxlength="400" placeholder="إيه رأيك في الأكل؟" required></textarea>
             </label>
-            <label class="customer-photo-form__field">
+            <div class="customer-photo-form__identity" data-customer-photo-identity hidden>
+              <span>بتنشر باسم <strong data-customer-photo-identity-name></strong></span>
+              <button type="button" class="customer-photo-form__change" data-customer-photo-change-name>تغيير</button>
+            </div>
+            <label class="customer-photo-form__field" data-customer-photo-name-field>
               <span>اسمك</span>
-              <input type="text" name="name" maxlength="60" autocomplete="name" placeholder="اسمك" required />
+              <input type="text" name="name" maxlength="60" autocomplete="nickname" placeholder="اسمك" />
             </label>
             <button type="submit" class="btn btn-primary" data-customer-photo-submit>ارفع</button>
             <p class="form-error" data-customer-photo-feedback role="status" hidden></p>

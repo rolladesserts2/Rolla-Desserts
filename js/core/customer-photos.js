@@ -12,6 +12,8 @@
 export const NAME_LIMIT = 60;
 export const TEXT_LIMIT = 400;
 export const PHOTO_MAX_CHARS = 340000;
+/** Where a device keeps the name it posts under, so it is typed once. */
+export const NAME_STORAGE_KEY = 'rolla.customerPhotoName';
 
 const JPEG_DATA_URL = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/;
 

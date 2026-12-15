@@ -3423,3 +3423,41 @@ body.nav-open {
 .form-success[hidden] {
   display: none;
 }
+
+/* The remembered name a device posts under, and the way to change it. */
+.customer-photo-form__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.85rem;
+  color: var(--color-ink-muted);
+}
+
+.customer-photo-form__identity[hidden] {
+  display: none;
+}
+
+.customer-photo-form__identity strong {
+  color: var(--color-ink);
+}
+
+.customer-photo-form__change {
+  margin-inline-start: auto;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.customer-photo-form__field[hidden] {
+  display: none;
+}

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import {
+  NAME_STORAGE_KEY,
   customerPhotoCopy,
   customerPhotoGridMarkup,
   normalizeCustomerPhoto,
@@ -54,6 +55,8 @@ test('both pages carry the upload form and the grid, and the rules accept a cust
     assert.match(html, /data-customer-photo-form/, `${page} has the upload form`);
     assert.match(html, /data-customer-photo-grid/, `${page} has the photo grid`);
     assert.match(html, /data-customer-photo-input/, `${page} has the photo picker`);
+    assert.match(html, /data-customer-photo-identity/, `${page} shows who you post as`);
+    assert.match(html, /data-customer-photo-name-field/, `${page} keeps the name field for the first visit`);
   }
   for (const page of ['index.html', 'menu.html', 'menu-ar.html', 'available.html', 'available-ar.html']) {
     const html = readFileSync(new URL(`../../${page}`, import.meta.url), 'utf8');
@@ -62,4 +65,8 @@ test('both pages carry the upload form and the grid, and the rules accept a cust
   const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
   assert.match(rules, /match \/customerPhotos\/\{photoId\}/);
   assert.match(rules, /request\.resource\.data\.image\.size\(\) <= 400000/);
+});
+
+test('the name a device posts under is remembered, not retyped', () => {
+  assert.equal(NAME_STORAGE_KEY, 'rolla.customerPhotoName');
 });
