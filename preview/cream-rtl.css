@@ -574,11 +574,13 @@ footer .text-zinc-500 {
   align-items: center;
 }
 
+.preview-hero-copy h1,
 .preview-hero-copy .hero-title {
   font-size: clamp(2.1rem, 1.3rem + 3vw, 3.6rem) !important;
   line-height: 1.3 !important;
 }
 
+.preview-hero-copy h1::before,
 .preview-hero-copy .hero-title::before {
   content: "\2726";
   display: block;
@@ -587,7 +589,7 @@ footer .text-zinc-500 {
   margin-bottom: 12px;
 }
 
-.preview-hero-copy .hero-title + p {
+.preview-hero-copy h1 + p {
   margin-inline: auto;
   max-width: 32rem;
   text-align: center;
@@ -633,6 +635,9 @@ footer .text-zinc-500 {
 }
 
 .preview-hero-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -716,7 +721,8 @@ footer .text-zinc-500 {
     padding-top: 20px !important;
   }
 
-  .preview-hero-copy .hero-title::before {
+  .preview-hero-copy h1::before,
+.preview-hero-copy .hero-title::before {
     margin-bottom: 8px;
   }
 }

@@ -20,10 +20,10 @@ const TABS = [
 ];
 
 function centreCopy() {
-  const title = document.querySelector('.hero-title');
-  if (!title) return null;
-  const column = title.closest('.hero-grid-inner')?.firstElementChild;
-  if (column) column.classList.add('preview-hero-copy');
+  const hero = document.querySelector('.hero-grid-inner');
+  const column = hero && hero.firstElementChild;
+  if (!column) return null;
+  column.classList.add('preview-hero-copy');
   return column;
 }
 
@@ -111,8 +111,13 @@ function watchCards() {
   grids.forEach((grid) => observer.observe(grid, { childList: true, subtree: true }));
 }
 
-centreCopy();
-buildStage();
-watchCards();
+function run() {
+  centreCopy();
+  buildStage();
+  watchCards();
+}
+
+run();
+[300, 800, 1500, 2500, 4000].forEach((delay) => setTimeout(run, delay));
 bottomTabs();
 motion();
