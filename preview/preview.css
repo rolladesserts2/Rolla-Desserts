@@ -1,0 +1,405 @@
+/* ==========================================================================
+   ROLLA DESSERTS — redesign preview
+   --------------------------------------------------------------------------
+   Direction: warm cream paper, chocolate ink, one gold accent, editorial
+   serif headings. Structure follows the light reference: hero with a framed
+   product photo, then a row of simple product cards that lead straight to the
+   cart. Nothing is removed: this file only changes the look.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  --color-canvas: #fdf8f5;
+  --color-surface: #fffdfb;
+  --color-surface-muted: #f4eae3;
+  --color-ink: #3e2723;
+  --color-ink-muted: #7a5c4f;
+  --color-ink-subtle: #9c8579;
+  --color-line: rgba(62, 39, 35, 0.14);
+  --color-line-strong: rgba(62, 39, 35, 0.28);
+  --color-accent: #c8862a;
+  --color-accent-2: #c88a8a;
+  --color-gold: #d4a373;
+  --color-primary: #3e2723;
+  --color-primary-dark: #2b1a17;
+  --color-focus: #c8862a;
+
+  --font-display: "Playfair Display", "Amiri", serif;
+  --font-arabic-display: "Tajawal", "Cairo", serif;
+  --font-body: "Plus Jakarta Sans", "Tajawal", sans-serif;
+  --font-latin: "Plus Jakarta Sans", sans-serif;
+
+  --radius-card: 18px;
+  --shadow-card: 0 1px 2px rgba(62, 39, 35, 0.05), 0 12px 28px -20px rgba(62, 39, 35, 0.45);
+}
+
+/* ---------- page canvas ---------- */
+
+html,
+body,
+body.bg-ink {
+  background: var(--color-canvas) !important;
+  color: var(--color-ink) !important;
+}
+
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the splash gets out of the way: the preview opens on the hero */
+#splash,
+.pointer-light {
+  display: none !important;
+}
+
+::selection {
+  background: rgba(212, 163, 115, 0.35);
+  color: var(--color-ink);
+}
+
+/* Tailwind utilities that carried the dark theme */
+.bg-ink,
+.bg-surface,
+.bg-surface\/60,
+.bg-surface\/80 {
+  background-color: var(--color-canvas) !important;
+}
+
+.text-zinc-50,
+.text-zinc-100,
+.text-zinc-200,
+.text-white {
+  color: var(--color-ink) !important;
+}
+
+.text-zinc-300,
+.text-zinc-400,
+.text-zinc-500 {
+  color: var(--color-ink-muted) !important;
+}
+
+.border-line,
+.border-line\/60,
+.border-line\/70 {
+  border-color: var(--color-line) !important;
+}
+
+/* ---------- header ---------- */
+
+.site-header {
+  background: rgba(253, 248, 245, 0.92) !important;
+  border-bottom: 1px solid var(--color-line) !important;
+  backdrop-filter: saturate(140%) blur(12px);
+}
+
+.site-header .font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+  color: var(--color-ink);
+}
+
+.nav-link {
+  color: var(--color-ink-muted) !important;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--color-ink) !important;
+}
+
+.nav-link.is-active {
+  box-shadow: inset 0 -2px 0 var(--color-gold);
+  border-radius: 0;
+}
+
+.lang-pill,
+.cart-pill {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-line-strong) !important;
+  color: var(--color-ink) !important;
+}
+
+.cart-pill:hover,
+.lang-pill:hover {
+  border-color: var(--color-gold) !important;
+  color: var(--color-ink) !important;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+  transition: transform 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.btn-primary {
+  background: var(--color-primary) !important;
+  color: #fdf8f5 !important;
+  border: 1px solid var(--color-primary) !important;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-dark) !important;
+  transform: translateY(-1px);
+}
+
+.btn-amber,
+.btn-ghost {
+  background: transparent !important;
+  color: var(--color-ink) !important;
+  border: 1px solid var(--color-line-strong) !important;
+}
+
+.btn-amber:hover,
+.btn-ghost:hover {
+  border-color: var(--color-gold) !important;
+  color: var(--color-ink) !important;
+  background: rgba(212, 163, 115, 0.12) !important;
+}
+
+/* ---------- headings ---------- */
+
+.font-display,
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.4rem);
+  color: var(--color-ink);
+}
+
+/* a short gold rule under a section title, like a printed column rule */
+.section-title::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 2px;
+  margin-top: 10px;
+  background: var(--color-gold);
+}
+
+[dir="rtl"] .section-title::after {
+  margin-left: auto;
+}
+
+/* ---------- hero ---------- */
+
+.hero-title {
+  font-family: var(--font-display) !important;
+  color: var(--color-ink) !important;
+  letter-spacing: -0.02em;
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, #3e2723 10%, #c8862a 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.hero-glow {
+  opacity: 0.25;
+  filter: saturate(70%);
+}
+
+/* ---------- product cards ---------- */
+
+.dish-card {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-line) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.dish-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-gold) !important;
+  box-shadow: 0 18px 40px -26px rgba(62, 39, 35, 0.55);
+}
+
+.dish-media {
+  background: var(--color-surface-muted);
+}
+
+.dish-media img {
+  border-radius: 0;
+}
+
+.dish-body {
+  padding: 14px 16px 16px;
+}
+
+.dish-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-ink) !important;
+}
+
+.dish-desc {
+  color: var(--color-ink-muted) !important;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.dish-price {
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--color-ink) !important;
+}
+
+.dish-price--offer {
+  color: var(--color-accent) !important;
+}
+
+.dish-cta {
+  background: var(--color-primary) !important;
+  color: #fdf8f5 !important;
+  border: 1px solid var(--color-primary) !important;
+  border-radius: 999px !important;
+  font-weight: 600;
+}
+
+.dish-cta:hover {
+  background: var(--color-primary-dark) !important;
+}
+
+.dish-badge,
+.dish-new,
+.dish-bestseller,
+.dish-offer-label {
+  background: var(--color-surface) !important;
+  color: var(--color-ink) !important;
+  border: 1px solid var(--color-gold) !important;
+  border-radius: 999px !important;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dish-stock {
+  color: var(--color-ink-muted) !important;
+}
+
+.dish-stock--out {
+  color: #a03c3c !important;
+}
+
+/* ---------- surfaces: panels, forms, quotes ---------- */
+
+.manager-note,
+.owner-poll,
+.customer-photo-card,
+.product-review,
+.review-card,
+form,
+input,
+textarea,
+select {
+  color: var(--color-ink);
+}
+
+input,
+textarea,
+select {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-line-strong) !important;
+  border-radius: 12px !important;
+  color: var(--color-ink) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-ink-subtle) !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 1px;
+}
+
+.manager-note {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-line) !important;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.manager-note__mark {
+  color: var(--color-gold) !important;
+  font-family: var(--font-display);
+}
+
+.manager-note__text,
+blockquote {
+  font-family: var(--font-display);
+  color: var(--color-ink) !important;
+  font-size: 1.35rem;
+  line-height: 1.5;
+}
+
+.owner-poll__option {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-line-strong) !important;
+  color: var(--color-ink) !important;
+  border-radius: 999px !important;
+}
+
+.owner-poll__option.is-picked {
+  border-color: var(--color-gold) !important;
+  background: rgba(212, 163, 115, 0.16) !important;
+}
+
+/* ---------- footer ---------- */
+
+footer {
+  background: var(--color-surface-muted) !important;
+  border-top: 1px solid var(--color-line) !important;
+  color: var(--color-ink-muted) !important;
+}
+
+footer a {
+  color: var(--color-ink) !important;
+}
+
+/* ---------- small editorial touches ---------- */
+
+/* a framed photo, like the reference's polaroid, on the hero image only */
+.hero-media,
+.hero-figure {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+/* the stamp badge from the newspaper reference */
+.preview-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px dashed var(--color-gold);
+  border-radius: 999px;
+  color: var(--color-accent);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
