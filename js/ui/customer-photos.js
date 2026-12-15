@@ -16,6 +16,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { customerPhotosRef } from '../core/firestore.js';
+import { currentUser } from '../store/auth.js';
 import {
   customerPhotoCopy,
   customerPhotoGridMarkup,
@@ -115,8 +116,12 @@ export function initCustomerPhotosPage() {
           text: textInput.value,
           image,
         });
+        /* The photo belongs to the account that sent it, not just to a typed
+           name, so the dashboard can show it on that customer's profile. */
+        const account = currentUser();
         await writeWithRetry(() => addDoc(customerPhotosRef, {
           ...photo,
+          ...(account ? { userId: account.uid } : {}),
           status: 'approved',
           createdAt: serverTimestamp(),
         }));

@@ -421,7 +421,10 @@ service cloud.firestore {
        counter that only moves by one when that private document really
        changed, so the number is the number of accounts that saved the dish. */
     match /favourites/{favouriteId} {
-      allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
+      /* The owner reads anyone's; an admin needs the customers permission,
+         which is what opens the customer profile page. */
+      allow get, list: if (signedIn() && resource.data.uid == request.auth.uid)
+        || hasPerm('customers');
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'productId', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
@@ -551,7 +554,9 @@ service cloud.firestore {
     // owner can delete one from the dashboard.
     match /customerPhotos/{photoId} {
       allow get, list: if canManageReviews() || resource.data.status == 'approved';
-      allow create: if request.resource.data.keys().hasOnly(['name', 'text', 'image', 'status', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['name', 'text', 'image', 'status', 'createdAt', 'userId'])
+        && (!('userId' in request.resource.data)
+          || request.resource.data.userId == request.auth.uid)
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60

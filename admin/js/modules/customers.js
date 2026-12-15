@@ -1,5 +1,7 @@
 import {
   collection,
+  doc,
+  getDoc,
   getDocs,
   onSnapshot,
   orderBy,
@@ -79,6 +81,9 @@ export function mountCustomers(container, ctx = {}) {
   const personal = (value) => maskPersonal(value, { allowed: canSeePersonalData });
   let profileReviews = null;
   let profileReviewsKey = '';
+  let profilePhotos = null;
+  let profileFavourites = null;
+  let profileExtrasKey = '';
   let destroyed = false;
 
   function rebuild() {
@@ -449,9 +454,12 @@ export function mountCustomers(container, ctx = {}) {
       account,
       reviews: profileReviewsKey === key ? profileReviews : null,
       reviewsAllowed: Boolean(ctx.canModerate),
+      photos: profileExtrasKey === key ? profilePhotos : null,
+      favourites: profileExtrasKey === key ? profileFavourites : null,
       backHref: '#/customers',
     });
     loadProfileReviews(customer);
+    loadProfileExtras(customer);
   }
 
   /* Reviews are read only for the account that wrote them, and only when this
@@ -472,6 +480,60 @@ export function mountCustomers(container, ctx = {}) {
     }
     if (destroyed) return;
     if (String(ctx.customerKey || '') !== customer.key) return;
+    renderProfile(customer.key);
+  }
+
+  /* The photos the customer sent and the dishes they saved. Photos are public
+     once approved; favourites follow the personal-data permission. */
+  async function loadProfileExtras(customer) {
+    if (!customer?.accountId) return;
+    if (profileExtrasKey === customer.key) return;
+    const uid = customer.accountId;
+    profileExtrasKey = customer.key;
+    profilePhotos = null;
+    profileFavourites = null;
+    const [photos, favourites] = await Promise.all([
+      getDocs(
+        query(
+          collection(db, 'customerPhotos'),
+          where('userId', '==', uid),
+          where('status', '==', 'approved'),
+        ),
+      )
+        .then((snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() })))
+        .catch((error) => {
+          console.error('Customer photos could not be read', error);
+          return [];
+        }),
+      canSeePersonalData
+        ? getDocs(query(collection(db, 'favourites'), where('uid', '==', uid)))
+            .then(async (snapshot) => {
+              const dishes = await Promise.all(
+                snapshot.docs.map(async (entry) => {
+                  const productId = String(entry.data()?.productId || '');
+                  if (!productId) return null;
+                  try {
+                    const product = await getDoc(doc(db, 'products', productId));
+                    return product.exists()
+                      ? { id: productId, name: product.data()?.name || {} }
+                      : { id: productId, name: {} };
+                  } catch {
+                    return { id: productId, name: {} };
+                  }
+                }),
+              );
+              return dishes.filter(Boolean);
+            })
+            .catch((error) => {
+              console.error('Customer favourites could not be read', error);
+              return [];
+            })
+        : Promise.resolve(null),
+    ]);
+    if (destroyed) return;
+    if (String(ctx.customerKey || '') !== customer.key) return;
+    profilePhotos = photos;
+    profileFavourites = favourites;
     renderProfile(customer.key);
   }
 

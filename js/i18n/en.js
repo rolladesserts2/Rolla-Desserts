@@ -928,6 +928,12 @@ const en = {
     customerNoReviews: 'No reviews yet',
     customerReviewsNoPermission: 'Your account is not allowed to read reviews.',
     customerEmail: 'Email',
+    customerPhotosTitle: 'Photos they sent',
+    customerNoPhotos: 'No photos yet',
+    customerFavouritesTitle: 'Saved dishes',
+    customerNoFavourites: 'No saved dishes',
+    customerFavouritesHidden: 'Hidden - not allowed for this account',
+
 
     customerPhone: 'Customer phone',
     customerAddress: 'Delivery address',

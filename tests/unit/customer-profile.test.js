@@ -47,3 +47,27 @@ test('reviews are only shown when the account may read them', () => {
   /* the section says the account may not read reviews, in the admin's language */
   assert.equal(denied.includes('customer-profile__reviews'), false);
 });
+
+test('the profile page shows the photos they sent and the dishes they saved', () => {
+  const html = profileMarkup(customer, {
+    canSeePersonalData: true,
+    photos: [{ image: 'data:image/jpeg;base64,AAA', name: 'Ahmed', text: 'Lovely tart' }],
+    favourites: [{ id: 'p1', name: { en: 'Cheesecake', ar: 'تشيز كيك' } }],
+    reviews: [],
+    reviewsAllowed: true,
+    lang: 'en',
+  });
+  assert.match(html, /Lovely tart/);
+  assert.match(html, /Cheesecake/);
+});
+
+test('saved dishes are hidden without the personal-data permission', () => {
+  const html = profileMarkup(customer, {
+    canSeePersonalData: false,
+    photos: [],
+    favourites: [{ id: 'p1', name: { en: 'Cheesecake' } }],
+    reviews: [],
+    reviewsAllowed: false,
+  });
+  assert.equal(html.includes('Cheesecake'), false);
+});

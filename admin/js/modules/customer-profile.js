@@ -31,6 +31,11 @@ function itemLine(item, lang) {
   return `${formatNumber(quantity)} × ${name}`;
 }
 
+function dishLabel(dish, lang) {
+  const name = dish?.name || {};
+  return (lang === 'ar' ? name.ar || name.en : name.en || name.ar) || dish?.id || '';
+}
+
 function stat(label, value) {
   return `<div class="admin-customer-profile__stat">
     <span>${esc(label)}</span>
@@ -89,6 +94,8 @@ export function profileMarkup(customer, options = {}) {
     account = null,
     reviews = null,
     reviewsAllowed = false,
+    photos = null,
+    favourites = null,
     lang = 'ar',
     backHref = '#/customers',
   } = options;
@@ -195,6 +202,39 @@ export function profileMarkup(customer, options = {}) {
             : reviews.length
               ? `<div class="admin-customer-profile__reviews">${reviews.map(reviewCard).join('')}</div>`
               : `<p class="admin-customer-profile__muted">${esc(t('admin.customerNoReviews'))}</p>`
+      }
+    </section>
+
+    <section class="admin-customer-profile__section">
+      <h3>${esc(t('admin.customerPhotosTitle'))}</h3>
+      ${
+        photos === null
+          ? ''
+          : photos.length
+            ? `<div class="admin-customer-profile__photos">${photos
+                .map(
+                  (photo) => `<figure class="admin-customer-profile__photo">
+                    <img src="${esc(photo.image)}" alt="${esc(photo.name || '')}" loading="lazy" />
+                    <figcaption>${esc(photo.text || '')}</figcaption>
+                  </figure>`,
+                )
+                .join('')}</div>`
+            : `<p class="admin-customer-profile__muted">${esc(t('admin.customerNoPhotos'))}</p>`
+      }
+    </section>
+
+    <section class="admin-customer-profile__section">
+      <h3>${esc(t('admin.customerFavouritesTitle'))}</h3>
+      ${
+        !canSeePersonalData
+          ? `<p class="admin-customer-profile__muted">${esc(t('admin.customerFavouritesHidden'))}</p>`
+          : favourites === null
+            ? ''
+            : favourites.length
+              ? `<ul class="admin-customer-profile__addresses">${favourites
+                  .map((dish) => `<li>${esc(dishLabel(dish, lang))}</li>`)
+                  .join('')}</ul>`
+              : `<p class="admin-customer-profile__muted">${esc(t('admin.customerNoFavourites'))}</p>`
       }
     </section>
   </section>`;

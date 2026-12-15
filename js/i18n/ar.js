@@ -929,6 +929,12 @@ const ar = {
     customerNoReviews: 'مفيش تقييمات',
     customerReviewsNoPermission: 'حسابك مش مسموح له يشوف التقييمات.',
     customerEmail: 'البريد الإلكتروني',
+    customerPhotosTitle: 'الصور اللي بعتها',
+    customerNoPhotos: 'مفيش صور',
+    customerFavouritesTitle: 'الأطباق اللي حفظها',
+    customerNoFavourites: 'مفيش أطباق محفوظة',
+    customerFavouritesHidden: 'مخفية - مش مسموح لحسابك',
+
 
     customerPhone: 'هاتف العميل',
     customerAddress: 'عنوان التوصيل',
