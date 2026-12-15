@@ -49,6 +49,8 @@ export function initCustomerPhotosPage() {
     const previewImg = form.querySelector('[data-customer-photo-preview-img]');
     const removeButton = form.querySelector('[data-customer-photo-remove]');
     const textInput = form.querySelector('[name="text"]');
+    const submitButton = form.querySelector('[data-customer-photo-submit]');
+    const feedback = form.querySelector('[data-customer-photo-feedback]');
     const nameKeeper = bindNameField(form, { lang });
 
     let photoFile = null;
