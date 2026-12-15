@@ -4173,3 +4173,17 @@ body.account-page .pwa-install-hint {
   font-weight: 600;
   color: #a1a1aa;
 }
+
+/* The sign-in gate: a guest who presses an action gets the words and the way in,
+   in place, instead of the action happening. */
+.signin-gate {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--danger, #ff6b6b);
+}
+.signin-gate__link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}

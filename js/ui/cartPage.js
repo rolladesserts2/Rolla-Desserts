@@ -40,6 +40,7 @@ import { resolveImageSrc } from '../core/product-gallery.js';
 import { soldOutLineIds } from '../core/available-products.js';
 import { whatsappOrderUrl } from '../core/whatsapp-order.js';
 import { formatOrderNumber } from '../core/order-number.js';
+import { askSignIn } from './sign-in-gate.js';
 import {
   clearCustomerDetails,
   readCustomerDetails,
@@ -561,7 +562,8 @@ function showReorderHint(message) {
   reorderHint.hidden = !message;
 }
 
-function reorderLastOrder() {
+async function reorderLastOrder() {
+  if (!(await askSignIn({ host: reorderCard || document.body }))) return;
   const order = readLastOrder();
   if (!order) return;
   const { items, unavailable } = reorderLines(order, catalogDishes);

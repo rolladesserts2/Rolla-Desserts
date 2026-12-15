@@ -16,6 +16,7 @@ import {
   setFirestoreCatalog,
 } from '../data/catalog.js';
 import { subscribeToCart, addToCart } from '../store/cart.js';
+import { askSignIn } from '../ui/sign-in-gate.js';
 import { setCartCatalog, setCartOffers } from '../store/cart.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { renderDishCards } from '../ui/render.js';
@@ -414,12 +415,14 @@ function switchPhoto(index) {
   });
 }
 
-function addToCartFromModal() {
+async function addToCartFromModal() {
   if (!state.modalDish) return;
   if (isSoldOut(state.modalDish)) {
     showToast(state.ui.soldOutNotice);
     return;
   }
+  const host = modal?.querySelector('.modal__actions') || modal || document.body;
+  if (!(await askSignIn({ host }))) return;
   addToCart(state.modalDish, state.modalQty);
   showToast(state.ui.addedToCart || 'Added to cart');
   closeModal();

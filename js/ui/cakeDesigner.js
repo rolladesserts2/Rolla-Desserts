@@ -19,6 +19,7 @@ import {
   normalizeCake,
 } from '../core/custom-cake.js';
 import { addToCart } from '../store/cart.js';
+import { askSignIn } from './sign-in-gate.js';
 
 const lang = document.documentElement.lang.toLowerCase().startsWith('ar') ? 'ar' : 'en';
 const labels = cakeLabels(lang);
@@ -203,7 +204,8 @@ controls?.addEventListener('input', (event) => {
   }
 });
 
-document.querySelector('[data-cake-order]')?.addEventListener('click', () => {
+document.querySelector('[data-cake-order]')?.addEventListener('click', async () => {
+  if (!(await askSignIn({ host: feedback?.parentElement || document.body }))) return;
   const item = cakeCartItem(state, lang);
   addToCart(item, 1);
   if (feedback) {

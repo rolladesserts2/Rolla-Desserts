@@ -6,6 +6,7 @@ import { initI18n, t, getLang } from '../store/i18n.js';
 import { readOrderHistory, reorderLines } from '../core/customer-memory.js';
 import { formatOrderNumber } from '../core/order-number.js';
 import { addToCart } from '../store/cart.js';
+import { askSignIn } from './sign-in-gate.js';
 import { favourites } from '../core/favourites.js';
 import { MAX_PHOTO_CHARS, normalizeAddresses } from '../core/user-profile.js';
 import { reverseGeocode } from '../core/reverse-geocode.js';
@@ -172,7 +173,8 @@ function renderHistory() {
 
 let catalogDishes = [];
 
-function reorderFromHistory(reference) {
+async function reorderFromHistory(reference) {
+  if (!(await askSignIn({ host: ordersError?.parentElement || document.body }))) return;
   const order = readOrderHistory().find((entry) => entry.reference === reference);
   if (!order) return;
   const { items, unavailable } = reorderLines(order, catalogDishes);
@@ -405,7 +407,7 @@ subscribePublicCatalog(
   () => renderFavourites(),
 );
 
-favouritesList?.addEventListener('click', (event) => {
+favouritesList?.addEventListener('click', async (event) => {
   const remove = event.target.closest('[data-fav]');
   if (remove) {
     event.preventDefault();
@@ -416,6 +418,7 @@ favouritesList?.addEventListener('click', (event) => {
   if (!add) return;
   const dish = favouriteDish(add.getAttribute('data-fav-cart'));
   if (!dish) return;
+  if (!(await askSignIn({ host: add.parentElement || document.body }))) return;
   addToCart(dish, 1);
   window.location.assign('cart.html');
 });

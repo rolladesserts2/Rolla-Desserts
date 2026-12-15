@@ -22,6 +22,7 @@ import {
   escapeHtml,
   normalizeCustomerPhoto,
 } from '../core/customer-photos.js';
+import { askSignIn } from './sign-in-gate.js';
 import { compressReviewPhoto } from './product-reviews.js';
 import { bindNameField } from './customer-name.js';
 
@@ -85,6 +86,7 @@ export function initCustomerPhotosPage() {
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (!(await askSignIn({ host: form }))) return;
       if (!photoFile) {
         showMessage(feedback, copy.needPhoto, 'error');
         return;

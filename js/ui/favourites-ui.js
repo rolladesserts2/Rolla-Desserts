@@ -7,6 +7,7 @@
  */
 
 import { favourites } from '../core/favourites.js';
+import { askSignIn } from './sign-in-gate.js';
 import { favouriteCountText } from '../core/favourites-count.js';
 
 const HEART =
@@ -88,9 +89,12 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
     });
   }
 
-  function toggle(el) {
+  async function toggle(el) {
     const id = el.getAttribute('data-fav');
     if (!id) return;
+    /* A guest heart does nothing at all: no device copy, no Firestore write. */
+    const host = el.closest('#dishModal .modal__actions') || el.closest('.dish-card') || el.parentElement || root.body;
+    if (!(await askSignIn({ host, root }))) return;
     store.toggle(id);
     paint();
     mirror(id, store.has(id));

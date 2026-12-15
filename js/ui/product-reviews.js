@@ -20,6 +20,7 @@ import {
 
 import { reviewsRef } from '../core/firestore.js';
 import { bindNameField } from './customer-name.js';
+import { askSignIn } from './sign-in-gate.js';
 import {
   PHOTO_MAX_CHARS,
   PHOTO_MAX_SIDE,
@@ -198,6 +199,7 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!(await askSignIn({ host: form }))) return;
     if (!rating) {
       showMessage(feedback, copy.needStars, 'error');
       return;

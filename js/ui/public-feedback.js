@@ -9,6 +9,7 @@ import {
 import { messagesRef, reviewsRef } from '../core/firestore.js';
 import { normalizeContactMessage, normalizeReviewSubmission } from '../core/feedback-validation.js';
 import { bindNameField } from './customer-name.js';
+import { askSignIn } from './sign-in-gate.js';
 
 const isArabic = document.documentElement.lang === 'ar';
 
@@ -24,6 +25,7 @@ const contactForm = document.querySelector('[data-contact-message-form]');
 if (contactForm) {
   contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!(await askSignIn({ host: contactForm }))) return;
     const button = contactForm.querySelector('[type="submit"]');
     const feedback = contactForm.querySelector('[data-contact-message-feedback]');
     const data = new FormData(contactForm);
