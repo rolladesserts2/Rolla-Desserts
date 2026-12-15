@@ -124,7 +124,7 @@ function formMarkup(copy) {
   return `<form class="product-review-form" data-review-form novalidate>
         <p class="product-review-form__label">${escapeHtml(copy.formTitle)}</p>
         <div class="review-star-input" role="radiogroup" aria-label="${escapeHtml(copy.starLabel)}" data-star-input>${stars}</div>
-        <input class="product-review-form__input" type="text" name="name" maxlength="60" autocomplete="name" placeholder="${escapeHtml(
+        <input class="product-review-form__input" type="text" name="name" maxlength="60" autocomplete="name" required aria-required="true" placeholder="${escapeHtml(
           copy.namePlaceholder,
         )}" />
         <textarea class="product-review-form__input product-review-form__text" name="text" rows="2" maxlength="600" placeholder="${escapeHtml(
@@ -196,6 +196,11 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
     event.preventDefault();
     if (!rating) {
       showMessage(feedback, copy.needStars, 'error');
+      return;
+    }
+    if (!nameInput.value.trim()) {
+      showMessage(feedback, copy.needName, 'error');
+      nameInput.focus();
       return;
     }
     if (!currentId) return;

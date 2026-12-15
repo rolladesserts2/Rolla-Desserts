@@ -3174,8 +3174,8 @@ body.nav-open {
 }
 
 .product-review__name {
-  font-size: 0.8rem;
-  color: var(--color-ink-muted);
+  font-size: 0.92rem;
+  color: var(--color-ink);
 }
 
 .product-review__photo {

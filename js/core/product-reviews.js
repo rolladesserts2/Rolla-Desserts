@@ -46,14 +46,14 @@ export function normalizeProductReview(input = {}) {
   const image = String(input.image || '');
 
   if (!productId || productId.length > 80) throw new Error('invalid-product-review');
+  if (!name) throw new Error('invalid-product-review');
   if (!Number.isInteger(rating) || rating < 1 || rating > MAX_STARS) {
     throw new Error('invalid-product-review');
   }
   if (image && !JPEG_DATA_URL.test(image)) throw new Error('invalid-product-review');
   if (image.length > PHOTO_MAX_CHARS + 20000) throw new Error('photo-too-large');
 
-  const review = { productId, rating };
-  if (name) review.name = name;
+  const review = { productId, rating, name };
   if (text) review.text = text;
   if (image) review.image = image;
   return review;
@@ -124,14 +124,8 @@ export function reviewCardMarkup(review = {}, copy = reviewCopy('ar'), lang = 'a
   const name = String(review.name || '').trim() || copy.anonymous;
   const text = String(review.text || '').trim();
   const image = String(review.image || '');
-  const date = formatDate(review.createdAt, lang);
   return `<article class="product-review">
-        <div class="product-review__head">
-          <span class="product-review__stars" role="img" aria-label="${escapeHtml(
-            copy.ratingLabel.replace('{rating}', rating),
-          )}">${starsText(rating)}</span>
-          ${date ? `<time class="product-review__date">${escapeHtml(date)}</time>` : ''}
-        </div>
+        <strong class="product-review__name">${escapeHtml(name)}</strong>
         ${text ? `<p class="product-review__text" dir="auto">${escapeHtml(text)}</p>` : ''}
         ${
           image
@@ -140,7 +134,9 @@ export function reviewCardMarkup(review = {}, copy = reviewCopy('ar'), lang = 'a
               )}" loading="lazy" decoding="async" />`
             : ''
         }
-        <strong class="product-review__name">${escapeHtml(name)}</strong>
+        <span class="product-review__stars" role="img" aria-label="${escapeHtml(
+          copy.ratingLabel.replace('{rating}', rating),
+        )}">${starsText(rating)}</span>
       </article>`;
 }
 
@@ -158,7 +154,7 @@ const AR_COPY = {
   starLabel: 'التقييم من نجمة لخمس نجوم',
   star: 'اختر {n} نجوم',
   ratingLabel: 'التقييم {rating} من 5',
-  namePlaceholder: 'اسمك (اختياري)',
+  namePlaceholder: 'اسمك',
   textPlaceholder: 'اكتب رأيك (اختياري)',
   photoLabel: 'أضف صورة (اختياري)',
   photoChange: 'غيّر الصورة',
@@ -168,6 +164,7 @@ const AR_COPY = {
   sending: 'بنبعت…',
   compressing: 'بنجهّز الصورة…',
   needStars: 'اختار كام نجمة الأول.',
+  needName: 'اكتب اسمك الأول.',
   photoError: 'الصورة دي مش مقروءة أو كبيرة أوي. جرّب صورة تانية.',
   success: 'شكراً! تقييمك بقى على المنتج.',
   error: 'مقدرناش نبعت التقييم. جرّب تاني.',
@@ -183,7 +180,7 @@ const EN_COPY = {
   starLabel: 'Rating from one to five stars',
   star: 'Rate {n} stars',
   ratingLabel: 'Rated {rating} out of 5',
-  namePlaceholder: 'Your name (optional)',
+  namePlaceholder: 'Your name',
   textPlaceholder: 'Say a few words (optional)',
   photoLabel: 'Add a photo (optional)',
   photoChange: 'Change photo',
@@ -193,6 +190,7 @@ const EN_COPY = {
   sending: 'Sending…',
   compressing: 'Preparing your photo…',
   needStars: 'Pick a star rating first.',
+  needName: 'Add your name first.',
   photoError: "That photo can't be read or is too large. Try another one.",
   success: 'Thanks! Your review is on the product page.',
   error: "We couldn't send your review. Please try again.",

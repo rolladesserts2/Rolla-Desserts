@@ -16,40 +16,50 @@ import {
 
 const JPEG = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
 
-test('a product review keeps its stars, trims the optional fields, and drops them when empty', () => {
+test('a product review keeps its stars and a required name, and the words stay optional', () => {
   assert.deepEqual(
     normalizeProductReview({ productId: ' roll-1 ', rating: '4', name: '  Mona ', text: '  حلو أوي  ' }),
     { productId: 'roll-1', rating: 4, name: 'Mona', text: 'حلو أوي' },
   );
 
-  assert.deepEqual(normalizeProductReview({ productId: 'roll-1', rating: 5, name: '   ', text: '' }), {
+  assert.deepEqual(normalizeProductReview({ productId: 'roll-1', rating: 5, name: ' Mona ', text: '' }), {
     productId: 'roll-1',
     rating: 5,
+    name: 'Mona',
   });
 });
 
+test('a review without a name is refused', () => {
+  for (const name of ['', '   ', undefined]) {
+    assert.throws(() => normalizeProductReview({ productId: 'roll-1', rating: 5, name }), {
+      message: 'invalid-product-review',
+    });
+  }
+});
+
 test('a product review carries the photo only when one was attached', () => {
-  assert.equal(normalizeProductReview({ productId: 'roll-1', rating: 5, image: JPEG }).image, JPEG);
-  assert.equal('image' in normalizeProductReview({ productId: 'roll-1', rating: 5, image: '' }), false);
+  assert.equal(normalizeProductReview({ productId: 'roll-1', rating: 5, name: 'Mona', image: JPEG }).image, JPEG);
+  assert.equal('image' in normalizeProductReview({ productId: 'roll-1', rating: 5, name: 'Mona', image: '' }), false);
 });
 
 test('product reviews reject anything the Firestore rules would refuse', () => {
   for (const rating of [0, 6, 2.5, '', 'abc']) {
-    assert.throws(() => normalizeProductReview({ productId: 'roll-1', rating }), {
+    assert.throws(() => normalizeProductReview({ productId: 'roll-1', rating, name: 'Mona' }), {
       message: 'invalid-product-review',
     });
   }
-  assert.throws(() => normalizeProductReview({ productId: '', rating: 5 }), {
+  assert.throws(() => normalizeProductReview({ productId: '', rating: 5, name: 'Mona' }), {
     message: 'invalid-product-review',
   });
-  assert.throws(() => normalizeProductReview({ productId: 'x'.repeat(81), rating: 5 }), {
-    message: 'invalid-product-review',
-  });
-  assert.throws(() => normalizeProductReview({ productId: 'roll-1', rating: 5, image: 'data:image/png;base64,AAA' }), {
+  assert.throws(() => normalizeProductReview({ productId: 'x'.repeat(81), rating: 5, name: 'Mona' }), {
     message: 'invalid-product-review',
   });
   assert.throws(
-    () => normalizeProductReview({ productId: 'roll-1', rating: 5, image: `data:image/jpeg;base64,${'A'.repeat(PHOTO_MAX_CHARS + 30000)}` }),
+    () => normalizeProductReview({ productId: 'roll-1', rating: 5, name: 'Mona', image: 'data:image/png;base64,AAA' }),
+    { message: 'invalid-product-review' },
+  );
+  assert.throws(
+    () => normalizeProductReview({ productId: 'roll-1', rating: 5, name: 'Mona', image: `data:image/jpeg;base64,${'A'.repeat(PHOTO_MAX_CHARS + 30000)}` }),
     { message: 'photo-too-large' },
   );
 });
@@ -111,9 +121,12 @@ test('a review card shows the stars, the words and the photo, and escapes what a
   assert.doesNotMatch(markup, /<script>/);
 });
 
-test('a review with no name or words still renders, and an empty list says so', () => {
+test('the card reads name, then words, then the stars, and an empty list says so', () => {
   const copy = reviewCopy('en');
-  assert.match(reviewListMarkup([{ rating: 3 }], copy, 'en'), /Rolla customer/);
+  const markup = reviewListMarkup([{ rating: 4, name: 'Mona', text: 'Lovely' }], copy, 'en');
+  assert.ok(markup.indexOf('Mona') < markup.indexOf('Lovely'), 'the name comes first');
+  assert.ok(markup.indexOf('Lovely') < markup.indexOf('★★★★☆'), 'the stars come last');
+  assert.doesNotMatch(markup, /product-review__date/);
   assert.match(reviewListMarkup([], copy, 'en'), /No reviews yet/);
 });
 
