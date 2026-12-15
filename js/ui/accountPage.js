@@ -6,6 +6,8 @@ import { initI18n, t, getLang } from '../store/i18n.js';
 import { readOrderHistory, reorderLines } from '../core/customer-memory.js';
 import { addToCart } from '../store/cart.js';
 import { favourites } from '../core/favourites.js';
+import { inviteCodeFor } from '../core/invite-code.js';
+import { MAX_PHOTO_CHARS } from '../core/user-profile.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import {
@@ -382,4 +384,144 @@ favouritesList?.addEventListener('click', (event) => {
   if (!dish) return;
   addToCart(dish, 1);
   window.location.assign('cart.html');
+});
+
+/* --------------------------------------------------------------------------
+   Photo, invite code and the notifications preference.
+   -------------------------------------------------------------------------- */
+
+const photoInput = document.getElementById('profilePhotoInput');
+const photoImg = document.getElementById('profilePhoto');
+const photoFallback = document.getElementById('profilePhotoFallback');
+const photoRemove = document.getElementById('profilePhotoRemove');
+const photoMsg = document.getElementById('profilePhotoMsg');
+const inviteCodeEl = document.getElementById('inviteCode');
+const inviteCopy = document.getElementById('inviteCopy');
+const inviteMsg = document.getElementById('inviteMsg');
+const notificationsToggle = document.getElementById('notificationsToggle');
+const notificationsMsg = document.getElementById('notificationsMsg');
+
+function paintPhoto(photo) {
+  const value = String(photo || '');
+  if (photoImg) {
+    photoImg.hidden = !value;
+    if (value) photoImg.src = value;
+  }
+  if (photoFallback) photoFallback.hidden = Boolean(value);
+  if (photoRemove) photoRemove.hidden = !value;
+}
+
+/** A profile photo lives in the profile document, so it is shrunk first. */
+function compressPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read-failed'));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error('decode-failed'));
+      image.onload = () => {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const context = canvas.getContext('2d');
+        const side = Math.min(image.width, image.height);
+        context.drawImage(
+          image,
+          (image.width - side) / 2,
+          (image.height - side) / 2,
+          side,
+          side,
+          0,
+          0,
+          size,
+          size,
+        );
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      image.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+photoInput?.addEventListener('change', async () => {
+  const file = photoInput.files && photoInput.files[0];
+  if (!file || !currentUid) return;
+  photoMsg.hidden = true;
+  try {
+    const photo = await compressPhoto(file);
+    if (photo.length > MAX_PHOTO_CHARS) {
+      photoMsg.textContent = t('account.photoTooBig', lang);
+      photoMsg.hidden = false;
+      return;
+    }
+    await saveUserProfile(currentUid, { photo });
+    paintPhoto(photo);
+  } catch {
+    photoMsg.textContent = t('common.error', lang);
+    photoMsg.hidden = false;
+  } finally {
+    photoInput.value = '';
+  }
+});
+
+photoRemove?.addEventListener('click', async () => {
+  if (!currentUid) return;
+  try {
+    await saveUserProfile(currentUid, { photo: '' });
+    paintPhoto('');
+  } catch {
+    photoMsg.textContent = t('common.error', lang);
+    photoMsg.hidden = false;
+  }
+});
+
+inviteCopy?.addEventListener('click', async () => {
+  const code = inviteCodeEl?.textContent || '';
+  if (!code || code === '—') return;
+  try {
+    await navigator.clipboard.writeText(code);
+    inviteMsg.textContent = t('account.inviteCopied', lang);
+    inviteMsg.hidden = false;
+  } catch {
+    inviteMsg.hidden = true;
+  }
+});
+
+notificationsToggle?.addEventListener('change', async () => {
+  if (!currentUid) return;
+  const wanted = notificationsToggle.checked;
+  notificationsToggle.disabled = true;
+  try {
+    await saveUserProfile(currentUid, { notifications: wanted });
+    notificationsMsg.textContent = t('account.notificationsSaved', lang);
+    notificationsMsg.hidden = false;
+  } catch {
+    notificationsToggle.checked = !wanted;
+    notificationsMsg.hidden = true;
+  } finally {
+    notificationsToggle.disabled = false;
+  }
+});
+
+/* The photo, the invite code and the switch follow the signed-in customer. */
+watchAuth(async (user) => {
+  if (!user) {
+    paintPhoto('');
+    if (inviteCodeEl) inviteCodeEl.textContent = '—';
+    return;
+  }
+  if (inviteCodeEl) inviteCodeEl.textContent = inviteCodeFor(user.uid) || '—';
+  try {
+    const profile = await getUserProfile(user.uid);
+    if (!profile) {
+      paintPhoto('');
+      return;
+    }
+    paintPhoto(profile.photo);
+    if (notificationsToggle) notificationsToggle.checked = profile.notifications === true;
+  } catch {
+    paintPhoto('');
+  }
 });

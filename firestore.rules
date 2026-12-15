@@ -354,12 +354,14 @@ service cloud.firestore {
       allow read: if (signedIn() && request.auth.uid == uid) || activeOwner();
       allow update: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid;
-      allow delete: if false;
+      /* A customer may remove their own profile; orders keep their own copy. */
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
 
     match /orders/{id} {
       allow create: if validOrder(request.resource.data);
-      allow get, list: if hasPerm('orders') || hasPerm('customers');
+      allow get, list: if hasPerm('orders') || hasPerm('customers')
+        || (signedIn() && resource.data.userId == request.auth.uid);
       allow update: if hasPerm('orders')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'updatedBy', 'updatedAt', 'statusHistory'

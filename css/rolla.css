@@ -3996,3 +3996,95 @@ body:has(.cart-bar:not([hidden])) .pwa-install-hint {
   font-size: 0.95rem;
   line-height: 1;
 }
+
+/* Profile: photo, invite code and the notifications switch. */
+.profile-photo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.profile-photo__img,
+.profile-photo__fallback {
+  width: 6rem;
+  height: 6rem;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #1a1a20;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+}
+
+.profile-photo__actions { display: grid; gap: 0.4rem; justify-items: start; }
+.profile-photo__remove {
+  border: 0;
+  background: none;
+  color: #fda4af;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.profile-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.profile-invite__label { font-size: 0.8rem; color: #a1a1aa; }
+.profile-invite__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fcd34d;
+}
+
+.profile-switch {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.profile-switch__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+}
+
+.profile-switch__title { display: block; font-weight: 700; font-size: 0.95rem; }
+.profile-switch__sub { display: block; margin-top: 0.2rem; font-size: 0.78rem; color: #a1a1aa; line-height: 1.5; }
+.profile-switch input[type="checkbox"] {
+  appearance: none;
+  width: 3rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong, #3a3240);
+  background: #2a2230;
+  position: relative;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.profile-switch input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 0.15rem;
+  inset-inline-start: 0.15rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+.profile-switch input[type="checkbox"]:checked { background: var(--color-primary, #f10c3c); border-color: transparent; }
+.profile-switch input[type="checkbox"]:checked::after { transform: translateX(1.25rem); }
+[dir="rtl"] .profile-switch input[type="checkbox"]:checked::after { transform: translateX(-1.25rem); }

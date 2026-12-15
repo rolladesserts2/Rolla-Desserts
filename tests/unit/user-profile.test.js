@@ -38,7 +38,10 @@ test('Firestore user profiles stay self-readable and writable, with owner direct
   assert.match(userRules, /allow read: if \(signedIn\(\) && request\.auth\.uid == uid\) \|\| activeOwner\(\);/);
   assert.match(userRules, /allow update: if signedIn\(\) && request\.auth\.uid == uid;/);
   assert.match(userRules, /allow create: if signedIn\(\) && request\.auth\.uid == uid;/);
-  assert.match(userRules, /allow delete: if false;/);
+  /* A customer may remove their own profile; nobody else's, and admins cannot
+     delete one either. */
+  assert.match(userRules, /allow delete: if signedIn\(\) && request\.auth\.uid == uid;/);
+  assert.doesNotMatch(userRules, /allow delete: if hasPerm/);
 });
 
 test('admin management rules never allow client-created or client-edited owner documents', () => {

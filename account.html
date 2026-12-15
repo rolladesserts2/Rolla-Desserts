@@ -141,6 +141,47 @@
               </button>
             </form>
 
+            <!-- Who they are: photo, invite code, notifications -->
+            <section class="store-card">
+              <h2 class="store-card__title" data-i18n="account.youTitle">Your details</h2>
+              <div class="profile-photo">
+                <img id="profilePhoto" class="profile-photo__img" alt="" hidden width="96" height="96" />
+                <span id="profilePhotoFallback" class="profile-photo__fallback" aria-hidden="true">🍥</span>
+                <div class="profile-photo__actions">
+                  <label class="btn btn-ghost btn-sm" for="profilePhotoInput" data-i18n="account.photoChoose">
+                    Change photo
+                  </label>
+                  <input id="profilePhotoInput" class="sr-only" type="file" accept="image/*" />
+                  <button type="button" id="profilePhotoRemove" class="profile-photo__remove" data-i18n="account.photoRemove" hidden>
+                    Remove
+                  </button>
+                  <p id="profilePhotoMsg" class="store-error" role="alert" hidden></p>
+                </div>
+              </div>
+
+              <div class="profile-invite">
+                <span class="profile-invite__label" data-i18n="account.inviteLabel">Your invite code</span>
+                <code id="inviteCode" class="profile-invite__code">—</code>
+                <button type="button" id="inviteCopy" class="btn btn-ghost btn-sm" data-i18n="account.inviteCopy">
+                  Copy
+                </button>
+                <p id="inviteMsg" class="store-success" role="status" hidden></p>
+              </div>
+
+              <div class="profile-switch">
+                <label class="profile-switch__row" for="notificationsToggle">
+                  <span>
+                    <span class="profile-switch__title" data-i18n="account.notificationsTitle">Notifications</span>
+                    <span class="profile-switch__sub" data-i18n="account.notificationsSub">
+                      We save your choice here. No messages are being sent yet.
+                    </span>
+                  </span>
+                  <input id="notificationsToggle" type="checkbox" role="switch" />
+                </label>
+                <p id="notificationsMsg" class="store-success" role="status" hidden></p>
+              </div>
+            </section>
+
             <!-- Orders -->
             <section class="store-card">
               <h2 class="store-card__title" data-i18n="account.ordersTitle">Your orders on this device</h2>
