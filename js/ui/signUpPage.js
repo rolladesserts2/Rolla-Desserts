@@ -8,6 +8,8 @@ import {
   authErrorKey,
   isValidUsername,
   watchAuth,
+  currentUser,
+  saveUserProfile,
 } from '../store/auth.js';
 
 initI18n();
@@ -71,6 +73,16 @@ form.addEventListener('submit', async (event) => {
   setBusy(true);
   try {
     await signUpWithUsername({ username, password, fullName, phone });
+    /* Belt and braces: if anything raced the profile write and left it thin,
+       this merges the name, username and phone back in before we move on. */
+    const created = currentUser();
+    if (created) {
+      try {
+        await saveUserProfile(created.uid, { username, fullName, phone });
+      } catch (profileError) {
+        console.error('The profile details could not be completed after sign-up', profileError);
+      }
+    }
     window.location.href = safeNext('account.html');
   } catch (error) {
     if (error && error.code === 'auth/invalid-username') {
