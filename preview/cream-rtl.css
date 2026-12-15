@@ -1271,3 +1271,28 @@ main > section:first-of-type h1,
 .hero-grid-inner .rounded-2xl.border a {
   color: #a8542f !important;
 }
+
+/* no nav label may wrap inside its pill */
+.site-header .nav-link,
+.site-header .lang-pill,
+.site-header .cart-pill,
+.site-header .btn {
+  white-space: nowrap !important;
+}
+
+.site-header .nav-pill,
+.site-header > div,
+.site-header nav {
+  flex-wrap: nowrap !important;
+}
+
+/* the home hero keeps the badge only, not a ghost eyebrow under it */
+.preview-hero-copy .eyebrow {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  main > section:first-of-type {
+    padding-top: 72px !important;
+  }
+}

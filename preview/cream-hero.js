@@ -145,6 +145,10 @@ function liftInstallPrompt() {
     const text = (node.textContent || '').trim();
     if (!text || text.length > 60) continue;
     if (!/تثبيت|install/i.test(text)) continue;
+    if (window.innerWidth >= 1024) {
+      node.style.display = 'none';
+      continue;
+    }
     node.style.bottom = '96px';
     node.style.zIndex = '50';
   }
