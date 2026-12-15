@@ -15,9 +15,23 @@ const PHOTO = '../assets/images/products/0eMDVPi6DI6xuxU3YjLa.jpg';
 const TABS = [
   { label: 'الرئيسية', href: 'index.html' },
   { label: 'القائمة', href: 'menu-ar.html' },
+  { label: 'اعمل بوكسك', href: 'box-ar.html' },
   { label: 'السلة', href: 'cart.html' },
   { label: 'حسابي', href: 'account.html' },
 ];
+
+function loadCairo() {
+  if (document.getElementById('preview-cairo')) return;
+  const link = document.createElement('link');
+  link.id = 'preview-cairo';
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap';
+  document.head.appendChild(link);
+  const style = document.createElement('style');
+  style.textContent =
+    'body, .store-body, .dish-name, .hero-title, h1, h2, h3, .section-title, .btn, .preview-tabs__item { font-family: "Cairo", "Tajawal", system-ui, sans-serif !important; }';
+  document.head.appendChild(style);
+}
 
 function centreCopy() {
   const hero = document.querySelector('.hero-grid-inner');
@@ -161,6 +175,7 @@ function run() {
   boxPhoto();
   badgeAndContacts();
   liftInstallPrompt();
+  loadCairo();
 }
 
 run();

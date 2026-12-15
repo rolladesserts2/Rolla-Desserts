@@ -1296,3 +1296,85 @@ main > section:first-of-type h1,
     padding-top: 72px !important;
   }
 }
+
+/* ================= design system: one palette, one type scale ================= */
+
+:root {
+  --color-page: #ffffff;
+  --color-card: #f8fafc;
+  --color-heading: #1b4965;
+  --color-primary: #c85a32;
+  --color-ok: #2e7d32;
+  --color-whatsapp: #25d366;
+}
+
+body,
+.store-body {
+  background: var(--color-page) !important;
+  color: #33424f;
+}
+
+h1, h2, h3,
+.section-title,
+.store-title,
+.store-card__title,
+.hero-title,
+.dish-name {
+  color: var(--color-heading) !important;
+}
+
+.dish-card,
+.store-card,
+.special-card,
+.preview-contact .stat-card {
+  background: var(--color-card) !important;
+  border-color: #e6edf3 !important;
+}
+
+.btn-primary,
+.dish-cta {
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: #ffffff !important;
+}
+
+.cart-pill {
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: #ffffff !important;
+}
+
+.dish-price,
+.dish-price--foot {
+  color: var(--color-primary) !important;
+  font-weight: 500 !important;
+}
+
+.preview-badge {
+  background: #fdf1ec !important;
+  border-color: rgba(200, 90, 50, 0.22) !important;
+  color: var(--color-primary) !important;
+}
+
+#pageHero .eyebrow {
+  background: #edf5ed !important;
+  border-color: rgba(46, 125, 50, 0.22) !important;
+  color: var(--color-ok) !important;
+}
+
+.preview-tabs {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-color: #e6edf3 !important;
+}
+
+.preview-tabs__item:first-child {
+  color: var(--color-primary) !important;
+  background: rgba(200, 90, 50, 0.09) !important;
+}
+
+a[href*="wa.me"],
+.btn-whatsapp {
+  background: var(--color-whatsapp) !important;
+  color: #0b3d1f !important;
+  border-color: var(--color-whatsapp) !important;
+}
