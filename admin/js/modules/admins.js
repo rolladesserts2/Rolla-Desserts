@@ -99,7 +99,9 @@ export function mountAdmins(root, { user, access } = {}) {
   function adminRow(admin) {
     const isOwner = admin.role === 'owner';
     const isSelf = admin.id === actorId;
-    const locked = isOwner || isSelf;
+    /* Only the signed-in owner's own row is protected. Any other owner can be
+       demoted from here, which is what the owner asked for. */
+    const locked = isSelf;
     const profile = profileFor(admin);
     const username = String(admin.username || profile?.username || '').trim();
     const displayName = String(
@@ -123,7 +125,7 @@ export function mountAdmins(root, { user, access } = {}) {
           <div class="admin-admins-table__actions">
             ${
               locked
-                ? `<span class="admin-admins-table__locked">${esc(t(isSelf ? 'admin.adminsPage.selfLocked' : 'admin.adminsPage.ownerLocked'))}</span>`
+                ? `<span class="admin-admins-table__locked">${esc(t('admin.adminsPage.selfLocked'))}</span>`
                 : `<button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-admin-edit="${esc(admin.id)}"${disabled ? ' disabled' : ''}>${esc(t('admin.adminsPage.edit'))}</button>
                    <button class="admin-btn admin-btn--ghost admin-btn--sm" type="button" data-admin-toggle="${esc(admin.id)}"${disabled ? ' disabled' : ''}>${esc(t(admin.active === true ? 'admin.adminsPage.deactivate' : 'admin.adminsPage.activate'))}</button>
                    <button class="admin-btn admin-btn--danger admin-btn--sm" type="button" data-admin-remove="${esc(admin.id)}"${disabled ? ' disabled' : ''}>${esc(t('admin.adminsPage.remove'))}</button>`
@@ -307,8 +309,8 @@ export function mountAdmins(root, { user, access } = {}) {
   }
 
   async function removeAdmin(admin) {
-    if (admin.role === 'owner' || admin.id === actorId) {
-      showToast(t('admin.adminsPage.ownerLocked'), 'error');
+    if (admin.id === actorId) {
+      showToast(t('admin.adminsPage.selfLocked'), 'error');
       return;
     }
     if (!window.confirm(t('admin.adminsPage.removeConfirm', {
@@ -380,13 +382,13 @@ export function mountAdmins(root, { user, access } = {}) {
     const edit = event.target.closest('[data-admin-edit]');
     if (edit) {
       const admin = admins.find((entry) => entry.id === edit.dataset.adminEdit);
-      if (admin && admin.role === 'admin' && admin.id !== actorId) openEditDialog(admin);
+      if (admin && admin.id !== actorId) openEditDialog(admin);
       return;
     }
     const toggle = event.target.closest('[data-admin-toggle]');
     if (toggle) {
       const admin = admins.find((entry) => entry.id === toggle.dataset.adminToggle);
-      if (admin && admin.role === 'admin' && admin.id !== actorId) toggleActive(admin);
+      if (admin && admin.id !== actorId) toggleActive(admin);
       return;
     }
     const remove = event.target.closest('[data-admin-remove]');

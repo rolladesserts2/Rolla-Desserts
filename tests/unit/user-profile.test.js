@@ -64,7 +64,10 @@ test('admin management rules never allow client-created or client-edited owner d
   assert.match(adminRules, /allow get, list: if \(signedIn\(\) && request\.auth\.uid == uid\) \|\| activeOwner\(\);/);
   assert.match(adminRules, /allow create: if activeOwner\(\)[\s\S]*?request\.auth\.uid != uid[\s\S]*?validAdminUser\(request\.resource\.data\)/);
   assert.match(adminRules, /allow update: if activeOwner\(\)[\s\S]*?resource\.data\.role == 'admin'[\s\S]*?validAdminUser\(request\.resource\.data\)/);
-  assert.match(adminRules, /allow delete: if activeOwner\(\)[\s\S]*?resource\.data\.role == 'admin'/);
+  /* Changed on purpose: the owner demotes another owner from the dashboard, so
+     the admin document of a different owner may be deleted from the client. */
+  assert.match(adminRules, /allow delete: if activeOwner\(\)[\s\S]*?request\.auth\.uid != uid/);
+  assert.doesNotMatch(adminRules, /allow delete: if activeOwner\(\)[\s\S]*?resource\.data\.role == 'admin'/);
 });
 
 test('a saved address keeps the fix it was filled from, and drops a broken one', () => {

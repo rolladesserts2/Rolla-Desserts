@@ -82,5 +82,8 @@ test('admins are added by username, and removing an admin only removes the role'
   assert.doesNotMatch(source, /name="email"/, 'the owner types a username, not an email');
   assert.match(source, /deleteDoc\(doc\(db, 'adminUsers', admin\.id\)\)/, 'only the admin document goes');
   assert.doesNotMatch(source, /deleteDoc\(doc\(db, 'users'/, 'the customer account is never deleted');
-  assert.match(source, /admin\.role === 'owner' \|\| admin\.id === actorId/, 'the owner is untouchable');
+  /* Changed on purpose: another owner can be demoted from the dashboard now,
+     and only the signed-in owner's own row is protected. */
+  assert.match(source, /if \(admin\.id === actorId\)/, 'only the signed-in owner is protected');
+  assert.doesNotMatch(source, /admin\.role === 'owner' \|\| admin\.id === actorId/);
 });

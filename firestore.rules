@@ -347,9 +347,10 @@ service cloud.firestore {
         && validAdminUser(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.createdBy == resource.data.createdBy;
+      /* Another owner can be demoted from the dashboard, so their admin
+         document may be deleted; the signed-in owner's own one stays off limits. */
       allow delete: if activeOwner()
-        && request.auth.uid != uid
-        && resource.data.role == 'admin';
+        && request.auth.uid != uid;
     }
 
     match /users/{uid} {
