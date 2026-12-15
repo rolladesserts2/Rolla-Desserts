@@ -17,13 +17,13 @@ import {
 
 import { customerPhotosRef } from '../core/firestore.js';
 import {
-  NAME_STORAGE_KEY,
   customerPhotoCopy,
   customerPhotoGridMarkup,
   escapeHtml,
   normalizeCustomerPhoto,
 } from '../core/customer-photos.js';
 import { compressReviewPhoto } from './product-reviews.js';
+import { bindNameField } from './customer-name.js';
 
 function showMessage(element, message, tone) {
   if (!element) return;
@@ -32,22 +32,6 @@ function showMessage(element, message, tone) {
   element.classList.add(tone === 'success' ? 'form-success' : 'form-error');
   if (tone === 'success') element.classList.add('is-visible');
   element.hidden = false;
-}
-
-function readSavedName() {
-  try {
-    return String(localStorage.getItem(NAME_STORAGE_KEY) || '').trim();
-  } catch {
-    return '';
-  }
-}
-
-function saveName(name) {
-  try {
-    localStorage.setItem(NAME_STORAGE_KEY, name);
-  } catch {
-    /* a private-mode browser can refuse storage; the name still works this once */
-  }
 }
 
 export function initCustomerPhotosPage() {
@@ -65,50 +49,10 @@ export function initCustomerPhotosPage() {
     const previewImg = form.querySelector('[data-customer-photo-preview-img]');
     const removeButton = form.querySelector('[data-customer-photo-remove]');
     const textInput = form.querySelector('[name="text"]');
-    const nameInput = form.querySelector('[name="name"]');
-    const nameField = form.querySelector('[data-customer-photo-name-field]');
-    const identityLine = form.querySelector('[data-customer-photo-identity]');
-    const identityName = form.querySelector('[data-customer-photo-identity-name]');
-    const changeButton = form.querySelector('[data-customer-photo-change-name]');
-    const submitButton = form.querySelector('[data-customer-photo-submit]');
-    const feedback = form.querySelector('[data-customer-photo-feedback]');
+    const nameKeeper = bindNameField(form, { lang });
 
     let photoFile = null;
     let previewUrl = '';
-    let savedName = readSavedName();
-
-    /**
-     * A device that has posted before keeps its name: the field stays out of the
-     * way and only the line "posting as ..." shows, with a way to change it.
-     */
-    const paintIdentity = ({ editing = false } = {}) => {
-      const showField = !savedName || editing;
-      if (nameField) nameField.hidden = !showField;
-      if (identityLine) identityLine.hidden = showField || !savedName;
-      if (identityName) identityName.textContent = savedName;
-      if (showField && savedName && nameInput && !nameInput.value) nameInput.value = savedName;
-    };
-
-    if (changeButton) {
-      changeButton.addEventListener('click', () => {
-        paintIdentity({ editing: true });
-        nameInput?.focus();
-      });
-    }
-
-    paintIdentity();
-
-    const clearPhoto = () => {
-      photoFile = null;
-      photoInput.value = '';
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-        previewUrl = '';
-      }
-      previewImg.removeAttribute('src');
-      preview.hidden = true;
-      photoPick.hidden = false;
-    };
 
     photoPick.addEventListener('click', () => photoInput.click());
 
@@ -136,10 +80,10 @@ export function initCustomerPhotosPage() {
         textInput.focus();
         return;
       }
-      const name = (nameInput.value || savedName).trim();
+      const name = nameKeeper.get();
       if (!name) {
         showMessage(feedback, copy.needName, 'error');
-        nameInput?.focus();
+        form.querySelector('[data-name-input]')?.focus();
         return;
       }
 
@@ -161,9 +105,7 @@ export function initCustomerPhotosPage() {
         });
         form.reset();
         clearPhoto();
-        savedName = name;
-        saveName(name);
-        paintIdentity();
+        nameKeeper.remember(name);
         showMessage(feedback, copy.success, 'success');
       } catch (error) {
         console.error('Customer photo upload failed', error);

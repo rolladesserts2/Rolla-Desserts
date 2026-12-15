@@ -8,6 +8,7 @@ import {
 
 import { messagesRef, reviewsRef } from '../core/firestore.js';
 import { normalizeContactMessage, normalizeReviewSubmission } from '../core/feedback-validation.js';
+import { bindNameField } from './customer-name.js';
 
 const isArabic = document.documentElement.lang === 'ar';
 
@@ -66,6 +67,7 @@ if (contactForm) {
 
 const reviewForm = document.querySelector('[data-review-form]');
 if (reviewForm) {
+  const nameKeeper = bindNameField(reviewForm, { lang: isArabic ? 'ar' : 'en' });
   reviewForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = reviewForm.querySelector('[type="submit"]');
@@ -85,7 +87,7 @@ if (reviewForm) {
     let review;
     try {
       review = normalizeReviewSubmission({
-        name: formData.get('name'),
+        name: nameKeeper.get() || formData.get('name'),
         rating: formData.get('rating'),
         text: formData.get('text'),
       });
@@ -102,6 +104,7 @@ if (reviewForm) {
         status: 'pending',
         createdAt: serverTimestamp(),
       });
+      nameKeeper.remember(review.name);
       reviewForm.reset();
       showFeedback(feedback, labels.success, 'success');
     } catch (error) {

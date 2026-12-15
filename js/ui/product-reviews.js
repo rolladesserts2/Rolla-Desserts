@@ -19,6 +19,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { reviewsRef } from '../core/firestore.js';
+import { bindNameField } from './customer-name.js';
 import {
   PHOTO_MAX_CHARS,
   PHOTO_MAX_SIDE,
@@ -124,9 +125,11 @@ function formMarkup(copy) {
   return `<form class="product-review-form" data-review-form novalidate>
         <p class="product-review-form__label">${escapeHtml(copy.formTitle)}</p>
         <div class="review-star-input" role="radiogroup" aria-label="${escapeHtml(copy.starLabel)}" data-star-input>${stars}</div>
-        <input class="product-review-form__input" type="text" name="name" maxlength="60" autocomplete="name" required aria-required="true" placeholder="${escapeHtml(
-          copy.namePlaceholder,
-        )}" />
+        <label class="product-review-form__field" data-name-field>
+          <input class="product-review-form__input" type="text" name="name" data-name-input maxlength="60" autocomplete="nickname" placeholder="${escapeHtml(
+            copy.namePlaceholder,
+          )}" />
+        </label>
         <textarea class="product-review-form__input product-review-form__text" name="text" rows="2" maxlength="600" placeholder="${escapeHtml(
           copy.textPlaceholder,
         )}"></textarea>
@@ -161,6 +164,7 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
   const textInput = form.querySelector('[name="text"]');
   const submitButton = container.querySelector('[data-review-submit]');
   const feedback = container.querySelector('[data-review-feedback]');
+  const nameKeeper = bindNameField(form, { lang });
 
   let currentId = '';
   let unsubscribe = null;
@@ -198,9 +202,9 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
       showMessage(feedback, copy.needStars, 'error');
       return;
     }
-    if (!nameInput.value.trim()) {
+    if (!nameKeeper.get()) {
       showMessage(feedback, copy.needName, 'error');
-      nameInput.focus();
+      nameInput?.focus();
       return;
     }
     if (!currentId) return;
@@ -211,7 +215,7 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
       const review = normalizeProductReview({
         productId: currentId,
         rating,
-        name: nameInput.value,
+        name: nameKeeper.get(),
         text: textInput.value,
       });
       await addDoc(reviewsRef, {
@@ -219,6 +223,7 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
         status: 'approved',
         createdAt: serverTimestamp(),
       });
+      nameKeeper.remember(review.name);
       resetForm();
       showMessage(feedback, copy.success, 'success');
     } catch (error) {

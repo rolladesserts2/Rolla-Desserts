@@ -3461,3 +3461,41 @@ body.nav-open {
 .customer-photo-form__field[hidden] {
   display: none;
 }
+
+/* The shared "posting as" row used by every public form. */
+.customer-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.85rem;
+  color: var(--color-ink-muted);
+}
+
+.customer-name[hidden] {
+  display: none;
+}
+
+.customer-name strong {
+  color: var(--color-ink);
+}
+
+.customer-name__change {
+  margin-inline-start: auto;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.product-review-form__field[hidden] {
+  display: none;
+}

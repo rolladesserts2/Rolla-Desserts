@@ -55,8 +55,8 @@ test('both pages carry the upload form and the grid, and the rules accept a cust
     assert.match(html, /data-customer-photo-form/, `${page} has the upload form`);
     assert.match(html, /data-customer-photo-grid/, `${page} has the photo grid`);
     assert.match(html, /data-customer-photo-input/, `${page} has the photo picker`);
-    assert.match(html, /data-customer-photo-identity/, `${page} shows who you post as`);
-    assert.match(html, /data-customer-photo-name-field/, `${page} keeps the name field for the first visit`);
+    assert.match(html, /data-name-identity/, `${page} shows who you post as`);
+    assert.match(html, /data-name-field/, `${page} keeps the name field for the first visit`);
   }
   for (const page of ['index.html', 'menu.html', 'menu-ar.html', 'available.html', 'available-ar.html']) {
     const html = readFileSync(new URL(`../../${page}`, import.meta.url), 'utf8');
@@ -69,4 +69,17 @@ test('both pages carry the upload form and the grid, and the rules accept a cust
 
 test('the name a device posts under is remembered, not retyped', () => {
   assert.equal(NAME_STORAGE_KEY, 'rolla.customerPhotoName');
+});
+
+test('one remembered name is shared by every public form', () => {
+  const feedback = readFileSync(new URL('../../js/ui/public-feedback.js', import.meta.url), 'utf8');
+  const reviews = readFileSync(new URL('../../js/ui/product-reviews.js', import.meta.url), 'utf8');
+  const photos = readFileSync(new URL('../../js/ui/customer-photos.js', import.meta.url), 'utf8');
+  for (const source of [feedback, reviews, photos]) {
+    assert.match(source, /bindNameField/, 'the form uses the shared name field');
+  }
+  for (const page of ['index.html', 'ar.html']) {
+    const html = readFileSync(new URL(`../../${page}`, import.meta.url), 'utf8');
+    assert.match(html, /data-name-input/, `${page} review form reads the remembered name`);
+  }
 });

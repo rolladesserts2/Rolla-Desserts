@@ -165,13 +165,13 @@
               <span>Your opinion</span>
               <textarea name="text" rows="3" maxlength="400" placeholder="How was the food?" required></textarea>
             </label>
-            <div class="customer-photo-form__identity" data-customer-photo-identity hidden>
-              <span>Posting as <strong data-customer-photo-identity-name></strong></span>
-              <button type="button" class="customer-photo-form__change" data-customer-photo-change-name>Change</button>
+            <div class="customer-photo-form__identity" data-name-identity hidden>
+              <span>Posting as <strong data-name-identity-name></strong></span>
+              <button type="button" class="customer-photo-form__change" data-name-change>Change</button>
             </div>
-            <label class="customer-photo-form__field" data-customer-photo-name-field>
+            <label class="customer-photo-form__field" data-name-field>
               <span>Your name</span>
-              <input type="text" name="name" maxlength="60" autocomplete="nickname" placeholder="Your name" />
+              <input type="text" name="name" data-name-input maxlength="60" autocomplete="nickname" placeholder="Your name" />
             </label>
             <button type="submit" class="btn btn-primary" data-customer-photo-submit>Upload</button>
             <p class="form-error" data-customer-photo-feedback role="status" hidden></p>
