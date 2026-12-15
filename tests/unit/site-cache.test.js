@@ -172,3 +172,12 @@ test('the worker URL carries the version so a purge installs a new worker', () =
   assert.equal(workerUrl(123), './sw.js?v=123');
   assert.equal(workerUrl(0), './sw.js');
 });
+
+test('the cart never asks a signed-in customer to sign in', () => {
+  const source = readFileSync(resolve('js/ui/cartPage.js'), 'utf8');
+  assert.match(source, /const signInLink = document\.getElementById\('cartSignInLink'\)/);
+  assert.match(source, /if \(signInLink\) signInLink\.hidden = signedIn;/);
+  assert.match(source, /if \(signInNote\) signInNote\.hidden = signedIn;/);
+  const html = readFileSync(resolve('cart.html'), 'utf8');
+  assert.match(html, /id="cartSignInLink"[^>]*data-i18n="cart\.signInNote"/);
+});

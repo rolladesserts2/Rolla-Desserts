@@ -81,6 +81,7 @@ const confirmWrap = document.getElementById('confirmWrap');
 const sendWhatsappBtn = document.getElementById('sendWhatsappBtn');
 const whatsappOrderNote = document.getElementById('whatsappOrderNote');
 const signInNote = document.getElementById('signInNote');
+const signInLink = document.getElementById('cartSignInLink');
 const useLocationBtn = document.getElementById('useLocationBtn');
 const locationLabel = useLocationBtn?.querySelector('[data-i18n]') || useLocationBtn;
 const locationStatus = document.getElementById('locationStatus');
@@ -759,6 +760,10 @@ function rememberOrder(details, result) {
 }
 
 function applyAuthState() {
+  /* A signed-in customer must never be told to sign in: both the sidebar link
+     and the note above the form go away for them. */
+  if (signInLink) signInLink.hidden = signedIn;
+  if (signInNote) signInNote.hidden = signedIn;
   if (signInGate) signInGate.hidden = signedIn;
   if (confirmWrap) confirmWrap.hidden = !signedIn;
   if (placeBtn) placeBtn.hidden = !signedIn;
