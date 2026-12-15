@@ -375,7 +375,10 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if (signedIn() && request.auth.uid == uid) || activeOwner();
+      /* The Customers tab reads every customer document, so an admin holding the
+         customers permission reads them too. The dashboard masks the personal
+         fields for an admin without the personal-data permission. */
+      allow read: if (signedIn() && request.auth.uid == uid) || activeOwner() || hasPerm('customers');
       allow update: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid;
       /* A customer may remove their own profile; orders keep their own copy. */

@@ -189,8 +189,16 @@ export function watchAuth(callback) {
     if (user?.email) {
       const profileRef = doc(db, 'users', user.uid);
       getDoc(profileRef)
-        .then((profile) => {
+        .then(async (profile) => {
           if (profile.exists() && profile.data()?.email) return;
+          /* Staff are not customers: an admin account never gets a customer
+             document, so the Customers tab stays a list of customers. */
+          try {
+            const staff = await getDoc(doc(db, 'adminUsers', user.uid));
+            if (staff.exists()) return;
+          } catch {
+            /* an unreadable check must not block the profile */
+          }
           return setDoc(
             profileRef,
             {
