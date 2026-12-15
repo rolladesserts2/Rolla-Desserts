@@ -3499,3 +3499,58 @@ body.nav-open {
 .product-review-form__field[hidden] {
   display: none;
 }
+
+/* ==========================================================================
+   Card polish — a loading shimmer while a product photo arrives, a subtle
+   zoom on the photo, and a slightly deeper shadow when a card is picked up.
+   ========================================================================== */
+.dish-media.is-loading {
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.04) 20%,
+    rgba(255, 255, 255, 0.09) 40%,
+    rgba(255, 255, 255, 0.04) 60%
+  );
+  background-size: 220% 100%;
+  animation: dishShimmer 1.3s linear infinite;
+}
+
+.dish-media.is-loading img {
+  opacity: 0;
+}
+
+.dish-media img {
+  transition: transform 0.45s ease, opacity 0.3s ease;
+}
+
+@keyframes dishShimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+.dish-card:hover,
+.dish-card:focus-visible {
+  box-shadow: 0 26px 60px -28px rgba(0, 0, 0, 0.95);
+}
+
+.dish-card:hover .dish-media img,
+.dish-card:focus-visible .dish-media img,
+.dish-card:active .dish-media img {
+  transform: scale(1.045);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dish-media.is-loading {
+    animation: none;
+  }
+
+  .dish-card:hover .dish-media img,
+  .dish-card:focus-visible .dish-media img,
+  .dish-card:active .dish-media img {
+    transform: none;
+  }
+}

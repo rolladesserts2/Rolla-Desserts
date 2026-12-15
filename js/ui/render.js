@@ -24,7 +24,7 @@ function localized(value, lang) {
 export function renderDishCards(dishes, container, options = {}) {
   const { lang = 'en', currency = 'EGP', categories = [], offers = [], bestsellers = [], ui = {} } = options;
   const ranks = bestsellerRanks(bestsellers);
-  const bestsellerLabel = ui.bestseller || (lang === 'ar' ? 'الأكثر مبيعًا' : 'Bestseller');
+  const bestsellerLabel = ui.bestseller || (lang === 'ar' ? 'الأكثر طلباً' : 'Most ordered');
   const newLabel = ui.newBadge || newBadgeLabel(lang);
   const soldOutLabel = ui.soldOut || (lang === 'ar' ? 'خلصان' : 'Sold out');
 
@@ -49,7 +49,7 @@ export function renderDishCards(dishes, container, options = {}) {
     return (
       '<button type="button" class="dish-card reveal is-visible' + (soldOut ? ' is-sold-out' : '') + '" style="--d:' + (index % 3) * 70 + 'ms" ' +
         'data-id="' + escapeHtml(dish.id) + '" aria-label="' + escapeHtml(soldOut ? name + ' — ' + soldOutLabel : name) + '">' +
-        '<span class="dish-media">' +
+        '<span class="dish-media is-loading">' +
           '<img src="' + escapeHtml(resolveImageSrc(dish.img || FALLBACK_IMAGE)) + '" alt="' + escapeHtml(name) + '" loading="lazy" decoding="async" width="400" height="300" />' +
           '<span class="dish-badge" aria-hidden="true">' + escapeHtml(category?.emoji || '🍰') + '</span>' +
           (rank ? '<span class="dish-bestseller">#' + rank + ' ' + escapeHtml(bestsellerLabel) + '</span>' : '') +
@@ -72,6 +72,14 @@ export function renderDishCards(dishes, container, options = {}) {
       '</button>'
     );
   }).join('');
+
+  container.querySelectorAll('.dish-media.is-loading img').forEach((image) => {
+    const media = image.closest('.dish-media');
+    const settle = () => media && media.classList.remove('is-loading');
+    if (image.complete && image.naturalWidth > 0) settle();
+    else image.addEventListener('load', settle, { once: true });
+    image.addEventListener('error', settle, { once: true });
+  });
 
   container.querySelectorAll('img').forEach((image) => {
     image.addEventListener('error', () => {
