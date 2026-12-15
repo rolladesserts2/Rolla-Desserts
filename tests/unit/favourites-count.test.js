@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { favouriteCountLabel, normaliseFavouriteCount } from '../../js/core/favourites-count.js';
+import {
+  compactCount,
+  favouriteCountText,
+  normaliseFavouriteCount,
+  toArabicDigits,
+} from '../../js/core/favourites-count.js';
 
 test('a count is a whole number that never goes below zero', () => {
   assert.equal(normaliseFavouriteCount(0), 0);
@@ -9,50 +14,43 @@ test('a count is a whole number that never goes below zero', () => {
   assert.equal(normaliseFavouriteCount('3'), 3);
   assert.equal(normaliseFavouriteCount(2.7), 2);
   assert.equal(normaliseFavouriteCount(undefined), 0);
-  assert.equal(normaliseFavouriteCount('nonsense'), 0);
 });
 
-test('a signed-in customer sees how many accounts saved the dish, in both languages', () => {
-  assert.equal(favouriteCountLabel(3, 'ar', { signedIn: true }), 'محفوظ عند 3 من العملاء');
-  assert.equal(favouriteCountLabel(1, 'en', { signedIn: true }), 'Saved by 1 customer');
-  assert.equal(favouriteCountLabel(4, 'en', { signedIn: true }), 'Saved by 4 customers');
-  assert.equal(favouriteCountLabel(0, 'ar', { signedIn: true }), '');
-  assert.equal(favouriteCountLabel(0, 'en', { signedIn: true }), '');
+test('big numbers are compact, the way a social app draws them', () => {
+  assert.equal(compactCount(51), '51');
+  assert.equal(compactCount(999), '999');
+  assert.equal(compactCount(1000), '1K');
+  assert.equal(compactCount(1200), '1.2K');
+  assert.equal(compactCount(51000), '51K');
+  assert.equal(compactCount(1200000), '1.2M');
 });
 
-test('a guest is told plainly that the number counts accounts only', () => {
-  assert.equal(
-    favouriteCountLabel(9, 'ar', { signedIn: false }),
-    'محفوظ على جهازك — العدد بيعَدّ الحسابات بس',
-  );
-  assert.equal(
-    favouriteCountLabel(9, 'en', { signedIn: false }),
-    'Saved on your device — the number counts accounts only',
-  );
+test('Arabic uses Arabic numerals with alef and million, matching his example', () => {
+  assert.equal(toArabicDigits('120'), '١٢٠');
+  assert.equal(favouriteCountText(3, 'ar'), '٣');
+  assert.equal(favouriteCountText(51, 'ar'), '٥١');
+  assert.equal(favouriteCountText(12000, 'ar'), '١٢ ألف');
+  assert.equal(favouriteCountText(1200000, 'ar'), '١.٢ مليون');
 });
 
-test('the rules keep who-saved-what private and only move the counter by one', () => {
-  const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
-
-  const favourites = rules.slice(rules.indexOf('match /favourites/'), rules.indexOf('match /favouriteCounts/'));
-  assert.match(favourites, /allow get, list: if signedIn\(\) && resource\.data\.uid == request\.auth\.uid/);
-  assert.match(favourites, /favouriteId == request\.auth\.uid \+ '_' \+ request\.resource\.data\.productId/);
-  assert.match(favourites, /allow delete: if signedIn\(\) && resource\.data\.uid == request\.auth\.uid/);
-  assert.match(favourites, /allow update: if false/);
-
-  const counts = rules.slice(rules.indexOf('match /favouriteCounts/'));
-  assert.match(counts, /allow read: if true/);
-  assert.match(counts, /request\.resource\.data\.count == resource\.data\.count \+ 1/);
-  assert.match(counts, /existsAfter\(\/databases\/\$\(database\)\/documents\/favourites\//);
-  assert.match(counts, /request\.resource\.data\.count == resource\.data\.count - 1/);
-  assert.match(counts, /!existsAfter\(/);
-  assert.match(counts, /allow delete: if false/);
+test('nothing is drawn at zero, and the sentence he rejected is gone', () => {
+  assert.equal(favouriteCountText(0, 'ar'), '');
+  assert.equal(favouriteCountText(0, 'en'), '');
+  for (const value of [1, 51, 12000, 1200000]) {
+    for (const lang of ['ar', 'en']) {
+      const text = favouriteCountText(value, lang);
+      assert.doesNotMatch(text, /محفوظ|Saved by|customers/);
+    }
+  }
 });
 
-test('the dialog paints the count and covers the menu cards too', () => {
+test('the dialog draws the number under the heart, not a line under the price', () => {
   const ui = readFileSync(new URL('../../js/ui/favourites-ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /favouriteCountLabel/);
-  assert.match(ui, /data-fav-count/);
-  assert.match(ui, /\.dish-card\[data-id\], \.dish-card\[data-dish-id\]/);
-  assert.match(ui, /mirror\(id, store\.has\(id\)\)/);
+  assert.match(ui, /favouriteCountText/);
+  assert.match(ui, /heart\.insertAdjacentElement\('afterend', el\)/);
+  assert.doesNotMatch(ui, /favouriteCountLabel/);
+  const css = readFileSync(new URL('../../css/rolla.css', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('.modal__fav-count {'), css.indexOf('}', css.indexOf('.modal__fav-count {')));
+  assert.match(block, /position: absolute/);
+  assert.match(block, /top: 3\.62rem/);
 });

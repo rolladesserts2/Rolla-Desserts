@@ -7,7 +7,7 @@
  */
 
 import { favourites } from '../core/favourites.js';
-import { favouriteCountLabel } from '../core/favourites-count.js';
+import { favouriteCountText } from '../core/favourites-count.js';
 
 const HEART =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -39,32 +39,32 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
   }
 
   function countElement() {
-    const content = root.querySelector('#dishModal .modal__content');
-    if (!content) return null;
-    let el = content.querySelector('[data-fav-count]');
-    if (!el) {
-      el = root.createElement('p');
+    const heart = root.querySelector('#dishModal [data-fav]');
+    if (!heart) return null;
+    const panel = heart.parentElement;
+    let el = panel ? panel.querySelector('[data-fav-count]') : null;
+    if (!el && panel) {
+      el = root.createElement('span');
       el.className = 'modal__fav-count';
       el.setAttribute('data-fav-count', '');
-      const price = content.querySelector('.modal__price');
-      if (price && price.parentElement === content) price.insertAdjacentElement('afterend', el);
-      else content.prepend(el);
+      el.setAttribute('aria-hidden', 'true');
+      heart.insertAdjacentElement('afterend', el);
     }
     return el;
   }
 
-  /* The number counts accounts only; a guest is told their heart is local. */
+  /* The public count of accounts that saved the dish, drawn under the heart.
+     A guest reads the same number; their own heart stays on their device. */
   async function paintCount(productId) {
     const el = countElement();
     if (!el) return;
     const id = String(productId || '');
-    const account = await knownSignedIn();
     let count = 0;
-    if (id && account) {
+    if (id) {
       const sync = await loadSync();
       count = sync ? await sync.readFavouriteCount(id) : 0;
     }
-    const text = favouriteCountLabel(count, lang(), { signedIn: account });
+    const text = favouriteCountText(count, lang());
     el.textContent = text;
     el.hidden = !text;
   }

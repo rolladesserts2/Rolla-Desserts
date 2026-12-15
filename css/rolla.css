@@ -2087,13 +2087,23 @@ select.input {
   direction: rtl;
 }
 
-/* The "saved by" line under the price in the product dialog. It counts
-   accounts only, and it is hidden entirely when nobody has saved the dish. */
+/* The count sits directly under the dialog heart, the way a social app draws
+   a heart with its number below it. Compact, centred, never a sentence, and
+   nothing at all when nobody has saved the dish. */
 .modal__fav-count {
-  margin: 0.15rem 0 0.7rem;
+  position: absolute;
+  top: 3.62rem;
+  inset-inline-start: auto;
+  inset-inline-end: 3.9rem;
+  z-index: 6;
+  width: 2.5rem;
   font-size: 0.78rem;
-  line-height: 1.5;
-  color: #a1a1aa;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(9, 9, 11, 1), 0 0 6px rgba(9, 9, 11, 0.95);
+  pointer-events: none;
 }
 
 .modal__fav-count[hidden] {
