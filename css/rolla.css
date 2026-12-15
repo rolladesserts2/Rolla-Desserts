@@ -2087,6 +2087,19 @@ select.input {
   direction: rtl;
 }
 
+/* Arabic reads right to left, so the forward control belongs on the left and
+   points left, exactly the way the photo strip and the dots travel. The arrow
+   always points the way the pictures move, in both languages. */
+[dir="rtl"] .special-arrows,
+[dir="rtl"] .modal__nav {
+  direction: rtl;
+}
+
+[dir="rtl"] .special-arrow svg,
+[dir="rtl"] .modal-nav-btn svg {
+  transform: scaleX(-1);
+}
+
 /* --------------------------------------------------------------------------
    Contact / ordering helpers (homepage)
    -------------------------------------------------------------------------- */
