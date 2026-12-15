@@ -364,8 +364,15 @@ export async function submitOrder(details) {
     updatedAt: serverTimestamp(),
   };
 
-  const orderNumber = await takeNextOrderNumber();
-  payload.orderNumber = orderNumber;
+  /* The number is bookkeeping: if the counter ever refuses, the order still has
+     to go through rather than block the shop. */
+  let orderNumber = null;
+  try {
+    orderNumber = await takeNextOrderNumber();
+    payload.orderNumber = orderNumber;
+  } catch (error) {
+    console.warn('order number unavailable', error);
+  }
 
   const ref = await addDoc(collection(db, 'orders'), payload);
   return { id: ref.id, reference, orderNumber };

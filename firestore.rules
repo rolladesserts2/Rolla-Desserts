@@ -162,8 +162,8 @@ service cloud.firestore {
         && data.reference is string
         && data.reference.size() > 0
         && data.reference.size() <= 40
-        && data.orderNumber is int
-        && data.orderNumber >= 1
+        && (!('orderNumber' in data)
+          || (data.orderNumber is int && data.orderNumber >= 1))
         && data.status == 'pending'
         && (data.userId == null || (signedIn() && data.userId == request.auth.uid))
         && validOrderCustomer(data.customer)
@@ -388,7 +388,11 @@ service cloud.firestore {
        exactly one, and never read it: the number it gets back comes from its own
        transaction. */
     match /counters/{counterId} {
-      allow read: if false;
+      /* The client takes the next number inside a transaction, and a transaction
+         has to read the document before it writes it, so the one counter has to
+         be readable by a signed-in customer. Listing stays closed. */
+      allow get: if signedIn() && counterId == 'orders';
+      allow list: if false;
       allow create: if signedIn()
         && counterId == 'orders'
         && request.resource.data.keys().hasOnly(['value'])
