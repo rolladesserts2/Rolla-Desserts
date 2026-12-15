@@ -52,5 +52,5 @@ test('the dialog draws the number under the heart, not a line under the price', 
   const css = readFileSync(new URL('../../css/rolla.css', import.meta.url), 'utf8');
   const block = css.slice(css.indexOf('.modal__fav-count {'), css.indexOf('}', css.indexOf('.modal__fav-count {')));
   assert.match(block, /position: absolute/);
-  assert.match(block, /top: 3\.62rem/);
+  assert.match(block, /top: 3\.68rem/);
 });
