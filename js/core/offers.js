@@ -73,6 +73,29 @@ export function isOfferActive(offer, now = new Date()) {
     && offer.endDate >= today;
 }
 
+/**
+ * The instant an offer stops being valid: the end of its last day, in Cairo
+ * time. null when the offer has no usable end date.
+ */
+export function offerEndsAt(offer) {
+  if (!offer || !DATE_PATTERN.test(String(offer.endDate || ''))) return null;
+  const ends = new Date(`${offer.endDate}T23:59:59+02:00`);
+  return Number.isNaN(ends.getTime()) ? null : ends;
+}
+
+/**
+ * The offer a countdown should follow: the active one that ends soonest. null
+ * when nothing is running, so the block hides instead of counting to nothing.
+ */
+export function countdownOffer(offers = [], now = new Date()) {
+  const running = (Array.isArray(offers) ? offers : [])
+    .filter((offer) => isOfferActive(offer, now))
+    .map((offer) => ({ offer, endsAt: offerEndsAt(offer) }))
+    .filter((entry) => entry.endsAt && entry.endsAt.getTime() > now.getTime())
+    .sort((a, b) => a.endsAt - b.endsAt);
+  return running.length ? running[0] : null;
+}
+
 export function offerDiscount(price, offer) {
   const amount = Number(price);
   const value = Number(offer?.discountValue);

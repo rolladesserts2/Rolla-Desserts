@@ -191,3 +191,18 @@ test('offers are registered as a working admin module and writes use the offers 
   assert.match(rules, /'offer\.disabled', 'offer\.deleted'\s*\]\s*&& hasPerm\('offers'\)/);
   assert.match(rules, /'offer\.created', 'offer\.edited', 'offer\.enabled'/);
 });
+
+test('the countdown follows a real running offer and hides when nothing runs', async () => {
+  const { countdownOffer, offerEndsAt } = await import('../../js/core/offers.js');
+  const now = new Date('2026-12-15T12:00:00+02:00');
+  const running = { id: 'a', enabled: true, startDate: '2026-12-15', endDate: '2026-12-15', title: { en: 'Today', ar: 'اليوم' } };
+  const later = { id: 'b', enabled: true, startDate: '2026-12-15', endDate: '2026-12-20', title: { en: 'Week', ar: 'الأسبوع' } };
+  const expired = { id: 'c', enabled: true, startDate: '2026-12-10', endDate: '2026-12-12', title: { en: 'Old', ar: 'قديم' } };
+  const disabled = { id: 'd', enabled: false, startDate: '2026-12-15', endDate: '2026-12-15', title: { en: 'Off', ar: 'مقفول' } };
+
+  assert.equal(countdownOffer([], now), null, 'nothing published means no block');
+  assert.equal(countdownOffer([expired, disabled], now), null, 'an expired or disabled offer never counts down');
+  assert.equal(countdownOffer([later, running], now).offer.id, 'a', 'the offer that ends soonest wins');
+  assert.equal(offerEndsAt(running).toISOString(), '2026-12-15T21:59:59.000Z', 'it ends at the end of its last day in Cairo');
+  assert.equal(offerEndsAt({ endDate: 'nope' }), null);
+});

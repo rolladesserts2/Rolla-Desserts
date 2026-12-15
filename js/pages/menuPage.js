@@ -37,6 +37,7 @@ const currency = lang === 'ar' ? 'ج.م' : 'EGP';
 
 const searchInput = document.getElementById('menuSearch');
 const sortSelect = document.getElementById('menuSort');
+const priceSelect = document.getElementById('menuPrice');
 const tabsWrap = document.getElementById('menuTabs');
 const bodyWrap = document.getElementById('menuBody');
 const modal = document.getElementById('dishModal');
@@ -68,6 +69,7 @@ let state = {
   modalDish: null,
   modalQty: 1,
   modalPhoto: 0,
+  priceRange: 'all',
   offers: [],
   bestsellers: [],
 };
@@ -218,11 +220,28 @@ function buildCategoryTabs() {
   });
 }
 
+/** Price bands for the menu filter, in EGP. */
+const PRICE_BANDS = {
+  all: () => true,
+  under50: (price) => price < 50,
+  from50to100: (price) => price >= 50 && price < 100,
+  from100to200: (price) => price >= 100 && price < 200,
+  over200: (price) => price >= 200,
+};
+
+function inPriceBand(dish) {
+  const band = PRICE_BANDS[state.priceRange] || PRICE_BANDS.all;
+  return band(Number(dish.price) || 0);
+}
+
 function renderGrid() {
-  const filtered = sortProducts(filterProducts({
-    category: state.category === 'all' ? undefined : state.category,
-    query: state.query,
-  }), state.sort);
+  const filtered = sortProducts(
+    filterProducts({
+      category: state.category === 'all' ? undefined : state.category,
+      query: state.query,
+    }).filter(inPriceBand),
+    state.sort,
+  );
 
   bodyWrap.innerHTML = '';
   const grid = document.createElement('div');
@@ -440,6 +459,10 @@ function init() {
 
   searchInput?.addEventListener('input', handleSearch);
   sortSelect?.addEventListener('change', handleSort);
+  priceSelect?.addEventListener('change', () => {
+    state.priceRange = priceSelect.value || 'all';
+    renderGrid();
+  });
 
   if (modalMedia) {
     enablePhotoSwipe(modalMedia, {

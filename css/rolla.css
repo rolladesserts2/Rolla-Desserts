@@ -3554,3 +3554,57 @@ body.nav-open {
     transform: none;
   }
 }
+
+/* The offer countdown. Hidden unless a real, running offer is published. */
+.offer-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid rgba(241, 12, 60, 0.35);
+  border-radius: 1.1rem;
+  background: linear-gradient(120deg, rgba(241, 12, 60, 0.16), rgba(255, 158, 44, 0.1));
+}
+
+.offer-countdown__title {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.offer-countdown__sub {
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--color-ink-muted);
+}
+
+.offer-countdown__timer {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.offer-countdown__timer span {
+  display: grid;
+  justify-items: center;
+  min-width: 3.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.8rem;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.offer-countdown__timer strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.offer-countdown__timer small {
+  font-size: 0.62rem;
+  color: var(--color-ink-muted);
+}

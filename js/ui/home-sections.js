@@ -16,6 +16,7 @@ import { onSnapshot, query, where } from 'https://www.gstatic.com/firebasejs/11.
 import { customerPhotosRef } from '../core/firestore.js';
 import { customerPhotoCardMarkup, customerPhotoCopy, escapeHtml } from '../core/customer-photos.js';
 import { normalizeBestsellers } from '../core/bestsellers.js';
+import { countdownOffer, offerEndsAt } from '../core/offers.js';
 import { loadBestsellers } from '../store/store-settings.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { renderDishCards } from './render.js';
@@ -32,6 +33,7 @@ export function initHomeSections() {
 
   let catalog = { dishes: [], categories: [], offers: [] };
   let bestsellers = [];
+  let countdownTimer = null;
 
   function paintBestsellers() {
     if (!bestsellerSection || !bestsellerGrid) return;
@@ -53,10 +55,54 @@ export function initHomeSections() {
     });
   }
 
+  function paintCountdown() {
+    const section = document.getElementById('offerCountdown');
+    if (!section) return;
+    const titleEl = section.querySelector('[data-offer-title]');
+    const subEl = section.querySelector('[data-offer-sub]');
+    const hoursEl = section.querySelector('[data-offer-hours]');
+    const minutesEl = section.querySelector('[data-offer-minutes]');
+    const secondsEl = section.querySelector('[data-offer-seconds]');
+
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+
+    const running = countdownOffer(catalog.offers || [], new Date());
+    if (!running) {
+      section.hidden = true;
+      return;
+    }
+
+    section.hidden = false;
+    if (titleEl) titleEl.textContent = running.offer.title?.[lang] || running.offer.title?.en || '';
+    if (subEl) subEl.textContent = lang === 'ar' ? 'العرض بيتنهي بعد' : 'The offer ends in';
+
+    const tick = () => {
+      const endsAt = offerEndsAt(running.offer);
+      const left = endsAt ? endsAt.getTime() - Date.now() : 0;
+      if (!endsAt || left <= 0) {
+        section.hidden = true;
+        if (countdownTimer) clearInterval(countdownTimer);
+        countdownTimer = null;
+        return;
+      }
+      const totalSeconds = Math.floor(left / 1000);
+      if (hoursEl) hoursEl.textContent = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      if (minutesEl) minutesEl.textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      if (secondsEl) secondsEl.textContent = String(totalSeconds % 60).padStart(2, '0');
+    };
+
+    tick();
+    countdownTimer = setInterval(tick, 1000);
+  }
+
   subscribePublicCatalog(
     (next) => {
       catalog = next;
       paintBestsellers();
+      paintCountdown();
     },
     () => {
       if (bestsellerSection) bestsellerSection.hidden = true;
