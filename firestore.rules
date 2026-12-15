@@ -364,6 +364,13 @@ service cloud.firestore {
       allow create: if validOrder(request.resource.data);
       allow get, list: if hasPerm('orders') || hasPerm('customers')
         || (signedIn() && resource.data.userId == request.auth.uid);
+      /* One-time bookkeeping: the owner may put a short number on an order that
+         was created before the numbers existed. Only that field, only once. */
+      allow update: if activeOwner()
+        && !('orderNumber' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['orderNumber'])
+        && request.resource.data.orderNumber is int
+        && request.resource.data.orderNumber >= 1;
       allow update: if hasPerm('orders')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'updatedBy', 'updatedAt', 'statusHistory'
