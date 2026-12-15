@@ -1574,19 +1574,21 @@
   align-items: flex-end;
   justify-content: center;
   background: rgba(0, 0, 0, 0.6);
+  padding: 12px;
 }
 .box-picker[hidden] {
   display: none;
 }
 .box-picker__panel {
-  width: 100%;
-  max-width: 560px;
+  width: min(560px, 100%);
+  margin: 0 auto;
   max-height: 80vh;
   overflow-y: auto;
   background: var(--surface, #14100f);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 18px 18px 0 0;
-  padding: 16px;
+  border-radius: 18px;
+  padding: 16px 16px 20px;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
 }
 .box-picker__head {
   display: flex;
