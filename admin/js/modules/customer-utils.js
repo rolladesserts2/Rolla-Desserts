@@ -96,24 +96,98 @@ export function buildCustomers(orders) {
   });
 }
 
-export function filterCustomers(customers, { search = '', filter = 'all', now = Date.now() } = {}) {
+/** The username a customer signs in with, stored or derived from the internal address. */
+export function accountUsername(account) {
+  const stored = String(account?.username || '').trim().toLowerCase();
+  if (stored) return stored;
+  const email = String(account?.email || '').trim().toLowerCase();
+  const local = email.includes('@') ? email.split('@')[0] : '';
+  return /^[a-z0-9][a-z0-9._-]{2,23}$/.test(local) ? local : '';
+}
+
+/**
+ * One row per registered account, with that account's orders joined in.
+ *
+ * The account is the source, so a person who signed up and never ordered is
+ * still a customer here. Orders are matched by the account id they carry, and
+ * failing that by the phone number on the account, which is how an order typed
+ * in by the shop from a phone call finds its way back to the account.
+ */
+export function buildCustomerRows(accounts, orders) {
+  const accountList = Array.isArray(accounts) ? accounts : [];
+  const orderList = Array.isArray(orders) ? orders : [];
+  const byUser = new Map();
+  const byPhone = new Map();
+  for (const order of orderList) {
+    const uid = String(order?.userId || order?.uid || '').trim();
+    if (uid) {
+      if (!byUser.has(uid)) byUser.set(uid, []);
+      byUser.get(uid).push(order);
+    }
+    const phone = normalizePhone(order?.customer?.phone);
+    if (phone) {
+      if (!byPhone.has(phone)) byPhone.set(phone, []);
+      byPhone.get(phone).push(order);
+    }
+  }
+
+  return accountList.map((account) => {
+    const uid = String(account?.id || account?.uid || '');
+    let matched = byUser.get(uid) || [];
+    if (!matched.length) {
+      const phone = normalizePhone(account?.phone);
+      if (phone && byPhone.has(phone)) matched = byPhone.get(phone);
+    }
+    const sorted = [...matched].sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+    const namedOrder = sorted.find((order) => String(order?.customer?.fullName || '').trim());
+    const phoneOrder = sorted.find((order) => String(order?.customer?.phone || '').trim());
+    const addressOrder = sorted.find((order) => addressOf(order));
+    const locationOrder = sorted.find((order) => normalizeLocation(order?.customer?.location));
+    const phoneValue = String(account?.phone || phoneOrder?.customer?.phone || '').trim();
+
+    return {
+      key: `account:${uid}`,
+      accountId: uid,
+      username: accountUsername(account),
+      name: String(account?.fullName || namedOrder?.customer?.fullName || '').trim(),
+      phone: phoneValue,
+      normalizedPhone: normalizePhone(phoneValue),
+      signupAt: account?.createdAt || null,
+      signupMillis: toMillis(account?.createdAt),
+      orders: sorted,
+      orderCount: sorted.length,
+      hasOrdered: sorted.length > 0,
+      totalSpent: sorted.reduce((sum, order) => sum + (isCancelled(order) ? 0 : orderTotal(order)), 0),
+      lastOrderAt: sorted[0]?.createdAt || null,
+      lastOrderMillis: toMillis(sorted[0]?.createdAt),
+      hasLocation: Boolean(locationOrder),
+      lastDeliveryAddress: addressOrder ? addressOf(addressOrder) : '',
+      lastLocation: locationOrder ? normalizeLocation(locationOrder.customer.location) : null,
+    };
+  });
+}
+
+export function filterCustomers(customers, { search = '', filter = 'all', view = 'all', now = Date.now() } = {}) {
   const needle = String(search).trim().toLocaleLowerCase();
   const startOfWeek = new Date(now);
   startOfWeek.setHours(0, 0, 0, 0);
   startOfWeek.setDate(startOfWeek.getDate() - ((startOfWeek.getDay() + 6) % 7));
 
   return customers.filter((customer) => {
+    if (view === 'ordering' && !customer.hasOrdered) return false;
     if (filter === 'new-week' && customer.lastOrderMillis < startOfWeek.getTime()) return false;
     if (filter === 'returning' && customer.orderCount < 2) return false;
     if (!needle) return true;
-    return [customer.name, customer.phone, customer.normalizedPhone].some((value) =>
+    return [customer.name, customer.username, customer.phone, customer.normalizedPhone].some((value) =>
       String(value || '').toLocaleLowerCase().includes(needle),
     );
   });
 }
 
 export function sortCustomers(customers, sort = 'last-order') {
-  const compareRecent = (a, b) => b.lastOrderMillis - a.lastOrderMillis;
+  /* An account with no orders sorts by the day it signed up, so the list is
+     never a jumble of zeros at the bottom. */
+  const compareRecent = (a, b) => (b.lastOrderMillis || b.signupMillis) - (a.lastOrderMillis || a.signupMillis);
   return [...customers].sort((a, b) => {
     if (sort === 'total-spent' && a.totalSpent !== b.totalSpent) {
       return b.totalSpent - a.totalSpent || compareRecent(a, b);

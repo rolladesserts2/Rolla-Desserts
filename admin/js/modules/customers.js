@@ -11,7 +11,7 @@ import { formatCurrency, formatDate, formatNumber, t } from '../i18n-admin.js';
 import { emptyState, errorState, esc, icon, openDialog, showToast } from '../components/ui.js';
 import { orderReference, statusId, ORDER_STATUSES } from './order-utils.js';
 import {
-  buildCustomers,
+  buildCustomerRows,
   customerOrderTotal,
   customerSummary,
   egyptPhoneNumber,
@@ -53,32 +53,47 @@ async function copyPhone(value) {
 
 export function mountCustomers(container, ctx = {}) {
   let orders = [];
+  let accounts = [];
   let customers = [];
+  let ordersLoaded = false;
+  let accountsLoaded = false;
+  let selectedView = 'all';
   let loading = true;
   let listenerError = null;
   let selectedFilter = 'all';
   let selectedSort = 'last-order';
   let search = typeof ctx.getQuery === 'function' ? String(ctx.getQuery() || '') : '';
   let unsubscribe = null;
+  let unsubscribeAccounts = null;
   let detailClose = null;
   let detailOverlay = null;
   let selectedCustomerKey = null;
   let destroyed = false;
 
+  function rebuild() {
+    customers = buildCustomerRows(accounts, orders);
+    loading = !(ordersLoaded && accountsLoaded);
+    render();
+  }
+
+  /* Two listeners, one page: the accounts are the customers, the orders are what
+     they bought. Neither is derived from the other. */
   function startListener() {
     unsubscribe?.();
+    unsubscribeAccounts?.();
     loading = true;
     listenerError = null;
+    ordersLoaded = false;
+    accountsLoaded = false;
     render();
     unsubscribe = onSnapshot(
       query(collection(db, 'orders'), orderBy('createdAt', 'desc')),
       (snapshot) => {
         if (destroyed) return;
         orders = snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
-        customers = buildCustomers(orders);
-        loading = false;
+        ordersLoaded = true;
         listenerError = null;
-        render();
+        rebuild();
       },
       (error) => {
         if (destroyed) return;
@@ -87,6 +102,39 @@ export function mountCustomers(container, ctx = {}) {
         render();
       },
     );
+    unsubscribeAccounts = onSnapshot(
+      collection(db, 'users'),
+      (snapshot) => {
+        if (destroyed) return;
+        accounts = snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+        accountsLoaded = true;
+        listenerError = null;
+        rebuild();
+      },
+      (error) => {
+        if (destroyed) return;
+        loading = false;
+        listenerError = error;
+        render();
+      },
+    );
+  }
+
+  function tabsMarkup() {
+    const views = [
+      ['all', 'admin.customersViewAll'],
+      ['ordering', 'admin.customersViewOrdering'],
+    ];
+    return `
+      <div class="admin-customers__tabs" role="tablist">
+        ${views
+          .map(
+            ([value, key]) => `<button class="admin-tab${selectedView === value ? ' is-active' : ''}"
+              type="button" role="tab" aria-selected="${selectedView === value ? 'true' : 'false'}"
+              data-customer-view="${value}">${esc(t(key))}</button>`,
+          )
+          .join('')}
+      </div>`;
   }
 
   function introMarkup() {
@@ -183,11 +231,19 @@ export function mountCustomers(container, ctx = {}) {
 
   function customerCard(customer) {
     const name = customer.name || t('admin.unknownCustomer');
+    const username = customer.username ? `@${customer.username}` : '';
+    const ordered = customer.hasOrdered
+      ? `${formatNumber(customer.orderCount)} ${t('admin.ordersCount')}`
+      : t('admin.customerNeverOrdered');
     return `
       <button class="admin-customer-card" type="button" data-customer-details="${esc(customer.key)}">
         <span class="admin-customer-card__identity">
           <strong>${esc(name)}</strong>
+          ${username ? `<span class="admin-customers__username" dir="ltr">${esc(username)}</span>` : ''}
           ${customer.phone ? `<span dir="auto">${esc(customer.phone)}</span>` : ''}
+          <span class="admin-customers__signup">${esc(t('admin.customerSignup'))} ${esc(
+            formatDate(customer.signupAt),
+          )} · ${esc(ordered)}</span>
         </span>
         <span class="admin-customer-card__orders">
           <strong>${esc(formatNumber(customer.orderCount))}</strong>
@@ -244,6 +300,14 @@ export function mountCustomers(container, ctx = {}) {
             <div><dt>${esc(t('admin.tableCustomer'))}</dt><dd>${esc(
               customer.name || t('admin.unknownCustomer'),
             )}</dd></div>
+            <div>
+              <dt>${esc(t('admin.customerUsername'))}</dt>
+              <dd dir="ltr">${esc(customer.username ? `@${customer.username}` : '—')}</dd>
+            </div>
+            <div>
+              <dt>${esc(t('admin.customerSignup'))}</dt>
+              <dd>${esc(formatDate(customer.signupAt))}</dd>
+            </div>
             <div>
               <dt>${esc(t('admin.customerPhone'))}</dt>
               <dd class="admin-customer-detail__phone" dir="auto">
@@ -350,16 +414,23 @@ export function mountCustomers(container, ctx = {}) {
   function render() {
     if (destroyed) return;
     const visibleCustomers = sortCustomers(
-      filterCustomers(customers, { search, filter: selectedFilter }),
+      filterCustomers(customers, { search, filter: selectedFilter, view: selectedView }),
       selectedSort,
     );
     container.innerHTML = `${introMarkup()}
+      ${tabsMarkup()}
       ${toolbarMarkup(visibleCustomers.length)}
       <section class="admin-section admin-customers__section">${listMarkup(visibleCustomers)}</section>`;
     renderDrawer();
   }
 
   container.addEventListener('click', (event) => {
+    const view = event.target.closest('[data-customer-view]');
+    if (view) {
+      selectedView = view.getAttribute('data-customer-view') === 'ordering' ? 'ordering' : 'all';
+      render();
+      return;
+    }
     const details = event.target.closest('[data-customer-details]');
     if (details) {
       openDetails(details.dataset.customerDetails);
@@ -380,6 +451,7 @@ export function mountCustomers(container, ctx = {}) {
     destroy() {
       destroyed = true;
       unsubscribe?.();
+      unsubscribeAccounts?.();
       detailClose?.();
     },
     setQuery(value) {
