@@ -703,7 +703,7 @@ async function placeOrder() {
   label.textContent = t('cart.loading');
 
   try {
-    const result = await submitOrder({ ...withCouponNote(details), lang });
+    const result = await submitOrder({ ...details, lang });
     lastOrder = result;
     rememberOrder(details, result);
     referenceEl.textContent = result.reference;
@@ -728,15 +728,6 @@ async function placeOrder() {
 }
 
 // Remember this order so the next one is one tap away.
-/** The coupon code goes into the order notes, the only free field the rules allow. */
-function withCouponNote(details) {
-  const code = appliedCouponCode();
-  if (!code) return details;
-  const note = lang === 'ar'
-    ? `كود الخصم: ${code} (بيتأكد من المحل)`
-    : `Coupon code: ${code} (confirmed by the shop)`;
-  return { ...details, notes: [details.notes, note].filter(Boolean).join(' · ') };
-}
 
 function rememberOrder(details, result) {
   try {
@@ -812,7 +803,7 @@ async function orderViaWhatsApp() {
   const popup = window.open('about:blank', '_blank');
 
   try {
-    const result = await submitOrder({ ...withCouponNote(details), lang, channel: 'whatsapp' });
+    const result = await submitOrder({ ...details, lang, channel: 'whatsapp' });
     lastOrder = result;
     rememberOrder(details, result);
 

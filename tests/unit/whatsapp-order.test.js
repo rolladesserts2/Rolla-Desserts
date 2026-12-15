@@ -109,8 +109,7 @@ test('an order without a signed-in customer is refused by the store', () => {
 
 test('the WhatsApp order is written with the same shape, marked as WhatsApp', () => {
   assert.match(cartStore, /channel: details\.channel === 'whatsapp' \? 'whatsapp' : 'website'/);
-  assert.match(cartPage, /submitOrder\(\{ \.\.\.withCouponNote\(details\), lang, channel: 'whatsapp' \}\)/);
-  assert.match(cartPage, /withCouponNote/);
+  assert.match(cartPage, /submitOrder\(\{ \.\.\.details, lang, channel: 'whatsapp' \}\)/);
   assert.match(cartPage, /whatsappOrderUrl\(/);
   assert.match(cartPage, /buildWhatsAppMessage\(\{ \.\.\.details, reference: result\.reference \}, lang\)/);
 });

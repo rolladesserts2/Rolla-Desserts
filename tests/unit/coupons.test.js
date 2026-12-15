@@ -103,20 +103,11 @@ test('the discount never exceeds the amount it is taken from', () => {
 
 const read = (file) => readFileSync(fileURLToPath(new URL(`../../${file}`, import.meta.url)), 'utf8');
 
-test('the cart has a coupon box and applies it through the cart store', () => {
-  const html = read('cart.html');
-  assert.match(html, /data-coupon-box hidden/, 'the coupon box starts hidden');
-  assert.match(html, /id="couponInput"/);
-  assert.match(html, /id="couponApplyBtn"/);
-  assert.match(html, /id="couponRemoveBtn"/);
-  const page = read('js/ui/cartPage.js');
-  assert.match(page, /await applyCoupon\(/);
-  assert.match(page, /loadCouponSettings\(\)\.then/);
-  assert.match(page, /box\.hidden = !code && !hasActiveCoupons\(\)/, 'the box follows live coupons');
-  const store = read('js/store/cart.js');
-  assert.match(store, /couponDiscountAmount\(pricing\.total, appliedCoupon\)/);
-  assert.match(store, /Math\.max\(0, Math\.round\(\(pricing\.total - couponDiscount\)/);
+test('the cart no longer offers a coupon box', () => {
+  const html = readFileSync(new URL('../../cart.html', import.meta.url), 'utf8');
+  assert.equal(/data-coupon-box|couponInput/.test(html), false);
 });
+
 
 test('coupons are managed inside the offers module and written to the public settings', () => {
   const offers = read('admin/js/modules/offers.js');

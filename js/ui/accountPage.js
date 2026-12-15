@@ -6,7 +6,6 @@ import { initI18n, t, getLang } from '../store/i18n.js';
 import { readOrderHistory, reorderLines } from '../core/customer-memory.js';
 import { addToCart } from '../store/cart.js';
 import { favourites } from '../core/favourites.js';
-import { inviteCodeFor } from '../core/invite-code.js';
 import { MAX_PHOTO_CHARS, normalizeAddresses } from '../core/user-profile.js';
 import { auth } from '../store/firebase.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
@@ -399,9 +398,6 @@ const photoImg = document.getElementById('profilePhoto');
 const photoFallback = document.getElementById('profilePhotoFallback');
 const photoRemove = document.getElementById('profilePhotoRemove');
 const photoMsg = document.getElementById('profilePhotoMsg');
-const inviteCodeEl = document.getElementById('inviteCode');
-const inviteCopy = document.getElementById('inviteCopy');
-const inviteMsg = document.getElementById('inviteMsg');
 const notificationsToggle = document.getElementById('notificationsToggle');
 const notificationsMsg = document.getElementById('notificationsMsg');
 
@@ -481,17 +477,7 @@ photoRemove?.addEventListener('click', async () => {
   }
 });
 
-inviteCopy?.addEventListener('click', async () => {
-  const code = inviteCodeEl?.textContent || '';
-  if (!code || code === '—') return;
-  try {
-    await navigator.clipboard.writeText(code);
-    inviteMsg.textContent = t('account.inviteCopied', lang);
-    inviteMsg.hidden = false;
-  } catch {
-    inviteMsg.hidden = true;
-  }
-});
+
 
 notificationsToggle?.addEventListener('change', async () => {
   if (!currentUid) return;
@@ -513,10 +499,8 @@ notificationsToggle?.addEventListener('change', async () => {
 watchAuth(async (user) => {
   if (!user) {
     paintPhoto('');
-    if (inviteCodeEl) inviteCodeEl.textContent = '—';
     return;
   }
-  if (inviteCodeEl) inviteCodeEl.textContent = inviteCodeFor(user.uid) || '—';
   try {
     const profile = await getUserProfile(user.uid);
     if (!profile) {
