@@ -3058,3 +3058,102 @@ body.home-page #featured .section-title {
   object-fit: contain !important;
   background: var(--color-surface-muted);
 }
+
+/* ---- phone header and drawer -------------------------------------------- */
+
+/* an empty cart shows no badge at all */
+.cart-badge[hidden],
+.store-cart-badge[hidden] {
+  display: none !important;
+}
+
+/* the three controls read as one set: same size, same thin outline */
+@media (max-width: 1023px) {
+  #siteHeader #navToggle,
+  #siteHeader .cart-pill,
+  #siteHeader .hero-wa {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--color-line) !important;
+    border-radius: 999px !important;
+    background: #fffdf9 !important;
+    color: var(--color-ink) !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #siteHeader .cart-pill span:not(.cart-badge) {
+    display: none;
+  }
+
+  #siteHeader .hero-wa {
+    background: #25d366 !important;
+    border-color: #25d366 !important;
+    color: #fff !important;
+  }
+}
+
+/* the tagline fits the phone width */
+body.home-page .site-header .brand-tagline {
+  white-space: normal !important;
+  max-width: 9rem;
+  line-height: 1.25;
+}
+
+/* the drawer: a full-height panel with every item spaced out */
+.mobile-nav {
+  top: 3.9rem !important;
+  height: calc(100dvh - 3.9rem) !important;
+  padding: 0.9rem 1.1rem 2rem !important;
+  background: #fffdf9 !important;
+  border-top: 1px solid var(--color-line) !important;
+}
+
+.mobile-nav__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.mobile-nav__close {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: #fffdf9;
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.mobile-nav .mobile-nav__list {
+  display: grid !important;
+  gap: 0.15rem;
+  margin-top: 0.4rem;
+}
+
+.mobile-nav .mobile-nav__list .nav-link {
+  display: block;
+  padding: 0.8rem 0.6rem;
+  border-radius: 0.7rem;
+  color: var(--color-ink) !important;
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mobile-nav .mobile-nav__list .nav-link + .nav-link {
+  border-top: 1px solid rgba(43, 33, 28, 0.06);
+}
+
+.mobile-nav .mobile-nav__list .nav-link.is-active {
+  background: rgba(200, 90, 50, 0.1) !important;
+  color: var(--color-ink) !important;
+}
