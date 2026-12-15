@@ -17,6 +17,9 @@ import {
   signOut as firebaseSignOut,
   onAuthStateChanged,
   updateProfile,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  deleteUser,
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js';
 
 import {
@@ -165,6 +168,25 @@ export async function getUserProfile(uid) {
   if (!uid) return null;
   const snap = await getDoc(doc(db, 'users', uid));
   return snap.exists() ? { id: snap.id, ...normalizeUserProfile(snap.data()) } : null;
+}
+
+/**
+ * Deleting a sign-in account needs a fresh login. This re-proves the password
+ * and then removes the account itself, so "delete my account" can mean it.
+ */
+export async function reauthenticateWithPassword(password) {
+  const user = auth.currentUser;
+  if (!user || !user.email) throw new Error('no-user');
+  const credential = EmailAuthProvider.credential(user.email, String(password || ''));
+  await reauthenticateWithCredential(user, credential);
+  await deleteUser(user);
+}
+
+/** Removes the sign-in account when the session is still fresh enough. */
+export async function deleteAuthUser() {
+  const user = auth.currentUser;
+  if (!user) throw new Error('no-user');
+  await deleteUser(user);
 }
 
 /** Removes the customer's own profile document. Orders keep their own copy. */

@@ -17,6 +17,8 @@ import {
   saveUserProfile,
   signOutUser,
   deleteUserProfile,
+  deleteAuthUser,
+  reauthenticateWithPassword,
   isOwner,
   formatOrderDate,
   orderTotal,
@@ -616,25 +618,66 @@ deleteCancelBtn?.addEventListener('click', () => {
   if (deleteStart) deleteStart.hidden = false;
 });
 
-deleteConfirmBtn?.addEventListener('click', async () => {
-  if (!currentUid) return;
-  deleteMsg.hidden = true;
+const deleteReauthBox = document.getElementById('deleteReauth');
+const deletePasswordInput = document.getElementById('deletePassword');
+const deletePasswordConfirm = document.getElementById('deletePasswordConfirm');
+const deletePartial = document.getElementById('deletePartial');
+
+function showDeleteMessage(el, key) {
+  if (!el) return;
+  el.textContent = t(key, lang);
+  el.hidden = false;
+}
+
+function needsFreshLogin(error) {
+  const code = String(error?.code || '');
+  return code.includes('requires-recent-login') || code.includes('reauthenticate');
+}
+
+/** Removes the sign-in account, then the profile, and says exactly what happened. */
+async function finishDeletion({ password = '' } = {}) {
+  if (deleteMsg) deleteMsg.hidden = true;
+  if (deletePartial) deletePartial.hidden = true;
   deleteConfirmBtn.disabled = true;
+  if (deletePasswordConfirm) deletePasswordConfirm.disabled = true;
+
+  // The profile first: once the sign-in account is gone this browser can no longer write.
   try {
     await deleteUserProfile(currentUid);
-    try {
-      const user = auth.currentUser;
-      if (user) await user.delete();
-    } catch {
-      /* The profile is gone either way; the sign-in itself may need a fresh login. */
-    }
-    await signOutUser();
-    window.location.href = 'index.html';
   } catch {
-    deleteMsg.textContent = t('account.deleteFailed', lang);
-    deleteMsg.hidden = false;
+    showDeleteMessage(deleteMsg, 'account.deleteFailed');
     deleteConfirmBtn.disabled = false;
+    if (deletePasswordConfirm) deletePasswordConfirm.disabled = false;
+    return;
   }
+
+  try {
+    if (password) await reauthenticateWithPassword(password);
+    else await deleteAuthUser();
+  } catch (error) {
+    if (needsFreshLogin(error) && !password) {
+      if (deleteReauthBox) deleteReauthBox.hidden = false;
+      deletePasswordInput?.focus();
+      deleteConfirmBtn.disabled = false;
+      return;
+    }
+    // The data is gone; the sign-in record is not. Say so, do not pretend.
+    showDeleteMessage(deletePartial, password ? 'account.deleteWrongPassword' : 'account.deleteProfileOnly');
+    deleteConfirmBtn.disabled = false;
+    if (deletePasswordConfirm) deletePasswordConfirm.disabled = false;
+    return;
+  }
+
+  await signOutUser();
+  window.location.href = 'index.html';
+}
+
+deleteConfirmBtn?.addEventListener('click', () => {
+  finishDeletion();
+});
+
+deletePasswordConfirm?.addEventListener('click', () => {
+  finishDeletion({ password: deletePasswordInput?.value || '' });
 });
 
 /* Addresses come with the profile. */

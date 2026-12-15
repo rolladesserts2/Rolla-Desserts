@@ -228,7 +228,20 @@
                     Keep my account
                   </button>
                 </div>
+                <div id="deleteReauth" hidden>
+                  <p class="store-card__sub" data-i18n="account.deleteReauthText">
+                    For your safety we need your password once more before removing the sign-in account.
+                  </p>
+                  <label class="field">
+                    <span data-i18n="account.deletePassword">Password</span>
+                    <input class="input" type="password" id="deletePassword" autocomplete="current-password" />
+                  </label>
+                  <button type="button" id="deletePasswordConfirm" class="btn btn-primary btn-sm mt-2" data-i18n="account.deletePasswordConfirm">
+                    Confirm and delete
+                  </button>
+                </div>
                 <p id="deleteMsg" class="store-error" role="alert" hidden></p>
+                <p id="deletePartial" class="store-error" role="alert" hidden></p>
               </div>
             </section>
 
