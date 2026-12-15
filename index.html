@@ -269,6 +269,24 @@
       <!-- ==================================================================
            Featured Products
            ================================================================== -->
+      <!-- ==================================================================
+           A word from the manager — written in the dashboard, hidden by the
+           owner's switch, updated live from storeSettings/site.
+           ================================================================== -->
+      <section id="managerMessage" class="relative border-t border-line/70 py-16 sm:py-20" hidden>
+        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <figure class="manager-note">
+            <span class="manager-note__mark" aria-hidden="true">&rdquo;</span>
+            <p class="manager-note__eyebrow" data-manager-note-eyebrow>A word from the manager</p>
+            <blockquote class="manager-note__text" data-manager-note-text></blockquote>
+            <figcaption class="manager-note__meta">
+              <span class="manager-note__author" data-manager-note-author></span>
+              <span class="manager-note__date" data-manager-note-date></span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section id="featured" class="relative border-t border-line/70 py-20 sm:py-24">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="reveal max-w-2xl">
@@ -313,6 +331,21 @@
             <h2 class="section-title font-display mt-4">Bestsellers</h2>
           </div>
           <div class="mt-8 dish-grid" id="bestsellerGrid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           The owner's poll — one question, a few options, one vote per signed-in
+           account, all set in the dashboard.
+           ================================================================== -->
+      <section id="ownerPoll" class="relative border-t border-line/70 py-16 sm:py-20" hidden>
+        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <div class="owner-poll">
+            <p class="owner-poll__eyebrow" data-owner-poll-eyebrow>Your opinion matters</p>
+            <h2 class="owner-poll__question" data-owner-poll-question></h2>
+            <div class="owner-poll__options" data-owner-poll-options aria-live="polite"></div>
+            <p class="owner-poll__note" data-owner-poll-note role="status" hidden></p>
+          </div>
         </div>
       </section>
 
@@ -689,6 +722,7 @@
     <script type="module" src="js/ui/chef-work.js"></script>
     <script type="module" src="js/ui/homepage-catalog.js"></script>
     <script type="module" src="js/ui/home-sections.js"></script>
+    <script type="module" src="js/ui/manager-notes.js"></script>
     <script type="module" src="js/ui/site-settings.js"></script>
     <script type="module" src="js/ui/experience.js"></script>
     <script type="module" src="js/ui/favourites-ui.js"></script>

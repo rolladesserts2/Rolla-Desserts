@@ -144,3 +144,109 @@
   grid-column: 1 / -1;
   margin: 0;
 }
+
+/* --------------------------------------------------------------------------
+   The manager's note and the owner's poll
+   -------------------------------------------------------------------------- */
+
+.admin-notes__field--wide {
+  grid-column: 1 / -1;
+}
+
+.admin-notes__textarea {
+  min-height: 6rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.admin-notes__hint {
+  margin: 0 0 0.75rem;
+  color: var(--a-muted);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.admin-notes__options {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.admin-notes__option {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  border: 1px solid var(--a-line);
+  border-radius: 0.6rem;
+  background: var(--a-bg-soft);
+}
+
+.admin-notes__remove {
+  min-height: 2.55rem;
+}
+
+.admin-notes__option-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-notes__tally {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.admin-notes__total {
+  margin: 0 0 0.35rem;
+  color: var(--a-muted);
+  font-size: 0.8rem;
+}
+
+.admin-notes__tally-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1.2fr) 3rem minmax(4rem, 2fr) 3rem;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+}
+
+.admin-notes__tally-label {
+  font-weight: 600;
+}
+
+.admin-notes__tally-count,
+.admin-notes__tally-pct {
+  text-align: end;
+  color: var(--a-muted);
+}
+
+.admin-notes__tally-bar {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  overflow: hidden;
+}
+
+.admin-notes__tally-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--a-gold), var(--a-red));
+}
+
+@media (max-width: 48rem) {
+  .admin-notes__option {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-notes__tally-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .admin-notes__tally-bar {
+    display: none;
+  }
+}

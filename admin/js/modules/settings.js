@@ -11,6 +11,7 @@ import { t } from '../i18n-admin.js';
 import { errorState, esc, icon, showToast } from '../components/ui.js';
 import { CACHE_VERSION_KEY, clearSiteCaches } from '../../../js/core/site-cache.js';
 import { writeAdminActivity } from './activity-log.js';
+import { mountManagerNotes } from './manager-notes.js';
 
 const SETTINGS_REF = doc(db, 'storeSettings', 'site');
 const LOCALE_FIELDS = [
@@ -113,7 +114,8 @@ function settingsMarkup(settings) {
         </button>
       </div>
     </form>
-    ${cacheSection()}`;
+    ${cacheSection()}
+    <div data-manager-notes></div>`;
 }
 
 /**
@@ -201,6 +203,7 @@ export function mountSettings(root, { user } = {}) {
   let loading = false;
   let destroyed = false;
   let form = null;
+  let notes = null;
   let changed = false;
   let feedbackKey = '';
   let feedbackCode = '';
@@ -233,6 +236,8 @@ export function mountSettings(root, { user } = {}) {
       form = root.querySelector('[data-settings-form]');
       bindForm();
       bindCache();
+      notes?.destroy?.();
+      notes = mountManagerNotes(root.querySelector('[data-manager-notes]'), { user });
     } catch (error) {
       if (!destroyed) renderError(error);
     } finally {
@@ -405,6 +410,7 @@ export function mountSettings(root, { user } = {}) {
     }
     const success = root.querySelector('[data-settings-success]');
     if (success && !success.hidden) success.textContent = t('admin.settingsPage.saved');
+    notes?.relabel?.();
   }
 
   function canLeave() {
@@ -425,6 +431,8 @@ export function mountSettings(root, { user } = {}) {
     relabel,
     destroy() {
       destroyed = true;
+      notes?.destroy?.();
+      notes = null;
       window.removeEventListener('beforeunload', beforeUnload);
     },
   };
