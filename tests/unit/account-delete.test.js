@@ -26,7 +26,12 @@ test('the delete flow asks for the password instead of pretending it finished', 
 
 test('the page never claims success when the sign-in account could not be removed', () => {
   const page = readFileSync(new URL('../../js/ui/accountPage.js', import.meta.url), 'utf8');
-  const partial = page.indexOf('account.deleteProfileOnly');
-  const redirect = page.indexOf("window.location.href = 'index.html'");
-  assert.ok(partial > 0 && redirect > partial, 'the honest message must come before any redirect');
+  const start = page.indexOf('async function finishDeletion');
+  const end = page.indexOf('deleteConfirmBtn?.addEventListener');
+  assert.ok(start > 0 && end > start, 'the deletion flow should be one function');
+  const flow = page.slice(start, end);
+  const partial = flow.indexOf('account.deleteProfileOnly');
+  const redirect = flow.indexOf("window.location.href = 'index.html'");
+  assert.ok(partial > 0, 'the honest message must exist in the flow');
+  assert.ok(redirect > partial, 'the honest message must come before any redirect');
 });
