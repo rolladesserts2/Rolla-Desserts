@@ -1220,3 +1220,54 @@ main > section:first-of-type h1,
     scrollbar-width: none;
   }
 }
+
+/* ---------- available-now: green badge, centred head, full-width search ---------- */
+
+#pageHero .max-w-2xl {
+  max-width: none !important;
+  text-align: center;
+  margin-inline: auto;
+}
+
+#pageHero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #edf5ea;
+  border: 1px solid rgba(63, 122, 55, 0.2);
+  color: #3f7a37;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+#pageHero h1,
+#pageHero p {
+  text-align: center;
+  margin-inline: auto;
+}
+
+#pageHero p {
+  max-width: 34rem !important;
+}
+
+#availableSearch {
+  max-width: none !important;
+}
+
+#availableSearch,
+#availableSort {
+  border-radius: 14px;
+}
+
+/* the hero's WhatsApp card becomes a quiet cream row */
+.hero-grid-inner .rounded-2xl.border {
+  background: #fffdf9 !important;
+  border-color: rgba(43, 33, 28, 0.08) !important;
+  color: var(--color-ink) !important;
+}
+
+.hero-grid-inner .rounded-2xl.border a {
+  color: #a8542f !important;
+}
