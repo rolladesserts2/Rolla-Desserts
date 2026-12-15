@@ -2399,3 +2399,35 @@ header.site-header {
 .cart-summary__row--total strong {
   color: var(--color-accent) !important;
 }
+
+/* ==========================================================================
+   Saved orders on the account page
+   --------------------------------------------------------------------------
+   The shared sheet gives each saved order a near-black card while the cream
+   theme paints the text inside it dark ink, so the order reference and the
+   dishes were dark on black. The cards become light like every other card.
+   ========================================================================== */
+.order-card {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+}
+
+.order-card__ref {
+  color: var(--color-ink) !important;
+}
+
+.order-card__date {
+  color: var(--color-ink-subtle) !important;
+}
+
+.order-card__items {
+  color: var(--color-ink-muted) !important;
+}
+
+.order-card__foot {
+  border-top-color: var(--color-line) !important;
+}
+
+.order-card__total {
+  color: var(--color-accent) !important;
+}
