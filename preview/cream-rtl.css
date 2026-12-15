@@ -1498,3 +1498,27 @@ html body.is-past-hero {
   border-color: var(--color-primary) !important;
   color: #ffffff !important;
 }
+
+/* the category strip sits on the white page, not a dark bar */
+.menu-tabs-wrap,
+.menu-tabs {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.menu-tabs > * {
+  color: #1b4965 !important;
+}
+
+.menu-tabs > * * {
+  color: inherit !important;
+  fill: currentColor;
+}
+
+.menu-tabs [aria-selected="true"],
+.menu-tabs [aria-selected="true"] *,
+.menu-tabs .is-active,
+.menu-tabs .is-active * {
+  color: #ffffff !important;
+}
