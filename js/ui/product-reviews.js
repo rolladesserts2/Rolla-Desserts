@@ -1,9 +1,10 @@
 /**
  * ROLLA DESSERTS — the review form and the review list under a product.
  *
- * The customer picks stars, may leave a name and a few words, and may attach
- * one photo. The photo is shrunk in the browser and stored inside the review
- * document as a compressed JPEG, so no Firebase Storage and no billing.
+ * The customer picks stars and may leave a name and a few words. Photos are
+ * not part of this dialog: the compression helper below is kept for the
+ * customer-photos tab that will take them, and the rules already accept an
+ * `image` field when that lands.
  *
  * A review is written already approved, so it shows on the product page as
  * soon as it is sent. The owner can delete a junk one from the dashboard.
@@ -129,18 +130,6 @@ function formMarkup(copy) {
         <textarea class="product-review-form__input product-review-form__text" name="text" rows="2" maxlength="600" placeholder="${escapeHtml(
           copy.textPlaceholder,
         )}"></textarea>
-        <div class="product-review-form__photo">
-          <input type="file" accept="image/*" data-review-photo-input hidden />
-          <button type="button" class="product-review-form__photo-btn" data-review-photo-pick>📷 ${escapeHtml(
-            copy.photoLabel,
-          )}</button>
-          <div class="product-review-form__preview" data-review-preview hidden>
-            <img alt="" data-review-preview-img />
-            <button type="button" class="product-review-form__photo-btn product-review-form__photo-btn--ghost" data-review-photo-remove>${escapeHtml(
-              copy.photoRemove,
-            )}</button>
-          </div>
-        </div>
         <button type="submit" class="btn btn-primary product-review-form__submit" data-review-submit>${escapeHtml(
           copy.submit,
         )}</button>
@@ -170,19 +159,12 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
   const starButtons = Array.from(container.querySelectorAll('[data-star]'));
   const nameInput = form.querySelector('[name="name"]');
   const textInput = form.querySelector('[name="text"]');
-  const photoInput = container.querySelector('[data-review-photo-input]');
-  const photoPick = container.querySelector('[data-review-photo-pick]');
-  const photoRemove = container.querySelector('[data-review-photo-remove]');
-  const preview = container.querySelector('[data-review-preview]');
-  const previewImg = container.querySelector('[data-review-preview-img]');
   const submitButton = container.querySelector('[data-review-submit]');
   const feedback = container.querySelector('[data-review-feedback]');
 
   let currentId = '';
   let unsubscribe = null;
   let rating = 0;
-  let photoFile = null;
-  let previewUrl = '';
 
   function paintStars() {
     starButtons.forEach((button) => {
@@ -193,23 +175,10 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
     });
   }
 
-  function clearPhoto() {
-    photoFile = null;
-    photoInput.value = '';
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-      previewUrl = '';
-    }
-    previewImg.removeAttribute('src');
-    preview.hidden = true;
-    photoPick.hidden = false;
-  }
-
   function resetForm() {
     rating = 0;
     paintStars();
     form.reset();
-    clearPhoto();
     hideMessage(feedback);
     submitButton.disabled = false;
     submitButton.textContent = copy.submit;
@@ -223,24 +192,6 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
     hideMessage(feedback);
   });
 
-  photoPick.addEventListener('click', () => photoInput.click());
-
-  photoInput.addEventListener('change', () => {
-    const file = photoInput.files && photoInput.files[0];
-    if (!file) return;
-    photoFile = file;
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = URL.createObjectURL(file);
-    previewImg.src = previewUrl;
-    preview.hidden = false;
-    photoPick.hidden = true;
-  });
-
-  photoRemove.addEventListener('click', () => {
-    photoInput.value = '';
-    clearPhoto();
-  });
-
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!rating) {
@@ -251,20 +202,12 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
     submitButton.disabled = true;
     hideMessage(feedback);
     try {
-      let image = '';
-      if (photoFile) {
-        submitButton.textContent = copy.compressing;
-        image = await compressReviewPhoto(photoFile);
-        submitButton.textContent = copy.sending;
-      } else {
-        submitButton.textContent = copy.sending;
-      }
+      submitButton.textContent = copy.sending;
       const review = normalizeProductReview({
         productId: currentId,
         rating,
         name: nameInput.value,
         text: textInput.value,
-        image,
       });
       await addDoc(reviewsRef, {
         ...review,
@@ -275,8 +218,7 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
       showMessage(feedback, copy.success, 'success');
     } catch (error) {
       console.error('Product review submission failed', error);
-      const photoProblem = error && (error.message === 'photo-too-large' || error.message === 'photo-unreadable');
-      showMessage(feedback, photoProblem ? copy.photoError : copy.error, 'error');
+      showMessage(feedback, copy.error, 'error');
       submitButton.disabled = false;
       submitButton.textContent = copy.submit;
     }
@@ -336,10 +278,6 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
   function hide() {
     stopWatching();
     currentId = '';
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-      previewUrl = '';
-    }
   }
 
   return { show, hide, destroy: hide };
