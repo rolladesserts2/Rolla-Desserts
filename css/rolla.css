@@ -3690,7 +3690,7 @@ body.nav-open {
 }
 
 #pageHero {
-  padding-block: clamp(2.5rem, 3.5vw, 3.5rem) clamp(1.1rem, 1.8vw, 1.6rem);
+  padding-block: clamp(2.5rem, 3.5vw, 3.5rem) 0.75rem;
 }
 
 .hero-grid-inner {
