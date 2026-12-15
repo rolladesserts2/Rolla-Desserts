@@ -1,17 +1,16 @@
 <!doctype html>
 <html lang="ar" dir="rtl" class="dark scroll-smooth">
   <head>
-    <script>try{localStorage.setItem("rolla.locale","ar");localStorage.setItem("rolla.lang","ar");}catch(e){}</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" href="../assets/brand/favicon.ico" />
     <link rel="icon" href="../assets/brand/favicon-32x32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="../assets/brand/favicon-16x16.png" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png" sizes="180x180" />
     <link rel="icon" href="../assets/brand/android-chrome-192x192.png" sizes="192x192" type="image/png" />
     <link rel="icon" href="../assets/brand/android-chrome-512x512.png" sizes="512x512" type="image/png" />
-    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#09090B" />
     <title data-i18n="meta.account.title">My Account — ROLLA DESSERTS</title>
     <meta name="description" data-i18n-content="meta.account.description" content="Manage your account details and orders." />
@@ -24,13 +23,14 @@
     <link rel="stylesheet" href="../css/tailwind.css" />
     <link rel="stylesheet" href="../css/rolla.css" />
     <link rel="stylesheet" href="../css/store.css" />
-      <link rel="stylesheet" href="cream-rtl.css?v=theme5" />
-  </head>
+  <script>try{localStorage.setItem("rolla.locale","ar");localStorage.setItem("rolla.lang","ar");}catch(e){}</script>
+    <link rel="stylesheet" href="cream-rtl.css?v=theme6" />
+</head>
 
   <body class="store-body account-page font-sans text-zinc-50 antialiased">
     <div class="store-shell">
       <header class="store-topbar">
-        <a href="../index.html" class="store-brand" aria-label="Rolla Desserts home">
+        <a href="index.html" class="store-brand" aria-label="Rolla Desserts home">
           <img class="store-brand__mark" src="../assets/brand/rolla-logo.jpg" alt="" aria-hidden="true" />
           <span>
             <span class="store-brand__name">Rolla</span>
@@ -45,11 +45,11 @@
           <span aria-hidden="true">☰</span>
         </button>
         <nav class="store-nav" id="storeNav" aria-label="Primary">
-          <a href="../index.html" data-i18n="common.home">Home</a>
-          <a href="../menu.html" data-i18n="common.menu">Menu</a>
-          <a href="../cart.html" data-i18n="common.cart">Cart</a>
-          <a href="../account.html" class="is-active" data-i18n="common.account">Account</a>
-          <a id="ownerNavLink" href="../admin/index.html" hidden data-i18n="common.dashboard"
+          <a href="index.html" data-i18n="common.home">Home</a>
+          <a href="menu.html" data-i18n="common.menu">Menu</a>
+          <a href="cart.html" data-i18n="common.cart">Cart</a>
+          <a href="account.html" class="is-active" data-i18n="common.account">Account</a>
+          <a id="ownerNavLink" href="admin/index.html" hidden data-i18n="common.dashboard"
             >Dashboard</a
           >
           <button type="button" data-lang-toggle data-lang-label>العربية</button>
@@ -64,10 +64,10 @@
             Sign in with your username to see your orders and saved details.
           </p>
           <div class="store-actions mt-4">
-            <a href="../sign-in.html" class="btn btn-primary btn-sm" data-i18n="common.signIn"
+            <a href="sign-in.html" class="btn btn-primary btn-sm" data-i18n="common.signIn"
               >Sign In</a
             >
-            <a href="../sign-up.html" class="btn btn-ghost btn-sm" data-i18n="auth.createAccount"
+            <a href="sign-up.html" class="btn btn-ghost btn-sm" data-i18n="auth.createAccount"
               >Create an account</a
             >
           </div>
@@ -259,7 +259,7 @@
                 <p class="mt-1" data-i18n="account.noOrdersText">
                   The first order you place from this browser will show up here with its items and total.
                 </p>
-                <a href="../index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
+                <a href="index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
                   Browse the menu
                 </a>
               </div>
@@ -287,7 +287,7 @@
                 <p class="mt-1" data-i18n="account.noFavouritesText">
                   Tap the heart on any dish and it will wait for you here.
                 </p>
-                <a href="../index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
+                <a href="index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
                   Browse the menu
                 </a>
               </div>
@@ -303,6 +303,6 @@
     <script type="module" src="../js/ui/experience.js"></script>
     <script type="module" src="../js/ui/favourites-ui.js"></script>
       <script type="module" src="../js/ui/site-settings.js"></script>
-    <script src="cream-hero.js?v=theme5" defer></script>
-  </body>
+  <script src="cream-hero.js?v=theme6" defer></script>
+</body>
 </html>

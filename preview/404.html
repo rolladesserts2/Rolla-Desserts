@@ -1,17 +1,16 @@
 <!doctype html>
 <html lang="ar" dir="rtl" class="dark scroll-smooth">
   <head>
-    <script>try{localStorage.setItem("rolla.locale","ar");localStorage.setItem("rolla.lang","ar");}catch(e){}</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" href="../assets/brand/favicon.ico" />
     <link rel="icon" href="../assets/brand/favicon-32x32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="../assets/brand/favicon-16x16.png" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png" sizes="180x180" />
     <link rel="icon" href="../assets/brand/android-chrome-192x192.png" sizes="192x192" type="image/png" />
     <link rel="icon" href="../assets/brand/android-chrome-512x512.png" sizes="512x512" type="image/png" />
-    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#09090B" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -28,8 +27,9 @@
     />
     <link rel="stylesheet" href="../css/tailwind.css" />
     <link rel="stylesheet" href="../css/rolla.css" />
-      <link rel="stylesheet" href="cream-rtl.css?v=theme5" />
-  </head>
+  <script>try{localStorage.setItem("rolla.locale","ar");localStorage.setItem("rolla.lang","ar");}catch(e){}</script>
+    <link rel="stylesheet" href="cream-rtl.css?v=theme6" />
+</head>
 
   <body class="bg-ink font-sans text-zinc-50 antialiased">
     <!-- ====================================================================
@@ -40,7 +40,7 @@
       class="site-header fixed inset-x-0 top-0 z-50 border-b border-line/60 backdrop-blur-xl"
     >
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-        <a href="../ar.html" class="flex shrink-0 items-center gap-2.5" aria-label="رولا ديزرتس — الرئيسية">
+        <a href="ar.html" class="flex shrink-0 items-center gap-2.5" aria-label="رولا ديزرتس — الرئيسية">
           <img
             class="h-9 w-9 rounded-xl object-cover shadow-[0_10px_24px_-12px_rgba(225,29,72,.9)]"
             src="../assets/brand/rolla-logo.jpg"
@@ -56,23 +56,23 @@
         </a>
 
         <nav class="hidden items-center gap-0.5 lg:flex" aria-label="التنقل الرئيسي">
-          <a href="../ar.html" class="nav-link">الرئيسية</a>
-          <a href="../menu-ar.html" class="nav-link">القائمة</a>
-          <a href="../available-ar.html" class="nav-link">متاح الآن</a>
-          <a href="../ar.html#order" class="nav-link">تواصل</a>
-          <a href="../account.html" class="nav-link">حسابي</a>
+          <a href="ar.html" class="nav-link">الرئيسية</a>
+          <a href="menu-ar.html" class="nav-link">القائمة</a>
+          <a href="available-ar.html" class="nav-link">متاح الآن</a>
+          <a href="ar.html#order" class="nav-link">تواصل</a>
+          <a href="account.html" class="nav-link">حسابي</a>
         </nav>
 
         <div class="flex items-center gap-2">
           <a
-            href="../index.html?lang=en"
+            href="index.html?lang=en"
             class="lang-pill"
             hreflang="en"
             lang="en"
             aria-label="Switch to English"
             >English</a
           >
-          <a href="../cart.html" class="cart-pill" aria-label="السلة">
+          <a href="cart.html" class="cart-pill" aria-label="السلة">
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M6 6h15l-1.5 9h-12z" stroke-linecap="round" stroke-linejoin="round" />
               <path d="M6 6 5 3H2" stroke-linecap="round" stroke-linejoin="round" />
@@ -81,7 +81,7 @@
             </svg>
             <span class="hidden sm:inline">السلة</span>
           </a>
-          <a href="../cart.html" class="btn btn-primary btn-sm hidden md:inline-flex">اطلب الآن</a>
+          <a href="cart.html" class="btn btn-primary btn-sm hidden md:inline-flex">اطلب الآن</a>
           <button
             id="navToggle"
             type="button"
@@ -99,16 +99,16 @@
 
       <div id="mobileNav" class="hidden border-t border-line bg-ink/95 px-4 pb-5 pt-4 lg:hidden">
         <nav class="flex flex-col gap-1" aria-label="قائمة الجوال">
-          <a href="../ar.html" class="nav-link">الرئيسية</a>
-          <a href="../menu-ar.html" class="nav-link">القائمة</a>
-          <a href="../available-ar.html" class="nav-link">متاح الآن</a>
-          <a href="../ar.html#order" class="nav-link">تواصل</a>
-          <a href="../cart.html" class="nav-link">السلة</a>
-          <a href="../account.html" class="nav-link">حسابي</a>
+          <a href="ar.html" class="nav-link">الرئيسية</a>
+          <a href="menu-ar.html" class="nav-link">القائمة</a>
+          <a href="available-ar.html" class="nav-link">متاح الآن</a>
+          <a href="ar.html#order" class="nav-link">تواصل</a>
+          <a href="cart.html" class="nav-link">السلة</a>
+          <a href="account.html" class="nav-link">حسابي</a>
         </nav>
         <div class="mt-4 grid grid-cols-2 gap-2">
-          <a href="../cart.html" class="btn btn-primary btn-sm">اطلب الآن</a>
-          <a href="../index.html?lang=en" class="btn btn-ghost btn-sm" hreflang="en" lang="en">English</a>
+          <a href="cart.html" class="btn btn-primary btn-sm">اطلب الآن</a>
+          <a href="index.html?lang=en" class="btn btn-ghost btn-sm" hreflang="en" lang="en">English</a>
         </div>
       </div>
     </header>
@@ -124,8 +124,8 @@
             تكلمنا على واتساب ونساعدك توصل للي بتدور عليه.
           </p>
           <div class="error-page__actions">
-            <a href="../ar.html" class="btn btn-primary">العودة للرئيسية</a>
-            <a href="../menu-ar.html" class="btn btn-ghost">القائمة</a>
+            <a href="ar.html" class="btn btn-primary">العودة للرئيسية</a>
+            <a href="menu-ar.html" class="btn btn-ghost">القائمة</a>
             <a
               href="https://wa.me/201286273755"
               target="_blank"
@@ -156,6 +156,6 @@
     </footer>
 
     <script type="module" src="../js/ui/public-header.js"></script>
-      <script src="cream-hero.js?v=theme5" defer></script>
-  </body>
+    <script src="cream-hero.js?v=theme6" defer></script>
+</body>
 </html>

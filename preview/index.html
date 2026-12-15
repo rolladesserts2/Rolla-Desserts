@@ -3,16 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script>try{localStorage.setItem("rolla.locale","ar");localStorage.setItem("rolla.lang","ar");}catch(e){}</script>
     <script src="../js/core/public-locale.js"></script>
-    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" href="../assets/brand/favicon.ico" />
     <link rel="icon" href="../assets/brand/favicon-32x32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="../assets/brand/favicon-16x16.png" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png" sizes="180x180" />
     <link rel="icon" href="../assets/brand/android-chrome-192x192.png" sizes="192x192" type="image/png" />
     <link rel="icon" href="../assets/brand/android-chrome-512x512.png" sizes="512x512" type="image/png" />
-    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#09090B" />
     <title>ROLLA DESSERTS | Crafted Cravings</title>
     <meta
@@ -56,8 +55,9 @@
     />
     <link rel="stylesheet" href="../css/tailwind.css" />
     <link rel="stylesheet" href="../css/rolla.css" />
-      <link rel="stylesheet" href="cream-rtl.css?v=theme5" />
-  </head>
+  <script>try{localStorage.setItem("rolla.locale","ar");localStorage.setItem("rolla.lang","ar");}catch(e){}</script>
+    <link rel="stylesheet" href="cream-rtl.css?v=theme6" />
+</head>
 
   <body class="bg-ink font-sans text-zinc-50 antialiased">
     <div class="pointer-light" aria-hidden="true"></div>
@@ -100,7 +100,7 @@
       class="site-header fixed inset-x-0 top-0 z-50 border-b border-line/60 backdrop-blur-xl"
     >
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-        <a href="../index.html" class="flex shrink-0 items-center gap-2.5" aria-label="Rolla Desserts home">
+        <a href="index.html" class="flex shrink-0 items-center gap-2.5" aria-label="Rolla Desserts home">
           <img
             class="h-9 w-9 rounded-xl object-cover shadow-[0_10px_24px_-12px_rgba(225,29,72,.9)]"
             src="../assets/brand/rolla-logo.jpg"
@@ -116,20 +116,20 @@
         </a>
 
         <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
-          <a href="../index.html" class="nav-link is-active" data-nav-link>Home</a>
-          <a href="../menu.html" class="nav-link" data-nav-link>Menu</a>
+          <a href="index.html" class="nav-link is-active" data-nav-link>Home</a>
+          <a href="menu.html" class="nav-link" data-nav-link>Menu</a>
           <a href="#chefs-work" class="nav-link" data-nav-link>Chef's Work</a>
-          <a href="../available.html" class="nav-link" data-nav-link>Available Now</a>
-          <a href="../photos.html" class="nav-link">Customer Photos</a>
-          <a href="../box.html" class="nav-link" data-nav-link>Build your box</a>
-          <a href="../custom.html" class="nav-link" data-nav-link>Custom request</a>
-          <a href="../index.html#order" class="nav-link" data-nav-link>Contact</a>
-          <a href="../account.html" class="nav-link">Account</a>
-          <a href="../admin/index.html" class="nav-link" data-owner-dashboard hidden>Dashboard</a>
+          <a href="available.html" class="nav-link" data-nav-link>Available Now</a>
+          <a href="photos.html" class="nav-link">Customer Photos</a>
+          <a href="box.html" class="nav-link" data-nav-link>Build your box</a>
+          <a href="custom.html" class="nav-link" data-nav-link>Custom request</a>
+          <a href="index.html#order" class="nav-link" data-nav-link>Contact</a>
+          <a href="account.html" class="nav-link">Account</a>
+          <a href="admin/index.html" class="nav-link" data-owner-dashboard hidden>Dashboard</a>
         </nav>
 
         <div class="flex items-center gap-2">
-          <a href="../ar.html" class="lang-pill" hreflang="ar" lang="ar" aria-label="Switch to Arabic"
+          <a href="ar.html" class="lang-pill" hreflang="ar" lang="ar" aria-label="Switch to Arabic"
             >العربية</a
           >
           <button id="cartPill" type="button" class="cart-pill" aria-label="Open cart">
@@ -142,7 +142,7 @@
             <span class="hidden sm:inline">Cart</span>
             <span id="cartBadge" class="cart-badge">0</span>
           </button>
-          <a href="../cart.html" class="btn btn-primary btn-sm hidden md:inline-flex">Order Now</a>
+          <a href="cart.html" class="btn btn-primary btn-sm hidden md:inline-flex">Order Now</a>
           <button
             id="navToggle"
             type="button"
@@ -164,21 +164,21 @@
           <button type="button" class="mobile-nav__close" data-nav-close aria-label="Close menu">✕</button>
         </div>
         <nav class="mobile-nav__list" aria-label="Mobile">
-          <a href="../index.html" class="nav-link is-active">Home</a>
-          <a href="../menu.html" class="nav-link">Menu</a>
+          <a href="index.html" class="nav-link is-active">Home</a>
+          <a href="menu.html" class="nav-link">Menu</a>
           <a href="#chefs-work" class="nav-link">Chef's Work</a>
-          <a href="../available.html" class="nav-link">Available Now</a>
-          <a href="../photos.html" class="nav-link">Customer Photos</a>
-          <a href="../box.html" class="nav-link">Build your box</a>
-          <a href="../custom.html" class="nav-link" data-nav-link>Custom request</a>
-          <a href="../index.html#order" class="nav-link">Contact</a>
-          <a href="../cart.html" class="nav-link">Cart</a>
-          <a href="../account.html" class="nav-link">Account</a>
-          <a href="../admin/index.html" class="nav-link" data-owner-dashboard hidden>Dashboard</a>
+          <a href="available.html" class="nav-link">Available Now</a>
+          <a href="photos.html" class="nav-link">Customer Photos</a>
+          <a href="box.html" class="nav-link">Build your box</a>
+          <a href="custom.html" class="nav-link" data-nav-link>Custom request</a>
+          <a href="index.html#order" class="nav-link">Contact</a>
+          <a href="cart.html" class="nav-link">Cart</a>
+          <a href="account.html" class="nav-link">Account</a>
+          <a href="admin/index.html" class="nav-link" data-owner-dashboard hidden>Dashboard</a>
         </nav>
         <div class="mobile-nav__actions">
-          <a href="../cart.html" class="btn btn-primary btn-sm">Order Now</a>
-          <a href="../ar.html" class="btn btn-ghost btn-sm" hreflang="ar" lang="ar">العربية</a>
+          <a href="cart.html" class="btn btn-primary btn-sm">Order Now</a>
+          <a href="ar.html" class="btn btn-ghost btn-sm" hreflang="ar" lang="ar">العربية</a>
         </div>
       </div>
     </header>
@@ -201,13 +201,13 @@
                 Because Every Celebration Deserves Something Sweet
               </p>
               <div class="reveal mt-7 flex flex-wrap items-center gap-3" style="--d: 220ms">
-                <a href="../menu.html" class="btn btn-primary">
+                <a href="menu.html" class="btn btn-primary">
                   Explore the Menu
                   <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </a>
-                <a href="../cart.html" class="btn btn-ghost">Order Now</a>
+                <a href="cart.html" class="btn btn-ghost">Order Now</a>
               </div>
               <p class="hero-lead-line reveal mt-6" style="--d: 240ms">
                 <span aria-hidden="true">🕘</span> Orders are placed a day ahead - pick your day in the cart
@@ -298,7 +298,7 @@
           <div class="mt-8 dish-grid" id="featuredGrid" aria-live="polite"></div>
 
           <div class="mt-8 text-center reveal">
-            <a href="../menu.html" class="btn btn-ghost">
+            <a href="menu.html" class="btn btn-ghost">
               View Full Menu
               <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
@@ -358,7 +358,7 @@
           </div>
           <div class="customer-photo-grid mt-8" id="homeCustomerPhotos" aria-live="polite"></div>
           <div class="mt-8 text-center">
-            <a href="../photos.html" class="btn btn-ghost">See all customer photos</a>
+            <a href="photos.html" class="btn btn-ghost">See all customer photos</a>
           </div>
         </div>
       </section>
@@ -424,7 +424,7 @@
                 </li>
               </ol>
 
-              <a href="../cart.html" class="btn btn-primary mt-6 w-full">Open your cart</a>
+              <a href="cart.html" class="btn btn-primary mt-6 w-full">Open your cart</a>
               <p class="form-note">
                 No online payment is taken on this site. Payment is arranged with our team.
               </p>
@@ -535,7 +535,7 @@
       <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <a href="../index.html" class="flex items-center gap-2.5" aria-label="Rolla Desserts home">
+            <a href="index.html" class="flex items-center gap-2.5" aria-label="Rolla Desserts home">
               <span
                 class="grid h-10 w-10 place-items-center overflow-hidden rounded-xl bg-white p-1.5"
               >
@@ -593,13 +593,13 @@
               Explore
             </h2>
             <ul class="mt-4 space-y-2.5">
-              <li><a class="footer-link" href="../index.html">Home</a></li>
-              <li><a class="footer-link" href="../menu.html">Menu</a></li>
-              <li><a class="footer-link" href="../available.html">Available Now</a></li>
-              <li><a class="footer-link" href="../photos.html">Customer Photos</a></li>
-              <li><a class="footer-link" href="../cart.html">Cart</a></li>
-              <li><a class="footer-link" href="../account.html">Account</a></li>
-              <li><a class="footer-link" href="../index.html#order">Contact</a></li>
+              <li><a class="footer-link" href="index.html">Home</a></li>
+              <li><a class="footer-link" href="menu.html">Menu</a></li>
+              <li><a class="footer-link" href="available.html">Available Now</a></li>
+              <li><a class="footer-link" href="photos.html">Customer Photos</a></li>
+              <li><a class="footer-link" href="cart.html">Cart</a></li>
+              <li><a class="footer-link" href="account.html">Account</a></li>
+              <li><a class="footer-link" href="index.html#order">Contact</a></li>
             </ul>
           </div>
 
@@ -653,10 +653,10 @@
         >
           <p>© <span id="year">2026</span> Rolla Desserts. All rights reserved.</p>
           <div class="flex items-center gap-5">
-            <a class="footer-link" href="../menu.html">Menu</a>
-            <a class="footer-link" href="../cart.html">Cart</a>
-            <a class="footer-link" href="../account.html">Account</a>
-            <a class="footer-link" href="../ar.html" hreflang="ar" lang="ar">العربية</a>
+            <a class="footer-link" href="menu.html">Menu</a>
+            <a class="footer-link" href="cart.html">Cart</a>
+            <a class="footer-link" href="account.html">Account</a>
+            <a class="footer-link" href="ar.html" hreflang="ar" lang="ar">العربية</a>
           </div>
         </div>
       </div>
@@ -727,6 +727,6 @@
     <script type="module" src="../js/ui/site-settings.js"></script>
     <script type="module" src="../js/ui/experience.js"></script>
     <script type="module" src="../js/ui/favourites-ui.js"></script>
-      <script src="cream-hero.js?v=theme5" defer></script>
-  </body>
+    <script src="cream-hero.js?v=theme6" defer></script>
+</body>
 </html>
