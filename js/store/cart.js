@@ -328,6 +328,7 @@ export async function submitOrder(details) {
     currency: 'EGP',
     paymentMethod: 'confirm-with-team',
     channel: details.channel === 'whatsapp' ? 'whatsapp' : 'website',
+    requestedDate: String(details.requestedDate || '').trim(),
     locale: lang,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -343,6 +344,7 @@ export function buildWhatsAppMessage(details, lang = 'en') {
   return buildOrderMessage(
     {
       reference: details.reference || '',
+      requestedDate: details.requestedDate || '',
       customer: details,
       items: lines.map((line) => ({
         name: line.name,

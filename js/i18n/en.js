@@ -848,6 +848,8 @@ const en = {
     unknownCustomer: 'Unknown customer',
     customerPhone: 'Customer phone',
     customerAddress: 'Delivery address',
+    orderDay: 'Order day',
+    orderDayNone: 'Not set',
     clearSearch: 'Clear search',
     ordersUnit: 'orders',
     productsUnit: 'products',

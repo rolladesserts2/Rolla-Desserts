@@ -7,6 +7,8 @@
  * the discount if there is one, the total and the order reference.
  */
 
+import { formatOrderDate } from './order-date.js';
+
 function text(value) {
   return String(value == null ? '' : value).trim();
 }
@@ -55,6 +57,10 @@ export function buildOrderMessage(order, lang = 'en') {
   parts.push(`${label('الاسم', 'Name')}: ${text(customer.fullName) || '—'}`);
   parts.push(`${label('الهاتف', 'Phone')}: ${text(customer.phone) || '—'}`);
   parts.push(`${label('العنوان', 'Address')}: ${text(customer.address) || '—'}`);
+  if (text(order?.requestedDate)) {
+    const day = formatOrderDate(text(order.requestedDate), ar ? 'ar' : 'en') || text(order.requestedDate);
+    parts.push(`${label('يوم الطلب', 'Order day')}: ${day}`);
+  }
   if (text(customer.landmark)) {
     parts.push(`${label('علامة مميزة', 'Landmark')}: ${text(customer.landmark)}`);
   }

@@ -848,6 +848,8 @@ const ar = {
     unknownCustomer: 'عميل غير معروف',
     customerPhone: 'هاتف العميل',
     customerAddress: 'عنوان التوصيل',
+    orderDay: 'يوم الطلب',
+    orderDayNone: 'مش محدد',
     clearSearch: 'مسح البحث',
     ordersUnit: 'طلب',
     productsUnit: 'منتج',

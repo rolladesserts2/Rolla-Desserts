@@ -152,7 +152,7 @@ service cloud.firestore {
       return data.keys().hasOnly([
           'reference', 'status', 'userId', 'customer', 'items', 'subtotal', 'discountTotal',
           'total', 'currency', 'paymentMethod', 'channel', 'locale',
-          'createdAt', 'updatedAt'
+          'requestedDate', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasAll([
           'reference', 'status', 'userId', 'customer', 'items', 'subtotal',
@@ -178,6 +178,13 @@ service cloud.firestore {
             && data.discountTotal >= 0
             && data.discountTotal <= data.subtotal
             && data.total == data.subtotal - data.discountTotal
+          )
+        )
+        && (
+          !('requestedDate' in data)
+          || (
+            data.requestedDate is string
+            && data.requestedDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
           )
         )
         && data.currency == 'EGP'

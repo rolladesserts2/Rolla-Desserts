@@ -1,3 +1,4 @@
+import { formatOrderDate } from '../../../js/core/order-date.js';
 import {
   Timestamp,
   arrayUnion,
@@ -137,6 +138,12 @@ function locationMarkup(location) {
         coordinates,
       )}">${esc(t('admin.orderCopyCoordinates'))}</button>
     </div>`;
+}
+
+function orderDayText(order) {
+  const value = String(order?.requestedDate || '');
+  if (!value) return t('admin.orderDayNone');
+  return formatOrderDate(value, 'ar') + ' · ' + value;
 }
 
 export function mountOrders(container, ctx = {}) {
@@ -467,6 +474,7 @@ export function mountOrders(container, ctx = {}) {
             <div><dt>${esc(t('admin.tableCustomer'))}</dt><dd>${esc(customer.name || '—')}</dd></div>
             <div><dt>${esc(t('admin.customerPhone'))}</dt><dd dir="auto">${esc(customer.phone || '—')}</dd></div>
             <div><dt>${esc(t('admin.customerAddress'))}</dt><dd>${esc(customer.address || '—')}</dd></div>
+            <div><dt>${esc(t('admin.orderDay'))}</dt><dd>${esc(orderDayText(order))}</dd></div>
             <div><dt>${esc(t('admin.orderLandmark'))}</dt><dd>${esc(customer.landmark || '—')}</dd></div>
             <div><dt>${esc(t('admin.orderPayment'))}</dt><dd>${esc(payment)}</dd></div>
             <div><dt>${esc(t('admin.orderNotes'))}</dt><dd>${esc(customer.notes || '—')}</dd></div>

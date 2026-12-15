@@ -3876,3 +3876,18 @@ body.is-past-hero .pwa-install-hint {
     min-width: 11rem;
   }
 }
+
+/* The one line every visitor must read before they start ordering. */
+.hero-lead-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 211, 77, 0.3);
+  background: rgba(252, 211, 77, 0.07);
+  color: #fcd34d;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+}

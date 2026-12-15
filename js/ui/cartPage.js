@@ -7,6 +7,7 @@
  */
 
 import { initI18n, t, getLang } from '../store/i18n.js';
+import { earliestOrderDate, formatOrderDate, isValidOrderDate } from '../core/order-date.js';
 import {
   addToCart,
   subscribeToCart,
@@ -142,6 +143,7 @@ function readForm() {
     address: String(data.get('address') || '').trim(),
     landmark: String(data.get('landmark') || '').trim(),
     notes: String(data.get('notes') || '').trim(),
+    requestedDate: String(data.get('requestedDate') || '').trim(),
   };
 }
 
@@ -150,6 +152,13 @@ function currentDetails() {
     ...readForm(),
     ...(selectedLocation ? { location: { ...selectedLocation } } : {}),
   };
+}
+
+// The day field starts on tomorrow: orders are placed a day ahead.
+const requestedDateInput = formEl ? formEl.elements.requestedDate : null;
+if (requestedDateInput) {
+  requestedDateInput.min = earliestOrderDate();
+  if (!requestedDateInput.value) requestedDateInput.value = earliestOrderDate();
 }
 
 function renderLocationState() {
@@ -356,6 +365,10 @@ function renderReview(details) {
     [t('cart.name'), details.fullName || t('cart.notEntered')],
     [t('cart.phone'), details.phone || t('cart.notEntered')],
     [t('cart.address'), details.address || t('cart.notEntered')],
+    [
+      t('cart.orderDate'),
+      details.requestedDate ? formatOrderDate(details.requestedDate, lang) : t('cart.notEntered'),
+    ],
   ];
   if (details.landmark) rows.push([t('cart.landmark'), details.landmark]);
   if (details.notes) rows.push([t('cart.notes'), details.notes]);
@@ -619,6 +632,10 @@ function validate(details) {
   if (!details.fullName || !details.phone || !details.address) {
     return t('cart.required');
   }
+  if (!details.requestedDate) return t('cart.orderDateRequired');
+  if (!isValidOrderDate(details.requestedDate)) {
+    return t('cart.orderDateTooSoon', { date: formatOrderDate(earliestOrderDate(), lang) });
+  }
   return '';
 }
 
@@ -817,7 +834,7 @@ whatsappLink?.addEventListener('click', (event) => {
 const savedDetails = readCustomerDetails();
 if (savedDetails && formEl) {
   const fields = formEl.elements;
-  const names = ['fullName', 'phone', 'address', 'landmark'];
+  const names = ['fullName', 'phone', 'address', 'landmark', 'requestedDate'];
   if (names.every((name) => !fields[name]?.value)) {
     names.forEach((name) => {
       if (fields[name]) fields[name].value = savedDetails[name] || '';
@@ -830,7 +847,7 @@ if (savedDetails && formEl) {
 clearSavedDetailsBtn?.addEventListener('click', () => {
   clearCustomerDetails();
   if (formEl) {
-    ['fullName', 'phone', 'address', 'landmark'].forEach((name) => {
+    ['fullName', 'phone', 'address', 'landmark', 'requestedDate'].forEach((name) => {
       if (formEl.elements[name]) formEl.elements[name].value = '';
     });
   }
