@@ -2431,3 +2431,184 @@ header.site-header {
 .order-card__total {
   color: var(--color-accent) !important;
 }
+
+/* ==========================================================================
+   The surfaces the cream theme had not reached
+   --------------------------------------------------------------------------
+   The contact form, the review form, the reviews list, the toast, the phone
+   menu, the Chef's Work lightbox and the review form inside a dish were all
+   still drawn for the old dark theme: near-black cards with the cream ink on
+   top of them, or light grey type on white. Each becomes a light card with
+   readable ink, like the rest of the preview.
+   ========================================================================== */
+
+/* Forms: the contact form and "أضف تقييماً" / "Add a review" */
+.form-card {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+  box-shadow: var(--shadow-soft);
+}
+
+.form-card h2,
+.form-card h3,
+.form-card__title {
+  color: var(--color-ink) !important;
+}
+
+.form-card label > span,
+.form-card .field > span,
+.form-card .field > label {
+  color: var(--color-ink-muted) !important;
+}
+
+.form-card .input,
+.form-card input,
+.form-card select,
+.form-card textarea {
+  background: #ffffff !important;
+  border: 1px solid var(--color-line) !important;
+  color: var(--color-ink) !important;
+}
+
+.form-card .input::placeholder,
+.form-card input::placeholder,
+.form-card textarea::placeholder {
+  color: var(--color-ink-subtle) !important;
+}
+
+.form-note {
+  color: var(--color-ink-subtle) !important;
+}
+
+.form-success,
+.form-error {
+  border-radius: 0.7rem;
+}
+
+/* The approved reviews under the form */
+.public-review-card {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+}
+
+.public-review-card > strong {
+  color: var(--color-ink) !important;
+}
+
+.public-review-card__text {
+  color: var(--color-ink-muted) !important;
+}
+
+.public-review-card__rating {
+  color: var(--color-gold) !important;
+}
+
+.public-review-state {
+  color: var(--color-ink-subtle) !important;
+}
+
+/* The toast that confirms "added to cart" */
+.toast {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+  color: var(--color-ink) !important;
+  box-shadow: var(--shadow-float) !important;
+}
+
+/* The phone menu drawer */
+.mobile-nav {
+  background: #fffdf9 !important;
+  border-top: 1px solid var(--color-line) !important;
+}
+
+.mobile-nav__title {
+  color: var(--color-ink-subtle) !important;
+}
+
+.mobile-nav .nav-link {
+  color: var(--color-ink-muted) !important;
+}
+
+.mobile-nav .nav-link.is-active {
+  background: rgba(200, 90, 50, 0.1) !important;
+  color: var(--color-ink) !important;
+}
+
+.mobile-nav__close {
+  color: var(--color-ink) !important;
+}
+
+.mobile-nav__head {
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* The Chef's Work photo and video lightbox */
+.chef-work-dialog {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+  color: var(--color-ink) !important;
+}
+
+.chef-work-dialog::backdrop {
+  background: rgba(43, 33, 28, 0.45) !important;
+}
+
+.chef-work-dialog__close {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+  color: var(--color-ink) !important;
+}
+
+.chef-work-dialog__panel > p {
+  color: var(--color-ink-muted) !important;
+}
+
+/* The review form and the reviews inside a dish dialog */
+.product-review {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+}
+
+.product-review__name {
+  color: var(--color-ink) !important;
+}
+
+.product-review-form__input,
+.product-review-form__text {
+  background: #ffffff !important;
+  border: 1px solid var(--color-line) !important;
+  color: var(--color-ink) !important;
+}
+
+.product-review-form__input::placeholder,
+.product-review-form__text::placeholder {
+  color: var(--color-ink-subtle) !important;
+}
+
+.product-review-form__photo-btn {
+  background: #fffdf9 !important;
+  border: 1px dashed var(--color-line-strong) !important;
+  color: var(--color-ink-muted) !important;
+}
+
+.product-review-form__preview img {
+  border: 1px solid var(--color-line) !important;
+}
+
+.product-reviews__state,
+.product-reviews__summary {
+  color: var(--color-ink-subtle) !important;
+}
+
+.review-star {
+  color: #d8c9b4 !important;
+}
+
+.review-star.is-on {
+  color: var(--color-gold) !important;
+}
+
+/* The confirmation line under the cart */
+.cart-confirm {
+  color: var(--color-ink-muted) !important;
+}
