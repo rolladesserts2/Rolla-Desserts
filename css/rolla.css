@@ -3416,3 +3416,10 @@ body.nav-open {
   font-size: 0.85rem;
   color: var(--color-ink);
 }
+
+/* A hidden message must not draw its box: .form-error sets display:block, which
+   would otherwise beat the hidden attribute and leave an empty red bar. */
+.form-error[hidden],
+.form-success[hidden] {
+  display: none;
+}
