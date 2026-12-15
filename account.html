@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="css/store.css" />
   </head>
 
-  <body class="store-body font-sans text-zinc-50 antialiased">
+  <body class="store-body account-page font-sans text-zinc-50 antialiased">
     <div class="store-shell">
       <header class="store-topbar">
         <a href="index.html" class="store-brand" aria-label="Rolla Desserts home">
@@ -141,6 +141,30 @@
               </button>
             </form>
 
+            <!-- Saved delivery addresses -->
+            <section class="store-card">
+              <h2 class="store-card__title" data-i18n="account.addressesTitle">Saved addresses</h2>
+              <p class="store-card__sub" data-i18n="account.addressesSub">
+                Keep the places you order to, so the next order is faster.
+              </p>
+              <div id="addressList" class="addr-list"></div>
+              <p id="addressEmpty" class="owner-empty mt-3" data-i18n="account.noAddresses">
+                No saved addresses yet. The address you type at checkout can be saved here.
+              </p>
+              <form id="addressForm" class="addr-form" novalidate>
+                <label class="field">
+                  <span data-i18n="account.addressLine">Address</span>
+                  <input class="input" type="text" id="addressNew" autocomplete="street-address" />
+                </label>
+                <label class="field">
+                  <span data-i18n="account.addressLandmark">Building / floor / landmark</span>
+                  <input class="input" type="text" id="addressLandmark" />
+                </label>
+                <button type="submit" class="btn btn-ghost btn-sm" data-i18n="account.addressAdd">Save this address</button>
+                <p id="addressMsg" class="store-error" role="alert" hidden></p>
+              </form>
+            </section>
+
             <!-- Who they are: photo, invite code, notifications -->
             <section class="store-card">
               <h2 class="store-card__title" data-i18n="account.youTitle">Your details</h2>
@@ -179,6 +203,32 @@
                   <input id="notificationsToggle" type="checkbox" role="switch" />
                 </label>
                 <p id="notificationsMsg" class="store-success" role="status" hidden></p>
+              </div>
+            </section>
+
+            <!-- Delete account -->
+            <section class="store-card store-card--danger">
+              <h2 class="store-card__title" data-i18n="account.deleteTitle">Delete my account</h2>
+              <p class="store-card__sub" data-i18n="account.deleteSub">
+                This removes your profile, photo, saved addresses and preferences. Orders you already placed stay
+                with the shop for its records, with your name and address on them.
+              </p>
+              <button type="button" id="deleteAccount" class="btn btn-ghost btn-sm" data-i18n="account.deleteStart">
+                Delete my account
+              </button>
+              <div id="deleteConfirm" class="addr-delete" hidden>
+                <p data-i18n="account.deleteConfirmText">
+                  Are you sure? This cannot be undone. Tap the button below to confirm.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="deleteAccountConfirm" class="btn btn-primary btn-sm" data-i18n="account.deleteConfirm">
+                    Yes, delete my account
+                  </button>
+                  <button type="button" id="deleteAccountCancel" class="btn btn-ghost btn-sm" data-i18n="account.deleteCancel">
+                    Keep my account
+                  </button>
+                </div>
+                <p id="deleteMsg" class="store-error" role="alert" hidden></p>
               </div>
             </section>
 

@@ -7,7 +7,8 @@ import { readOrderHistory, reorderLines } from '../core/customer-memory.js';
 import { addToCart } from '../store/cart.js';
 import { favourites } from '../core/favourites.js';
 import { inviteCodeFor } from '../core/invite-code.js';
-import { MAX_PHOTO_CHARS } from '../core/user-profile.js';
+import { MAX_PHOTO_CHARS, normalizeAddresses } from '../core/user-profile.js';
+import { auth } from '../store/firebase.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import {
@@ -15,6 +16,7 @@ import {
   getUserProfile,
   saveUserProfile,
   signOutUser,
+  deleteUserProfile,
   isOwner,
   formatOrderDate,
   orderTotal,
@@ -523,5 +525,131 @@ watchAuth(async (user) => {
     if (notificationsToggle) notificationsToggle.checked = profile.notifications === true;
   } catch {
     paintPhoto('');
+  }
+});
+
+/* --------------------------------------------------------------------------
+   Saved addresses and delete account.
+   -------------------------------------------------------------------------- */
+
+const addressListEl = document.getElementById('addressList');
+const addressEmpty = document.getElementById('addressEmpty');
+const addressForm = document.getElementById('addressForm');
+const addressNewInput = document.getElementById('addressNew');
+const addressLandmarkInput = document.getElementById('addressLandmark');
+const addressMsg = document.getElementById('addressMsg');
+const deleteStart = document.getElementById('deleteAccount');
+const deleteConfirmBox = document.getElementById('deleteConfirm');
+const deleteConfirmBtn = document.getElementById('deleteAccountConfirm');
+const deleteCancelBtn = document.getElementById('deleteAccountCancel');
+const deleteMsg = document.getElementById('deleteMsg');
+
+let savedAddresses = [];
+
+function paintAddresses() {
+  if (!addressListEl) return;
+  addressListEl.innerHTML = savedAddresses
+    .map(
+      (entry) => `<div class="addr-row">
+        <span class="addr-row__body">
+          <span class="addr-row__line">${escapeFav(entry.address)}</span>
+          ${entry.landmark ? `<span class="addr-row__landmark">${escapeFav(entry.landmark)}</span>` : ''}
+        </span>
+        <button type="button" class="addr-row__remove" data-addr-remove="${escapeFav(entry.id)}">${t('account.addressRemove', lang)}</button>
+      </div>`,
+    )
+    .join('');
+  if (addressEmpty) addressEmpty.hidden = savedAddresses.length > 0;
+}
+
+async function saveAddresses(next) {
+  if (!currentUid) return;
+  savedAddresses = normalizeAddresses(next);
+  await saveUserProfile(currentUid, { addresses: savedAddresses });
+  paintAddresses();
+}
+
+addressForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!currentUid) return;
+  const address = (addressNewInput?.value || '').trim();
+  addressMsg.hidden = true;
+  if (!address) {
+    addressMsg.textContent = t('account.addressNeeded', lang);
+    addressMsg.hidden = false;
+    return;
+  }
+  const landmark = (addressLandmarkInput?.value || '').trim();
+  const next = [
+    ...savedAddresses,
+    { id: `addr-${Date.now().toString(36)}`, address, landmark },
+  ];
+  try {
+    await saveAddresses(next);
+    if (addressNewInput) addressNewInput.value = '';
+    if (addressLandmarkInput) addressLandmarkInput.value = '';
+  } catch {
+    addressMsg.textContent = t('common.error', lang);
+    addressMsg.hidden = false;
+  }
+});
+
+addressListEl?.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-addr-remove]');
+  if (!button) return;
+  const id = button.getAttribute('data-addr-remove');
+  try {
+    await saveAddresses(savedAddresses.filter((entry) => entry.id !== id));
+  } catch {
+    addressMsg.textContent = t('common.error', lang);
+    addressMsg.hidden = false;
+  }
+});
+
+deleteStart?.addEventListener('click', () => {
+  if (deleteConfirmBox) deleteConfirmBox.hidden = false;
+  deleteStart.hidden = true;
+});
+
+deleteCancelBtn?.addEventListener('click', () => {
+  if (deleteConfirmBox) deleteConfirmBox.hidden = true;
+  if (deleteStart) deleteStart.hidden = false;
+});
+
+deleteConfirmBtn?.addEventListener('click', async () => {
+  if (!currentUid) return;
+  deleteMsg.hidden = true;
+  deleteConfirmBtn.disabled = true;
+  try {
+    await deleteUserProfile(currentUid);
+    try {
+      const user = auth.currentUser;
+      if (user) await user.delete();
+    } catch {
+      /* The profile is gone either way; the sign-in itself may need a fresh login. */
+    }
+    await signOutUser();
+    window.location.href = 'index.html';
+  } catch {
+    deleteMsg.textContent = t('account.deleteFailed', lang);
+    deleteMsg.hidden = false;
+    deleteConfirmBtn.disabled = false;
+  }
+});
+
+/* Addresses come with the profile. */
+watchAuth(async (user) => {
+  if (!user) {
+    savedAddresses = [];
+    paintAddresses();
+    return;
+  }
+  try {
+    const profile = await getUserProfile(user.uid);
+    savedAddresses = normalizeAddresses(profile?.addresses);
+    paintAddresses();
+  } catch {
+    savedAddresses = [];
+    paintAddresses();
   }
 });

@@ -6,6 +6,7 @@ const isIosSafari =
   !/(?:crios|fxios|edgios)/i.test(navigator.userAgent);
 
 const DISMISS_KEY = 'rolla.installHintDismissed';
+
 let installPrompt = null;
 
 function isArabic() {

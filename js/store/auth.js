@@ -29,6 +29,7 @@ import {
   orderBy,
   setDoc,
   updateDoc,
+  deleteDoc,
   serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
@@ -164,6 +165,12 @@ export async function getUserProfile(uid) {
   if (!uid) return null;
   const snap = await getDoc(doc(db, 'users', uid));
   return snap.exists() ? { id: snap.id, ...normalizeUserProfile(snap.data()) } : null;
+}
+
+/** Removes the customer's own profile document. Orders keep their own copy. */
+export async function deleteUserProfile(uid) {
+  if (!uid) throw new Error('missing-uid');
+  await deleteDoc(doc(db, 'users', uid));
 }
 
 export async function saveUserProfile(uid, data) {

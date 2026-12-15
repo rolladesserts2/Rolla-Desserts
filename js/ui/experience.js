@@ -14,13 +14,18 @@ export function initHeroExit({ target = typeof window !== 'undefined' ? window :
   let frame = 0;
   const paint = () => {
     frame = 0;
+    /* Tuck the install pill away once the reader is into the page, and on a
+       short page where there is no room to scroll it out of the way. */
     const past = target.scrollY > target.innerHeight * 0.8;
-    root.body.classList.toggle('is-past-hero', past);
+    const doc = root.documentElement;
+    const shortPage = doc.scrollHeight < target.innerHeight * 1.5;
+    root.body.classList.toggle('is-past-hero', past || shortPage);
   };
   const onScroll = () => {
     if (!frame) frame = target.requestAnimationFrame(paint);
   };
   target.addEventListener('scroll', onScroll, { passive: true });
+  target.addEventListener('resize', onScroll, { passive: true });
   paint();
   return {
     destroy() {
