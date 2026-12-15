@@ -112,9 +112,9 @@ function sameLanguageLinks() {
 // language pill and no order button. Add both, in the page's own language.
 function storeTopbar() {
   const bar = document.querySelector('.store-topbar');
-  if (!bar || bar.querySelector('.lang-pill')) return;
+  if (!bar || bar.querySelector('.store-topbar__order')) return;
   const page = here();
-  const lang = langOfPage(page);
+  const lang = pageLang();
   const twin = SIBLINGS[page];
   const cart = document.querySelector('.store-nav-toggle') || bar.querySelector('.cart-pill');
   const pill = document.createElement('a');
