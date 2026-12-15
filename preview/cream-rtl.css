@@ -1410,3 +1410,24 @@ main,
 .hero-glow {
   opacity: 0.5;
 }
+
+/* real glyphs in the dock, caramel tint on the active one */
+.preview-tabs__dot {
+  display: none !important;
+}
+
+.preview-tabs__icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.preview-tabs__item {
+  color: #6b7c8a !important;
+  background: none !important;
+}
+
+.preview-tabs__item:first-child {
+  color: var(--color-primary) !important;
+  background: rgba(200, 90, 50, 0.10) !important;
+}

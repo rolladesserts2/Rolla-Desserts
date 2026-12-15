@@ -12,12 +12,20 @@
 
 const PHOTO = '../assets/images/products/0eMDVPi6DI6xuxU3YjLa.jpg';
 
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  box: '<path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/>',
+  cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.5 11h11L21 7H6"/>',
+  account: '<circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.6-3.6 4.2-5.2 7.5-5.2S18 16.4 19.5 20"/>',
+};
+
 const TABS = [
-  { label: 'الرئيسية', href: 'index.html' },
-  { label: 'القائمة', href: 'menu-ar.html' },
-  { label: 'اعمل بوكسك', href: 'box-ar.html' },
-  { label: 'السلة', href: 'cart.html' },
-  { label: 'حسابي', href: 'account.html' },
+  { label: 'الرئيسية', href: 'index.html', icon: 'home' },
+  { label: 'القائمة', href: 'menu-ar.html', icon: 'menu' },
+  { label: 'اعمل بوكسك', href: 'box-ar.html', icon: 'box' },
+  { label: 'السلة', href: 'cart.html', icon: 'cart' },
+  { label: 'حسابي', href: 'account.html', icon: 'account' },
 ];
 
 function loadCairo() {
@@ -74,7 +82,7 @@ function bottomTabs() {
   bar.setAttribute('aria-label', 'تنقل سريع');
   bar.innerHTML = TABS.map(
     (tab) =>
-      `<a class="preview-tabs__item" href="${tab.href}"><span class="preview-tabs__dot" aria-hidden="true"></span>${tab.label}</a>`,
+      `<a class="preview-tabs__item" href="${tab.href}"><svg class="preview-tabs__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[tab.icon]}</svg><span>${tab.label}</span></a>`,
   ).join('');
   document.body.appendChild(bar);
 }
