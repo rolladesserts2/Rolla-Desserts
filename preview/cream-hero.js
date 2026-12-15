@@ -91,7 +91,28 @@ function motion() {
   }
 }
 
+function cardFooters() {
+  // Presentation only: the price moves from the photo into the footer row,
+  // beside the dark pill. No text, photo or link changes.
+  document.querySelectorAll('.dish-card').forEach((card) => {
+    const price = card.querySelector('.dish-media .dish-price');
+    const foot = card.querySelector('.dish-foot');
+    if (!price || !foot || price.classList.contains('dish-price--foot')) return;
+    price.classList.add('dish-price--foot');
+    foot.appendChild(price);
+  });
+}
+
+function watchCards() {
+  cardFooters();
+  const grids = document.querySelectorAll('.dish-grid');
+  if (!grids.length || typeof MutationObserver === 'undefined') return;
+  const observer = new MutationObserver(cardFooters);
+  grids.forEach((grid) => observer.observe(grid, { childList: true, subtree: true }));
+}
+
 centreCopy();
 buildStage();
+watchCards();
 bottomTabs();
 motion();

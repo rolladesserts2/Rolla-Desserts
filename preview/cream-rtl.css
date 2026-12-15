@@ -748,3 +748,110 @@ footer .text-zinc-500 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- one card shape everywhere: photo on top, words, price, dark pill ---------- */
+
+.dish-card {
+  background: #fffdf9;
+  border: 1px solid rgba(43, 33, 28, 0.07);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 0;
+  text-align: start;
+  box-shadow: 0 24px 50px -44px rgba(43, 33, 28, 0.8);
+}
+
+.dish-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 30px 56px -40px rgba(43, 33, 28, 0.65);
+}
+
+.dish-media {
+  border-radius: 0;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+}
+
+.dish-media img {
+  object-fit: cover;
+}
+
+.dish-body {
+  padding: 14px 16px 16px;
+  gap: 6px;
+}
+
+.dish-name {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.dish-desc {
+  font-size: 0.76rem;
+  line-height: 1.7;
+  color: var(--color-ink-subtle);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dish-bestseller,
+.dish-new,
+.dish-offer-label {
+  background: rgba(255, 253, 249, 0.94);
+  color: var(--color-ink);
+  border: 1px solid rgba(43, 33, 28, 0.08);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  backdrop-filter: blur(6px);
+}
+
+.dish-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.dish-price--foot {
+  position: static !important;
+  inset: auto !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--color-ink) !important;
+  order: 2;
+}
+
+.dish-cta {
+  order: 1;
+}
+
+.dish-meta {
+  order: 3;
+  flex-basis: 100%;
+  font-size: 0.64rem;
+  opacity: 0.7;
+}
+
+/* the menu's own category tabs, the active one dark */
+.menu-tabs [aria-selected="true"],
+.menu-tabs .is-active {
+  background: var(--color-ink) !important;
+  color: #fdf8f1 !important;
+  border-color: var(--color-ink) !important;
+}
+
+.menu-tabs > * {
+  border-radius: 999px !important;
+}
