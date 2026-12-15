@@ -380,6 +380,43 @@ service cloud.firestore {
       allow write: if hasPerm('settings');
     }
 
+    /* Favourites: one private document per account per product, and a public
+       counter that only moves by one when that private document really
+       changed, so the number is the number of accounts that saved the dish. */
+    match /favourites/{favouriteId} {
+      allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'productId', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.productId is string
+        && favouriteId == request.auth.uid + '_' + request.resource.data.productId;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /favouriteCounts/{productId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1
+        && existsAfter(/databases/$(database)/documents/favourites/$(request.auth.uid + '_' + productId));
+      allow update: if signedIn()
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count is int
+        && request.resource.data.count >= 0
+        && (
+          (
+            request.resource.data.count == resource.data.count + 1
+            && existsAfter(/databases/$(database)/documents/favourites/$(request.auth.uid + '_' + productId))
+          )
+          || (
+            request.resource.data.count == resource.data.count - 1
+            && !existsAfter(/databases/$(database)/documents/favourites/$(request.auth.uid + '_' + productId))
+          )
+        );
+      allow delete: if false;
+    }
+
     match /products/{productId} {
       allow read: if true;
       allow create, update, delete: if hasPerm('products');

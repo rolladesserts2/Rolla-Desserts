@@ -2087,6 +2087,19 @@ select.input {
   direction: rtl;
 }
 
+/* The "saved by" line under the price in the product dialog. It counts
+   accounts only, and it is hidden entirely when nobody has saved the dish. */
+.modal__fav-count {
+  margin: 0.15rem 0 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #a1a1aa;
+}
+
+.modal__fav-count[hidden] {
+  display: none;
+}
+
 /* Arabic reads right to left, so the forward control belongs on the left and
    points left, exactly the way the photo strip and the dots travel. The arrow
    always points the way the pictures move, in both languages. */

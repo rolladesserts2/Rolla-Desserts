@@ -7,6 +7,7 @@
  */
 
 import { favourites } from '../core/favourites.js';
+import { favouriteCountLabel } from '../core/favourites-count.js';
 
 const HEART =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -25,6 +26,57 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
   if (!root) return idle;
   const store = favourites();
   let lastProductId = '';
+  let signedIn = null;
+
+  const lang = () => (String(root.documentElement?.lang || 'ar').toLowerCase().startsWith('ar') ? 'ar' : 'en');
+  const loadSync = () => import('../store/favourites-sync.js').catch(() => null);
+
+  async function knownSignedIn() {
+    if (signedIn !== null) return signedIn;
+    const auth = await import('../store/auth.js').catch(() => null);
+    signedIn = Boolean(auth && typeof auth.currentUser === 'function' && auth.currentUser());
+    return signedIn;
+  }
+
+  function countElement() {
+    const content = root.querySelector('#dishModal .modal__content');
+    if (!content) return null;
+    let el = content.querySelector('[data-fav-count]');
+    if (!el) {
+      el = root.createElement('p');
+      el.className = 'modal__fav-count';
+      el.setAttribute('data-fav-count', '');
+      const price = content.querySelector('.modal__price');
+      if (price && price.parentElement === content) price.insertAdjacentElement('afterend', el);
+      else content.prepend(el);
+    }
+    return el;
+  }
+
+  /* The number counts accounts only; a guest is told their heart is local. */
+  async function paintCount(productId) {
+    const el = countElement();
+    if (!el) return;
+    const id = String(productId || '');
+    const account = await knownSignedIn();
+    let count = 0;
+    if (id && account) {
+      const sync = await loadSync();
+      count = sync ? await sync.readFavouriteCount(id) : 0;
+    }
+    const text = favouriteCountLabel(count, lang(), { signedIn: account });
+    el.textContent = text;
+    el.hidden = !text;
+  }
+
+  function mirror(productId, saved) {
+    loadSync().then(async (sync) => {
+      if (!sync || !(await knownSignedIn())) return;
+      const result = await sync.mirrorFavourite(productId, saved);
+      const heart = root.querySelector('#dishModal [data-fav]');
+      if (result.synced && heart && heart.getAttribute('data-fav') === String(productId)) paintCount(productId);
+    });
+  }
 
   function paint() {
     root.querySelectorAll('[data-fav]').forEach((el) => {
@@ -41,6 +93,8 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
     if (!id) return;
     store.toggle(id);
     paint();
+    mirror(id, store.has(id));
+    if (el.closest('#dishModal')) paintCount(id);
   }
 
   root.addEventListener(
@@ -53,14 +107,17 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
         toggle(heart);
         return;
       }
-      const card = event.target.closest('.dish-card[data-id]');
+      const card = event.target.closest('.dish-card[data-id], .dish-card[data-dish-id]');
       if (card) {
-        lastProductId = card.getAttribute('data-id') || '';
+        lastProductId = card.getAttribute('data-id') || card.getAttribute('data-dish-id') || '';
         const modalHeart = root.querySelector('#dishModal [data-fav]');
         if (modalHeart && lastProductId) {
           modalHeart.setAttribute('data-fav', lastProductId);
+          modalHeart.setAttribute('aria-pressed', store.has(lastProductId) ? 'true' : 'false');
+          modalHeart.classList.toggle('is-saved', store.has(lastProductId));
           paint();
         }
+        if (lastProductId) paintCount(lastProductId);
       }
     },
     true,
