@@ -2114,3 +2114,21 @@ header.site-header {
     align-items: center;
   }
 }
+
+@media (max-width: 640px) {
+  .store-topbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.3rem;
+    padding-block: 0.5rem;
+    padding-inline: 0.85rem;
+  }
+  .store-topbar .store-brand { gap: 0.4rem; min-width: 0; flex: 0 1 auto; }
+  .store-topbar .store-brand__mark { width: 2rem; height: 2rem; }
+  .store-topbar .store-brand__name { font-size: 0.86rem; line-height: 1.05; }
+  .store-topbar .store-brand__sub { font-size: 0.44rem; letter-spacing: 0.16em; }
+  .store-topbar .lang-pill { padding: 0 0.55rem; font-size: 0.7rem; min-width: 0; }
+  .store-topbar .cart-pill { padding: 0 0.6rem; font-size: 0.72rem; min-height: 2.3rem; gap: 0.3rem; }
+  .store-topbar__order { padding-inline: 0.6rem; font-size: 0.72rem; min-height: 2.3rem; white-space: nowrap; }
+  .store-topbar .store-nav-toggle { width: 2.3rem; height: 2.3rem; flex: 0 0 auto; }
+}
