@@ -34,6 +34,7 @@ import {
   reviewSummaryText,
   toMillis,
 } from '../core/product-reviews.js';
+import { writeWithRetry } from '../core/retry-write.js';
 
 /** Tried in order until the encoded photo fits under the size cap. */
 const QUALITY_STEPS = [0.72, 0.62, 0.52, 0.42, 0.34];
@@ -231,18 +232,9 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
         createdAt: serverTimestamp(),
       };
       /* The first seconds of a fresh session can fail with a Firestore
-         "unavailable" error. One short retry saves the review instead of
+         "unavailable" error; one short retry saves the review instead of
          showing the customer an error. */
-      for (let attempt = 0; ; attempt += 1) {
-        try {
-          await addDoc(reviewsRef, payload);
-          break;
-        } catch (error) {
-          if (attempt >= 1) throw error;
-          console.error('Product review submission failed, retrying', error);
-          await new Promise((resolve) => setTimeout(resolve, 900));
-        }
-      }
+      await writeWithRetry(() => addDoc(reviewsRef, payload));
       nameKeeper.remember(review.name);
       resetForm();
       showMessage(feedback, copy.success, 'success');

@@ -19,6 +19,7 @@ import {
 } from '../core/custom-request.js';
 import { internationalPhoneDigits } from '../store/settings-utils.js';
 import { storeSettingsReady } from './site-settings.js';
+import { writeWithRetry } from '../core/retry-write.js';
 
 const lang = document.documentElement.lang.toLowerCase().startsWith('ar') ? 'ar' : 'en';
 const ar = lang === 'ar';
@@ -93,7 +94,7 @@ if (form) {
     if (button) button.disabled = true;
     showFeedback('', '');
     try {
-      const created = await addDoc(messagesRef, { ...message, createdAt: serverTimestamp() });
+      const created = await writeWithRetry(() => addDoc(messagesRef, { ...message, createdAt: serverTimestamp() }));
       const reference = requestReference(created && created.id);
       if (referenceEl) referenceEl.textContent = reference || '—';
       if (successBox) successBox.hidden = false;

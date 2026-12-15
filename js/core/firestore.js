@@ -26,6 +26,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { db } from '../config/firebase.js';
+import { writeWithRetry } from './retry-write.js';
 
 /* ------------------------------------------------------------------ */
 /* Collection references                                              */
@@ -85,11 +86,11 @@ export async function getCollection(collectionRef, constraints = []) {
  */
 export async function createDocument(collectionRef, data) {
   const now = serverTimestamp();
-  const docRef = await addDoc(collectionRef, {
+  const docRef = await writeWithRetry(() => addDoc(collectionRef, {
     ...data,
     createdAt: now,
     updatedAt: now,
-  });
+  }));
   return docRef.id;
 }
 
@@ -97,17 +98,17 @@ export async function createDocument(collectionRef, data) {
  * Update an existing document by ID.
  */
 export async function updateDocument(collectionRef, id, data) {
-  await updateDoc(doc(collectionRef, id), {
+  await writeWithRetry(() => updateDoc(doc(collectionRef, id), {
     ...data,
     updatedAt: serverTimestamp(),
-  });
+  }));
 }
 
 /**
  * Delete a document by ID.
  */
 export async function deleteDocument(collectionRef, id) {
-  await deleteDoc(doc(collectionRef, id));
+  await writeWithRetry(() => deleteDoc(doc(collectionRef, id)));
 }
 
 /**

@@ -25,6 +25,7 @@ import {
 import { askSignIn } from './sign-in-gate.js';
 import { compressReviewPhoto } from './product-reviews.js';
 import { bindNameField } from './customer-name.js';
+import { writeWithRetry } from '../core/retry-write.js';
 
 function showMessage(element, message, tone) {
   if (!element) return;
@@ -114,11 +115,11 @@ export function initCustomerPhotosPage() {
           text: textInput.value,
           image,
         });
-        await addDoc(customerPhotosRef, {
+        await writeWithRetry(() => addDoc(customerPhotosRef, {
           ...photo,
           status: 'approved',
           createdAt: serverTimestamp(),
-        });
+        }));
         form.reset();
         clearPhoto();
         nameKeeper.remember(name);

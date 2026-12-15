@@ -13,8 +13,12 @@ import {
   addDoc,
   collection,
   doc,
+  getDocs,
+  limit,
+  query,
   runTransaction,
   serverTimestamp,
+  where,
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { db } from './firebase.js';
@@ -24,6 +28,7 @@ import { savedAddressLocation } from '../core/order-location.js';
 import { calculateCartPricing } from '../core/offers.js';
 import { COUPON_LIMITS, couponDiscountAmount, findCoupon, isCouponActive, normalizeCode } from '../core/coupons.js';
 import { buildOrderMessage } from '../core/whatsapp-order.js';
+import { isTransientWriteError, writeWithRetry } from '../core/retry-write.js';
 
 const STORAGE_KEY = 'rolla.cart';
 const LEGACY_COUNT_KEY = 'rolla.cart.count';
@@ -290,13 +295,13 @@ function orderReference() {
  */
 async function takeNextOrderNumber() {
   const counterRef = doc(db, 'counters', 'orders');
-  return runTransaction(db, async (transaction) => {
+  return writeWithRetry(() => runTransaction(db, async (transaction) => {
     const snapshot = await transaction.get(counterRef);
     const current = snapshot.exists() ? Number(snapshot.data().value) || 0 : 0;
     const next = Math.floor(current) + 1;
     transaction.set(counterRef, { value: next }, { merge: true });
     return next;
-  });
+  }));
 }
 
 export async function submitOrder(details) {
@@ -374,7 +379,31 @@ export async function submitOrder(details) {
     console.warn('order number unavailable', error);
   }
 
-  const ref = await addDoc(collection(db, 'orders'), payload);
+  const ordersRef = collection(db, 'orders');
+  let ref;
+  try {
+    ref = await addDoc(ordersRef, payload);
+  } catch (error) {
+    if (!isTransientWriteError(error)) throw error;
+    /* The write may have landed before the acknowledgement failed, so look for
+       this exact reference before sending the order a second time. A duplicate
+       order would be worse than an error message. */
+    let alreadyThere = null;
+    try {
+      const existing = await getDocs(
+        query(ordersRef, where('reference', '==', reference), limit(1)),
+      );
+      alreadyThere = existing.docs[0] || null;
+    } catch {
+      /* the read-back is a courtesy; the retry below still has to happen */
+    }
+    if (alreadyThere) {
+      ref = alreadyThere;
+    } else {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      ref = await addDoc(ordersRef, payload);
+    }
+  }
   return { id: ref.id, reference, orderNumber };
 }
 

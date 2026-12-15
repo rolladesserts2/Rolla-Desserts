@@ -29,6 +29,7 @@ import {
   voteOf,
 } from '../core/manager-notes.js';
 import { askSignIn } from './sign-in-gate.js';
+import { writeWithRetry } from '../core/retry-write.js';
 
 function escapeHtml(value) {
   return String(value == null ? '' : value)
@@ -169,7 +170,7 @@ async function vote(optionId, host) {
   say(words.saving);
   paintPoll();
   try {
-    await setDoc(doc(db, 'users', user.uid), payload, { merge: true });
+    await writeWithRetry(() => setDoc(doc(db, 'users', user.uid), payload, { merge: true }));
     profile = {
       ...(profile || {}),
       pollVotes: { ...(profile?.pollVotes || {}), ...payload.pollVotes },

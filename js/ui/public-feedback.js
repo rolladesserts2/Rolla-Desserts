@@ -10,6 +10,7 @@ import { messagesRef, reviewsRef } from '../core/firestore.js';
 import { normalizeContactMessage, normalizeReviewSubmission } from '../core/feedback-validation.js';
 import { bindNameField } from './customer-name.js';
 import { askSignIn } from './sign-in-gate.js';
+import { writeWithRetry } from '../core/retry-write.js';
 
 const isArabic = document.documentElement.lang === 'ar';
 
@@ -55,7 +56,7 @@ if (contactForm) {
     button.disabled = true;
     feedback.hidden = true;
     try {
-      await addDoc(messagesRef, { ...message, createdAt: serverTimestamp() });
+      await writeWithRetry(() => addDoc(messagesRef, { ...message, createdAt: serverTimestamp() }));
       contactForm.reset();
       showFeedback(feedback, labels.success, 'success');
     } catch (error) {
@@ -101,11 +102,11 @@ if (reviewForm) {
     button.disabled = true;
     feedback.hidden = true;
     try {
-      await addDoc(reviewsRef, {
+      await writeWithRetry(() => addDoc(reviewsRef, {
         ...review,
         status: 'pending',
         createdAt: serverTimestamp(),
-      });
+      }));
       nameKeeper.remember(review.name);
       reviewForm.reset();
       showFeedback(feedback, labels.success, 'success');
