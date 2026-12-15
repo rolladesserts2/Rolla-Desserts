@@ -2961,9 +2961,9 @@ main.bx-page {
 /* ---- home page: two-line heading, no duplicate nav, tighter top ---------- */
 
 /* the mockup sets the heading on two lines; the type comes down to fit */
-body.home-page .hero-title--mock {
-  font-size: clamp(1.7rem, 3.1vw, 2.35rem);
-  line-height: 1.35;
+body.home-page .hero-title.hero-title--mock {
+  font-size: clamp(1.7rem, 3vw, 2.3rem) !important;
+  line-height: 1.4 !important;
 }
 
 /* his desktop bar carries only the cart and the language pill */
