@@ -91,6 +91,7 @@ export async function signUpWithUsername({ username, password, fullName, phone }
     throw error;
   }
 
+  clearProfileDeleted();
   const credential = await createUserWithEmailAndPassword(
     auth,
     usernameToEmail(username),
@@ -129,6 +130,7 @@ export async function signUpWithUsername({ username, password, fullName, phone }
 }
 
 export async function signInWithUsername(username, password) {
+  clearProfileDeleted();
   return signInWithEmailAndPassword(auth, usernameToEmail(username), password);
 }
 
@@ -136,8 +138,41 @@ export async function signOutUser() {
   await firebaseSignOut(auth);
 }
 
+/* Set right after a customer deletes their profile, so the sign-out that
+   follows does not quietly write a fresh two-field document back and leave the
+   person listed in Customers. */
+const DELETED_PROFILE_KEY = 'rollaDeletedProfileUid';
+
+function markProfileDeleted(uid) {
+  try {
+    localStorage.setItem(DELETED_PROFILE_KEY, String(uid || ''));
+  } catch {
+    /* storage unavailable: the delete still happened */
+  }
+}
+
+function clearProfileDeleted() {
+  try {
+    localStorage.removeItem(DELETED_PROFILE_KEY);
+  } catch {
+    /* nothing to clear */
+  }
+}
+
+function profileWasDeleted(uid) {
+  try {
+    return localStorage.getItem(DELETED_PROFILE_KEY) === String(uid || '');
+  } catch {
+    return false;
+  }
+}
+
 export function watchAuth(callback) {
   return onAuthStateChanged(auth, (user) => {
+    if (user?.email && profileWasDeleted(user.uid)) {
+      callback(user);
+      return;
+    }
     if (user?.email) {
       const profileRef = doc(db, 'users', user.uid);
       getDoc(profileRef)
@@ -192,6 +227,7 @@ export async function deleteAuthUser() {
 /** Removes the customer's own profile document. Orders keep their own copy. */
 export async function deleteUserProfile(uid) {
   if (!uid) throw new Error('missing-uid');
+  markProfileDeleted(uid);
   await deleteDoc(doc(db, 'users', uid));
 }
 
