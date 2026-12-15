@@ -424,6 +424,42 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Product reviews: a customer's stars and an optional photo, saved in the
+    // same reviews collection as the site-wide reviews. The photo is a
+    // compressed JPEG data URL inside the document, so no Storage is needed.
+    // Written already approved so a rating shows up the moment it is sent;
+    // the owner can delete a junk one from the dashboard.
+    match /reviews/{reviewId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'productId', 'name', 'rating', 'text', 'image', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll(['productId', 'rating', 'status', 'createdAt'])
+        && request.resource.data.productId is string
+        && request.resource.data.productId.size() > 0
+        && request.resource.data.productId.size() <= 80
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && (!('name' in request.resource.data) || (
+          request.resource.data.name is string
+          && request.resource.data.name.size() <= 60
+        ))
+        && (!('text' in request.resource.data) || (
+          request.resource.data.text is string
+          && request.resource.data.text.size() <= 600
+        ))
+        && (!('image' in request.resource.data) || (
+          request.resource.data.image is string
+          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$')
+          && request.resource.data.image.size() <= 400000
+        ))
+        && request.resource.data.status == 'approved'
+        && request.resource.data.createdAt is timestamp;
+      allow delete: if request.auth != null
+        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true;
+    }
+
     match /offers/{offerId} {
       allow get, list: if hasPerm('offers') || resource.data.enabled == true;
       allow create: if hasPerm('offers') && validOffer(request.resource.data);

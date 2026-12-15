@@ -20,8 +20,11 @@ import { formatAvailableNowBadge } from '../core/available-products.js';
 import { initI18n, t, getLang } from '../store/i18n.js';
 import { photoCountLabel, productGallery, productImageCount, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
+import { createProductReviews } from '../ui/product-reviews.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
+
+let productReviews = null;
 
 let state = {
   products: [],
@@ -170,6 +173,10 @@ function openDish(id) {
   const modal = $('#dishModal');
   if (!modal) return;
 
+  if (productReviews) productReviews.destroy();
+  productReviews = createProductReviews(modal.querySelector('[data-product-reviews]'), { lang: state.lang });
+  productReviews.show(dish.id);
+
   const modalImg = $('#modalImg');
   const modalCat = $('#modalCat');
   const modalTitle = $('#modalTitle');
@@ -284,6 +291,7 @@ function closeModal() {
   modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
   unlockScroll();
+  if (productReviews) productReviews.hide();
 }
 
 function lockScroll() {

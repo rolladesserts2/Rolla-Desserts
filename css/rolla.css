@@ -3088,3 +3088,208 @@ body.nav-open {
     font-size: 0.9rem;
   }
 }
+
+/* ==========================================================================
+   Product reviews — the stars, the form and the customer photos under a dish
+   in the menu modal. The photo is a compressed JPEG kept inside the review
+   document, so it is drawn straight from the data URL.
+   ========================================================================== */
+.modal__reviews {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.1rem 1.35rem 1.5rem;
+}
+
+.modal__reviews[hidden] {
+  display: none;
+}
+
+.product-reviews__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.product-reviews__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.product-reviews__summary {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-gold);
+}
+
+.product-reviews__summary[hidden] {
+  display: none;
+}
+
+.product-reviews__list {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+}
+
+.product-reviews__state {
+  font-size: 0.85rem;
+  color: var(--color-ink-subtle);
+}
+
+.product-review {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.product-review__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.product-review__stars {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: var(--color-gold);
+}
+
+.product-review__date {
+  font-size: 0.72rem;
+  color: var(--color-ink-subtle);
+}
+
+.product-review__text {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.product-review__name {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+
+.product-review__photo {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.product-review-form {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 34rem;
+}
+
+.product-review-form__label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.review-star-input {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.review-star {
+  padding: 0 0.1rem;
+  border: 0;
+  background: none;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: #453c4a;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.review-star.is-on {
+  color: var(--color-gold);
+}
+
+.review-star:hover {
+  color: var(--color-gold);
+  transform: scale(1.08);
+}
+
+.review-star:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 0.4rem;
+}
+
+.product-review-form__input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.product-review-form__input:focus {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.product-review-form__text {
+  min-height: 3rem;
+  resize: vertical;
+}
+
+.product-review-form__photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.product-review-form__photo-btn {
+  padding: 0.45rem 0.7rem;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-ink-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.product-review-form__photo-btn--ghost {
+  border-style: solid;
+}
+
+.product-review-form__preview {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.product-review-form__preview[hidden] {
+  display: none;
+}
+
+.product-review-form__preview img {
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+.product-review-form__submit {
+  justify-self: start;
+}

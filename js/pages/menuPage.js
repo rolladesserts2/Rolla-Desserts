@@ -27,6 +27,7 @@ import { isNewProduct, newBadgeLabel } from '../core/new-badge.js';
 import { enablePhotoSwipe } from '../ui/photo-swipe.js';
 import { bestProductOffer, isOfferActive, offerDiscount } from '../core/offers.js';
 import { isSoldOut } from '../core/available-products.js';
+import { createProductReviews } from '../ui/product-reviews.js';
 
 const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
 
@@ -56,6 +57,8 @@ const thumbsWrap = modal ? modal.querySelector('.modal__thumbs') : null;
 const modalMedia = modal ? modal.querySelector('.modal__media') : null;
 const toast = document.getElementById('toast');
 const toastText = document.getElementById('toastText');
+const reviewsSection = modal ? modal.querySelector('[data-product-reviews]') : null;
+const productReviews = createProductReviews(reviewsSection, { lang });
 
 let products = [];
 let modalImages = [];
@@ -304,6 +307,7 @@ function openModal(dish) {
   state.modalDish = dish;
   state.modalQty = 1;
   state.modalPhoto = 0;
+  productReviews.show(dish.id);
 
   modalImages = productGallery(dish).map(resolveImageSrc);
   modalImg.src = modalImages[0] || resolveImageSrc(FALLBACK_IMAGE);
@@ -359,6 +363,7 @@ function closeModal() {
   modal.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('is-locked');
   state.modalDish = null;
+  productReviews.hide();
 }
 
 function updateModalTotal() {
