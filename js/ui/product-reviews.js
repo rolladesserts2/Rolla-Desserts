@@ -29,7 +29,6 @@ import {
   clampRating,
   escapeHtml,
   normalizeProductReview,
-  PHOTO_MAX_INPUT_BYTES,
   reviewCopy,
   reviewListMarkup,
   reviewSummaryText,
@@ -39,6 +38,8 @@ import { writeWithRetry } from '../core/retry-write.js';
 
 /** Tried in order until the encoded photo fits under the size cap. */
 const QUALITY_STEPS = [0.75, 0.65, 0.55, 0.45, 0.35];
+/** A file bigger than this is refused before it is even decoded. */
+const PHOTO_MAX_INPUT_BYTES = 20 * 1024 * 1024;
 
 async function loadBitmap(file) {
   if (typeof createImageBitmap === 'function') {
