@@ -7,6 +7,7 @@ export const ADMIN_PERMISSIONS = Object.freeze([
   'offers',
   'settings',
   'customers',
+  'personal-data',
 ]);
 
 const MODULE_PERMISSIONS = Object.freeze({

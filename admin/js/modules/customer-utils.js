@@ -219,3 +219,15 @@ export function customerSummary(customers) {
 export function customerOrderTotal(order) {
   return orderTotal(order);
 }
+
+/**
+ * Personal data (phone, address, location) is a per-admin permission. An
+ * account without it still sees that a customer has a number, not the number.
+ */
+export function maskPersonal(value, { allowed = false } = {}) {
+  const text = String(value == null ? '' : value).trim();
+  if (!text) return '';
+  if (allowed) return text;
+  if (text.length <= 4) return '••••';
+  return `${text.slice(0, 3)}${'•'.repeat(Math.max(3, text.length - 5))}${text.slice(-2)}`;
+}

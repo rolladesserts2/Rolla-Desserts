@@ -34,6 +34,8 @@ import {
   ORDER_STATUSES,
   statusId,
 } from './order-utils.js';
+import { hasPermission } from './admins-utils.js';
+import { maskPersonal } from './customer-utils.js';
 
 function customerOf(order) {
   const customer = order?.customer && typeof order.customer === 'object' ? order.customer : {};
@@ -153,6 +155,10 @@ export function mountOrders(container, ctx = {}) {
   let selectedStatus = 'all';
   let selectedDate = 'all';
   let search = typeof ctx.getQuery === 'function' ? String(ctx.getQuery() || '') : '';
+  /* Phone, address and the map pin are personal data: the account needs the
+     permission, the owner always has it. */
+  const canSeePersonalData = hasPermission(ctx.access, 'personal-data');
+  const personal = (value) => maskPersonal(value, { allowed: canSeePersonalData });
   let unsubscribe = null;
   let detailClose = null;
   let detailOverlay = null;
@@ -307,7 +313,7 @@ export function mountOrders(container, ctx = {}) {
             <td>
               <span class="admin-table__customer">
                 <strong>${esc(customer.name || t('admin.unknownCustomer'))}</strong>
-                ${customer.phone ? `<span dir="auto">${esc(customer.phone)}</span>` : ''}
+                ${customer.phone ? `<span dir="auto">${esc(personal(customer.phone))}</span>` : ''}
               </span>
             </td>
             <td><span class="admin-orders__total">${esc(formatCurrency(orderTotal(order)))}</span></td>
@@ -472,8 +478,12 @@ export function mountOrders(container, ctx = {}) {
           <h3>${esc(t('admin.orderCustomerTitle'))}</h3>
           <dl class="admin-order-detail__facts">
             <div><dt>${esc(t('admin.tableCustomer'))}</dt><dd>${esc(customer.name || '—')}</dd></div>
-            <div><dt>${esc(t('admin.customerPhone'))}</dt><dd dir="auto">${esc(customer.phone || '—')}</dd></div>
-            <div><dt>${esc(t('admin.customerAddress'))}</dt><dd>${esc(customer.address || '—')}</dd></div>
+            <div><dt>${esc(t('admin.customerPhone'))}</dt><dd dir="auto">${esc(personal(customer.phone) || '—')}</dd></div>
+            <div><dt>${esc(t('admin.customerAddress'))}</dt><dd>${esc(
+              customer.address ? personal(customer.address) : '—',
+            )}${canSeePersonalData ? '' : ` <span class="admin-personal-hidden">${esc(
+              t('admin.personalDataHidden'),
+            )}</span>`}</dd></div>
             <div><dt>${esc(t('admin.orderDay'))}</dt><dd>${esc(orderDayText(order))}</dd></div>
             <div><dt>${esc(t('admin.orderLandmark'))}</dt><dd>${esc(customer.landmark || '—')}</dd></div>
             <div><dt>${esc(t('admin.orderPayment'))}</dt><dd>${esc(payment)}</dd></div>

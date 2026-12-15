@@ -10,12 +10,14 @@ import { googleMapsUrl } from '../../../js/store/location.js';
 import { formatCurrency, formatDate, formatNumber, t } from '../i18n-admin.js';
 import { emptyState, errorState, esc, icon, openDialog, showToast } from '../components/ui.js';
 import { orderReference, statusId, ORDER_STATUSES } from './order-utils.js';
+import { hasPermission } from './admins-utils.js';
 import {
   buildCustomerRows,
   customerOrderTotal,
   customerSummary,
   egyptPhoneNumber,
   filterCustomers,
+  maskPersonal,
   sortCustomers,
 } from './customer-utils.js';
 
@@ -68,6 +70,10 @@ export function mountCustomers(container, ctx = {}) {
   let detailClose = null;
   let detailOverlay = null;
   let selectedCustomerKey = null;
+  /* The phone and the address are personal data: an admin needs the permission
+     for them, the owner always has it. */
+  const canSeePersonalData = hasPermission(ctx.access, 'personal-data');
+  const personal = (value) => maskPersonal(value, { allowed: canSeePersonalData });
   let destroyed = false;
 
   function rebuild() {
@@ -242,7 +248,7 @@ export function mountCustomers(container, ctx = {}) {
         <span class="admin-customer-card__identity">
           <strong>${esc(name)}</strong>
           ${username ? `<span class="admin-customers__username" dir="ltr">${esc(username)}</span>` : ''}
-          ${customer.phone ? `<span dir="auto">${esc(customer.phone)}</span>` : ''}
+          ${customer.phone ? `<span dir="auto">${esc(personal(customer.phone))}</span>` : ''}
           <span class="admin-customers__signup">${
             customer.signupAt ? `${esc(t('admin.customerSignup'))} ${esc(formatDate(customer.signupAt))} · ` : ''
           }${esc(ordered)}</span>
@@ -291,7 +297,7 @@ export function mountCustomers(container, ctx = {}) {
   }
 
   function detailBody(customer) {
-    const phone = egyptPhoneNumber(customer.phone);
+    const phone = canSeePersonalData ? egyptPhoneNumber(customer.phone) : '';
     const whatsappDigits = phone.replace(/\D/g, '');
     const locationUrl = googleMapsUrl(customer.lastLocation);
     return `
@@ -313,9 +319,9 @@ export function mountCustomers(container, ctx = {}) {
             <div>
               <dt>${esc(t('admin.customerPhone'))}</dt>
               <dd class="admin-customer-detail__phone" dir="auto">
-                ${esc(customer.phone || '—')}
+                ${esc(personal(customer.phone) || '—')}
                 ${
-                  customer.phone
+                  customer.phone && canSeePersonalData
                     ? `<button class="admin-customer-detail__copy" type="button" data-copy-phone="${esc(
                         customer.phone,
                       )}">${esc(t('admin.customerCopyPhone'))}</button>`
@@ -386,7 +392,7 @@ export function mountCustomers(container, ctx = {}) {
     const title = detailOverlay.querySelector('.admin-modal__title');
     const subtitle = detailOverlay.querySelector('.admin-modal__sub');
     if (title) title.textContent = customer.name || t('admin.unknownCustomer');
-    if (subtitle) subtitle.textContent = customer.phone || t('admin.customerDetails');
+    if (subtitle) subtitle.textContent = personal(customer.phone) || t('admin.customerDetails');
     detailOverlay.querySelector('[data-dialog-close]')?.setAttribute('aria-label', t('admin.closeDialog'));
   }
 
