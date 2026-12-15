@@ -1,50 +1,33 @@
 /**
  * ROLLA DESSERTS — cream preview.
  *
- * Sets the home hero the way the approved mockup does: a real product photo in
- * a soft rounded frame with a caption underneath, a centred two-line headline
- * with a small ornament, two pill buttons, a one-line reassurance strip, and on
- * a phone a bottom tab bar. No borrowed artwork anywhere.
+ * Reskin only: every word, photo, nav item and page stays exactly as it is.
+ * This file changes layout and decoration only:
+ *  - the hero copy column is centred with a small ornament over the headline
+ *  - a real product photo from the repo sits in a soft rounded frame with the
+ *    product's own name as the caption underneath
+ *  - the existing reassurance line under the buttons becomes one quiet strip
+ *  - on a phone, a bottom tab bar carries four of the site's own nav links
  */
 
 const PHOTO = '../assets/images/products/0eMDVPi6DI6xuxU3YjLa.jpg';
 
-const COPY = {
-  ar: {
-    lineOne: 'مذاق يدوي..',
-    lineTwo: 'يليق بلحظاتك الخاصة',
-    caption: 'رول الباردة بالشوكولاتة البلجيكية الفاخرة',
-    strip: 'توصيل داخل الإسكندرية · الحجز قبلها بـ 24 ساعة',
-    featured: 'مختارات اليوم',
-    addLabel: 'أضف للسلة',
-    tabs: ['الرئيسية', 'المنيو', 'السلة', 'حسابي'],
-    hrefs: ['index.html', 'menu-ar.html', 'cart.html', 'account.html'],
-  },
-  en: {
-    lineOne: 'Made by hand,',
-    lineTwo: 'for your own moments',
-    caption: 'Signature Belgian chocolate roll',
-    strip: 'Delivered inside Alexandria · Pre-order 24h ahead',
-    featured: "Today's picks",
-    addLabel: 'Add to cart',
-    tabs: ['Home', 'Menu', 'Cart', 'Account'],
-    hrefs: ['index.html', 'menu.html', 'cart.html', 'account.html'],
-  },
-};
+const TABS = [
+  { label: 'الرئيسية', href: 'index.html' },
+  { label: 'القائمة', href: 'menu-ar.html' },
+  { label: 'السلة', href: 'cart.html' },
+  { label: 'حسابي', href: 'account.html' },
+];
 
-function isArabic() {
-  return document.documentElement.lang === 'ar' || document.documentElement.dir === 'rtl';
-}
-
-function refineHeadline(copy) {
+function centreCopy() {
   const title = document.querySelector('.hero-title');
-  if (!title) return;
-  title.innerHTML = `${copy.lineOne}<br /><span class="text-gradient">${copy.lineTwo}</span>`;
-  const copyColumn = title.closest('.hero-grid-inner')?.firstElementChild;
-  if (copyColumn) copyColumn.classList.add('preview-hero-copy');
+  if (!title) return null;
+  const column = title.closest('.hero-grid-inner')?.firstElementChild;
+  if (column) column.classList.add('preview-hero-copy');
+  return column;
 }
 
-function buildStage(copy) {
+function buildStage() {
   const hero = document.querySelector('.hero-grid-inner');
   if (!hero) return;
   const column = hero.lastElementChild;
@@ -56,42 +39,32 @@ function buildStage(copy) {
     <div class="preview-hero-photo">
       <img src="${PHOTO}" alt="" fetchpriority="high" decoding="async" />
     </div>
-    <p class="preview-hero-caption">${copy.caption}</p>`;
+    <p class="preview-hero-caption"></p>`;
   column.insertBefore(stage, column.firstChild);
+
+  // The caption is the product's own name, read from the featured row once it renders.
+  const caption = stage.querySelector('.preview-hero-caption');
+  let tries = 0;
+  const pick = () => {
+    const name = document.querySelector('#featuredGrid .dish-name');
+    if (name && name.textContent.trim()) {
+      caption.textContent = name.textContent.trim();
+      return;
+    }
+    if (tries++ < 20) setTimeout(pick, 250);
+  };
+  pick();
 }
 
-function reassuranceStrip(copy) {
-  const copyColumn = document.querySelector('.preview-hero-copy');
-  if (!copyColumn || copyColumn.querySelector('.preview-strip')) return;
-  const strip = document.createElement('p');
-  strip.className = 'preview-strip';
-  strip.textContent = copy.strip;
-  const actions = copyColumn.querySelector('.btn')?.parentElement;
-  if (actions) actions.insertAdjacentElement('afterend', strip);
-  else copyColumn.appendChild(strip);
-}
-
-function featuredTitle(copy) {
-  const titles = document.querySelectorAll('.section-title');
-  const first = titles[0];
-  if (first) first.textContent = copy.featured;
-  const cta = copy.tabs ? copy.addLabel : '';
-  document.querySelectorAll('#featuredGrid .dish-cta').forEach((node) => {
-    node.textContent = cta;
-  });
-}
-
-function bottomTabs(copy) {
+function bottomTabs() {
   if (document.querySelector('.preview-tabs')) return;
   const bar = document.createElement('nav');
   bar.className = 'preview-tabs';
-  bar.setAttribute('aria-label', copy.featured);
-  bar.innerHTML = copy.tabs
-    .map(
-      (label, index) =>
-        `<a class="preview-tabs__item" href="${copy.hrefs[index]}"><span class="preview-tabs__dot" aria-hidden="true"></span>${label}</a>`,
-    )
-    .join('');
+  bar.setAttribute('aria-label', 'تنقل سريع');
+  bar.innerHTML = TABS.map(
+    (tab) =>
+      `<a class="preview-tabs__item" href="${tab.href}"><span class="preview-tabs__dot" aria-hidden="true"></span>${tab.label}</a>`,
+  ).join('');
   document.body.appendChild(bar);
 }
 
@@ -118,10 +91,7 @@ function motion() {
   }
 }
 
-const copy = isArabic() ? COPY.ar : COPY.en;
-refineHeadline(copy);
-buildStage(copy);
-reassuranceStrip(copy);
-featuredTitle(copy);
-bottomTabs(copy);
+centreCopy();
+buildStage();
+bottomTabs();
 motion();

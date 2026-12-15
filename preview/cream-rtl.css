@@ -604,20 +604,17 @@ footer .text-zinc-500 {
   width: 100%;
 }
 
-.preview-strip {
-  margin-top: 18px;
+.preview-hero-copy .hero-lead-line {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(43, 33, 28, 0.08);
   font-size: 0.8rem;
   color: var(--color-ink-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-}
-
-.preview-strip::before {
-  content: "\2713";
-  color: #7fae6f;
-  font-weight: 800;
+  max-width: none;
 }
 
 .preview-hero-stage {
@@ -728,10 +725,6 @@ footer .text-zinc-500 {
 
 #featuredGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-#featuredGrid .dish-card:nth-child(n + 4) {
-  display: none;
 }
 
 .dish-grid .dish-cta {
