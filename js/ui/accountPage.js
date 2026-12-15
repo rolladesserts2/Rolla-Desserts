@@ -9,6 +9,8 @@ import { favourites } from '../core/favourites.js';
 import { MAX_PHOTO_CHARS, normalizeAddresses } from '../core/user-profile.js';
 import { reverseGeocode } from '../core/reverse-geocode.js';
 import { geolocationErrorKey } from '../store/location.js';
+import { pointsBalance } from '../core/loyalty-points.js';
+import { getUserOrders } from '../store/auth.js';
 import { auth } from '../store/firebase.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
@@ -231,6 +233,25 @@ function fillProfile(profile, user = null) {
 let currentUid = null;
 let profileLoad = 0;
 
+/* Points: one point per 10 EGP paid on delivered orders, 100 points = 50 EGP off.
+   A balance that could not be read is said to be unavailable, never shown as zero. */
+async function paintPoints(uid) {
+  const balanceEl = document.getElementById('pointsBalance');
+  const ruleEl = document.getElementById('pointsRule');
+  if (!balanceEl) return;
+  let balance = pointsBalance({ orders: [], lang, available: false });
+  if (uid) {
+    try {
+      balance = pointsBalance({ orders: await getUserOrders(uid), lang });
+    } catch {
+      balance = pointsBalance({ orders: [], lang, available: false });
+    }
+  }
+  balanceEl.textContent = balance.label;
+  balanceEl.classList.toggle('is-unavailable', !balance.available);
+  if (ruleEl) ruleEl.textContent = balance.rule;
+}
+
 watchAuth(async (user) => {
   const loadId = ++profileLoad;
   if (!user) {
@@ -239,10 +260,12 @@ watchAuth(async (user) => {
     if (ownerNavLink) ownerNavLink.hidden = true;
     currentUid = null;
     fillProfile(null);
+    paintPoints(null);
     return;
   }
 
   currentUid = user.uid;
+  paintPoints(user.uid);
   signedOutEl.hidden = true;
   signedInEl.hidden = false;
   profileError.classList.remove('is-visible');

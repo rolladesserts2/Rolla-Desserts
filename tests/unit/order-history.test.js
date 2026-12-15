@@ -71,12 +71,17 @@ test('a saved order can be placed again from the live catalog', () => {
 
 const read = (file) => readFileSync(fileURLToPath(new URL(`../../${file}`, import.meta.url)), 'utf8');
 
-test('the account page shows the device list and never asks the server for orders', () => {
+test('the account page keeps the device list, and reads the customer\'s own orders only for the points', () => {
   const page = read('js/ui/accountPage.js');
   assert.match(page, /readOrderHistory\(\)/);
   assert.match(page, /data-reorder=/);
   assert.match(page, /reorderFromHistory/);
-  assert.doesNotMatch(page, /getUserOrders/, 'the rules do not let a customer read their own orders');
+  /* The list stays device-local. The points balance has to come from the real
+     orders, because only the shop knows which ones were delivered; the rules
+     let a signed-in customer read the orders carrying their own user id. */
+  assert.match(page, /getUserOrders\(uid\)/);
+  const rules = read('firestore.rules');
+  assert.match(rules, /signedIn\(\) && resource\.data\.userId == request\.auth\.uid/);
   const cart = read('js/ui/cartPage.js');
   assert.match(cart, /saveOrderToHistory\(saved\)/);
   const html = read('account.html');

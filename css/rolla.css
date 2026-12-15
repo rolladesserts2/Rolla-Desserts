@@ -4175,3 +4175,18 @@ body.account-page .pwa-install-hint {
 .modal__fav svg { width: 1.15rem; height: 1.15rem; fill: none; }
 .modal__fav.is-saved { color: #fb7185; border-color: rgba(251, 113, 133, 0.55); background: rgba(63, 12, 24, 0.75); }
 .modal__fav.is-saved svg { fill: currentColor; }
+
+/* The loyalty balance: a real number with the rule beside it. */
+.points-balance {
+  margin: 0.35rem 0 0.15rem;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #f4f4f5;
+}
+
+.points-balance.is-unavailable {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #a1a1aa;
+}
