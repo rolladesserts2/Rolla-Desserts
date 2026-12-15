@@ -1564,3 +1564,72 @@
     font-size: 0.8rem !important;
   }
 }
+
+/* The box swap picker: only what the box can still afford, and a way out. */
+.box-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+.box-picker[hidden] {
+  display: none;
+}
+.box-picker__panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: var(--surface, #14100f);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px 18px 0 0;
+  padding: 16px;
+}
+.box-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.box-picker__list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.box-picker__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  text-align: start;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  color: inherit;
+  cursor: pointer;
+}
+.box-picker__row.is-current {
+  border-color: var(--accent, #e11d48);
+}
+.box-picker__img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+.box-picker__name {
+  flex: 1 1 auto;
+}
+.box-picker__price {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.box-picker__remove {
+  width: 100%;
+}

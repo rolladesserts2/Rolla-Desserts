@@ -8,7 +8,11 @@ import {
   boxTotal,
   buildBox,
   eligibleBoxProducts,
+  removeBoxItem,
+  replaceBoxItem,
+  swapAllowance,
   swapBoxItem,
+  swapCandidates,
 } from '../../js/core/build-your-box.js';
 
 const products = [
@@ -135,4 +139,81 @@ test('the menu and the main navigation lead into the box builder', () => {
   for (const file of ['index.html', 'ar.html', 'menu.html', 'menu-ar.html', 'available.html', 'available-ar.html']) {
     assert.match(read(file), /href="box(-ar)?\.html"/, `${file} does not link to the box page`);
   }
+});
+
+/* The swap picker: a 100 EGP box with 25 left, swapping out a 30 EGP piece,
+   may offer anything up to 55, and never anything above it. */
+const pickerProducts = [
+  { id: 'a', price: 30, visible: true },
+  { id: 'b', price: 20, visible: true },
+  { id: 'c', price: 25, visible: true },
+  { id: 'd', price: 55, visible: true },
+  { id: 'e', price: 56, visible: true },
+  { id: 'f', price: 80, visible: true },
+];
+
+function pickerBox() {
+  return {
+    items: [
+      { id: 'a', quantity: 1 },
+      { id: 'b', quantity: 1 },
+      { id: 'c', quantity: 2 },
+    ],
+    budget: 100,
+    total: 100,
+    remaining: 0,
+    pieces: 4,
+    empty: false,
+  };
+}
+
+test('a swap may spend what is left plus the price of the piece it replaces', () => {
+  const box = { ...pickerBox(), items: [{ id: 'a', quantity: 1 }, { id: 'c', quantity: 1 }], total: 55, remaining: 45 };
+  assert.equal(swapAllowance(box, 0, pickerProducts), 75, '45 left plus the 30 the piece frees');
+});
+
+test('the picker offers only what the box can still afford, cheapest first', () => {
+  const box = { ...pickerBox(), items: [{ id: 'a', quantity: 1 }, { id: 'f', quantity: 1 }], total: 110, remaining: 0, budget: 110 };
+  const allowance = swapAllowance(box, 0, pickerProducts);
+  const ids = swapCandidates(box, 0, pickerProducts).map((product) => product.id);
+  assert.equal(allowance, 30, 'nothing left, so only the piece being replaced is free to spend');
+  assert.deepEqual(ids, ['b', 'c', 'a'], 'b 20 and c 25 fit, a 30 is the piece itself, nothing above');
+  for (const product of swapCandidates(box, 0, pickerProducts)) {
+    assert.ok(product.price <= allowance, `${product.id} must fit the allowance`);
+  }
+});
+
+test('picking a replacement keeps the box inside the budget and updates the totals', () => {
+  const box = { ...pickerBox(), items: [{ id: 'a', quantity: 1 }, { id: 'b', quantity: 1 }], total: 50, remaining: 50, budget: 100 };
+  const next = replaceBoxItem(box, 0, 'd', pickerProducts);
+  assert.equal(next.items[0].id, 'd');
+  assert.equal(next.total, 75);
+  assert.equal(next.remaining, 25);
+  assert.equal(next.pieces, 2);
+});
+
+test('a replacement that cannot fit the whole quantity keeps only what fits', () => {
+  const box = { items: [{ id: 'b', quantity: 3 }], budget: 100, total: 60, remaining: 40, pieces: 3, empty: false };
+  const next = replaceBoxItem(box, 0, 'd', pickerProducts);
+  assert.equal(next.items[0].id, 'd');
+  assert.equal(next.items[0].quantity, 1, '55 a piece, 100 to spend, so one piece');
+  assert.ok(next.total <= 100);
+});
+
+test('removing a piece takes it out and gives its price back to the budget', () => {
+  const box = { items: [{ id: 'a', quantity: 1 }, { id: 'b', quantity: 2 }], budget: 100, total: 70, remaining: 30, pieces: 3, empty: false };
+  const next = removeBoxItem(box, 0, pickerProducts);
+  assert.deepEqual(next.items, [{ id: 'b', quantity: 2 }]);
+  assert.equal(next.total, 40);
+  assert.equal(next.remaining, 60);
+  assert.equal(next.pieces, 2);
+  const emptied = removeBoxItem({ ...box, items: [{ id: 'a', quantity: 1 }], total: 30 }, 0, pickerProducts);
+  assert.equal(emptied.empty, true);
+  assert.equal(emptied.total, 0);
+  assert.equal(emptied.remaining, 100);
+});
+
+test('removing a slot that is not there changes nothing', () => {
+  const box = pickerBox();
+  assert.equal(removeBoxItem(box, 9, pickerProducts), box);
 });

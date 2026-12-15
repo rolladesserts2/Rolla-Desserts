@@ -124,6 +124,71 @@ export function swapBoxItem(box, index, products) {
   return box;
 }
 
+/**
+ * What a swap in one slot may spend: what is left of the budget plus the price
+ * of the piece being swapped out, which that piece frees.
+ *
+ * A 100 EGP box with 25 left, swapping out a 30 EGP piece, may pick anything up
+ * to 55.
+ */
+export function swapAllowance(box, index, products) {
+  const items = Array.isArray(box?.items) ? box.items : [];
+  const current = items[index];
+  const budget = Number(box?.budget) || 0;
+  const byId = new Map((Array.isArray(products) ? products : []).map((product) => [String(product.id), product]));
+  const currentPrice = current ? priceOf(byId.get(String(current.id))) : 0;
+  const quantity = current ? Number(current.quantity) || 1 : 0;
+  const freed = currentPrice * quantity;
+  const spentElsewhere = boxTotal(items, products) - freed;
+  return Math.max(0, budget - spentElsewhere);
+}
+
+/**
+ * The products a swap in one slot may offer: every eligible product whose price
+ * is at or under that allowance, cheapest first. Nothing unaffordable appears,
+ * so the customer never picks a dead end.
+ */
+export function swapCandidates(box, index, products) {
+  const allowance = swapAllowance(box, index, products);
+  return eligibleBoxProducts(products).filter((product) => priceOf(product) <= allowance);
+}
+
+/** Put one chosen product into a slot, keeping the box inside the budget. */
+export function replaceBoxItem(box, index, productId, products) {
+  const items = (Array.isArray(box?.items) ? box.items : []).map((item) => ({ ...item }));
+  const current = items[index];
+  if (!current) return box;
+  const byId = new Map((Array.isArray(products) ? products : []).map((product) => [String(product.id), product]));
+  const product = byId.get(String(productId));
+  const price = priceOf(product);
+  if (!product || !price) return box;
+  const allowance = swapAllowance(box, index, products);
+  const quantity = Math.max(1, Math.min(Number(current.quantity) || 1, Math.floor(allowance / price)));
+  items[index] = { id: String(product.id), quantity };
+  return settledBox(box, items, products);
+}
+
+/** Take a piece out of the box entirely and give its price back to the budget. */
+export function removeBoxItem(box, index, products) {
+  const items = (Array.isArray(box?.items) ? box.items : []).map((item) => ({ ...item }));
+  if (!items[index]) return box;
+  items.splice(index, 1);
+  return settledBox(box, items, products);
+}
+
+function settledBox(box, items, products) {
+  const total = boxTotal(items, products);
+  const budget = Number(box?.budget) || 0;
+  return {
+    ...box,
+    items,
+    total,
+    remaining: budget - total,
+    pieces: pieceCount(items),
+    empty: items.length === 0,
+  };
+}
+
 /** Cart-ready products for the whole box. */
 export function boxCartItems(box, products) {
   const byId = new Map((Array.isArray(products) ? products : []).map((product) => [String(product.id), product]));

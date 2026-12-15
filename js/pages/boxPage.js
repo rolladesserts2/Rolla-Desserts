@@ -9,7 +9,15 @@
 import { addToCart } from '../store/cart.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
-import { buildBox, boxCartItems, swapBoxItem } from '../core/build-your-box.js';
+import {
+  buildBox,
+  boxCartItems,
+  removeBoxItem,
+  replaceBoxItem,
+  swapAllowance,
+  swapCandidates,
+} from '../core/build-your-box.js';
+import { askSignIn } from '../ui/sign-in-gate.js';
 
 const lang = (document.documentElement.lang || 'en').toLowerCase().startsWith('ar') ? 'ar' : 'en';
 const currency = lang === 'ar' ? 'ج.م' : 'EGP';
@@ -20,6 +28,11 @@ const ui = {
     people: 'For how many people?',
     boxTitle: 'Your box',
     swap: 'Swap',
+    pickTitle: 'Choose a replacement',
+    pickHint: 'Anything up to {price}',
+    pickNone: 'Nothing else on the menu fits what is left in this box. You can take this piece out instead.',
+    pickRemove: 'Remove from the box',
+    pickClose: 'Close',
     total: 'Box total',
     remaining: 'Left in your budget',
     add: 'Add the box to the cart',
@@ -35,6 +48,11 @@ const ui = {
     people: 'لعدد كام شخص؟',
     boxTitle: 'البوكس بتاعك',
     swap: 'بدّل',
+    pickTitle: 'اختار البديل',
+    pickHint: 'أي صنف لحد {price}',
+    pickNone: 'مفيش صنف تاني بيدخل في الفلوس الفاضلة في البوكس ده. تقدر تشيل القطعة دي بدل كده.',
+    pickRemove: 'شيل من البوكس',
+    pickClose: 'اقفل',
     total: 'إجمالي البوكس',
     remaining: 'فاضل من الميزانية',
     add: 'أضف البوكس للسلة',
@@ -170,19 +188,97 @@ budgetInput?.addEventListener('input', () => setBudget(budgetInput.value));
 peopleMinus?.addEventListener('click', () => setPeople(state.people - 1));
 peoplePlus?.addEventListener('click', () => setPeople(state.people + 1));
 
+/* The swap picker: only what the box can still afford, plus a way to take the
+   piece out entirely. The allowance is what is left plus what this piece frees,
+   so nothing unaffordable is ever offered and there is no dead end. */
+let picker = null;
+let pickerIndex = -1;
+
+function pickerElement() {
+  if (picker) return picker;
+  picker = document.createElement('div');
+  picker.className = 'box-picker';
+  picker.hidden = true;
+  picker.setAttribute('role', 'dialog');
+  picker.setAttribute('aria-modal', 'true');
+  picker.innerHTML = '<div class="box-picker__panel"></div>';
+  document.body.appendChild(picker);
+  picker.addEventListener('click', (event) => {
+    if (event.target === picker) closePicker();
+    const close = event.target.closest('[data-pick-close]');
+    if (close) {
+      closePicker();
+      return;
+    }
+    const remove = event.target.closest('[data-pick-remove]');
+    if (remove) {
+      box = removeBoxItem(box, pickerIndex, products);
+      closePicker();
+      render();
+      return;
+    }
+    const choice = event.target.closest('[data-pick-id]');
+    if (!choice) return;
+    box = replaceBoxItem(box, pickerIndex, choice.dataset.pickId, products);
+    closePicker();
+    render();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && picker && !picker.hidden) closePicker();
+  });
+  return picker;
+}
+
+function closePicker() {
+  if (picker) picker.hidden = true;
+  pickerIndex = -1;
+}
+
+function openPicker(index) {
+  if (!box || !box.items[index]) return;
+  pickerIndex = index;
+  const allowance = swapAllowance(box, index, products);
+  const current = box.items[index];
+  /* The piece being replaced is not an offer: what is left is the real choice,
+     and when there is none the panel says so in words instead of showing an
+     empty list. */
+  const candidates = swapCandidates(box, index, products).filter(
+    (product) => String(product.id) !== String(current.id),
+  );
+  const panel = pickerElement().querySelector('.box-picker__panel');
+  const rows = candidates
+    .map((product) => {
+      const image = product.img || product.image;
+      const currentClass = String(product.id) === String(current.id) ? ' is-current' : '';
+      return `<button type="button" class="box-picker__row${currentClass}" data-pick-id="${escapeHtml(product.id)}">
+        ${image ? `<img class="box-picker__img" src="${escapeHtml(resolveImageSrc(image))}" alt="" loading="lazy" />` : '<span class="box-picker__img" aria-hidden="true">🍰</span>'}
+        <span class="box-picker__name">${escapeHtml(nameOf(product))}</span>
+        <span class="box-picker__price">${escapeHtml(money(product.price))}</span>
+      </button>`;
+    })
+    .join('');
+  panel.innerHTML = `
+    <div class="box-picker__head">
+      <strong>${escapeHtml(text.pickTitle)}</strong>
+      <button type="button" class="mini-btn" data-pick-close>${escapeHtml(text.pickClose)}</button>
+    </div>
+    <p class="store-hint">${escapeHtml(text.pickHint.replace('{price}', money(allowance)))}</p>
+    <div class="box-picker__list">${rows || `<p class="store-hint" role="status">${escapeHtml(text.pickNone)}</p>`}</div>
+    <button type="button" class="mini-btn mini-btn--danger box-picker__remove" data-pick-remove>${escapeHtml(text.pickRemove)}</button>
+  `;
+  pickerElement().hidden = false;
+  panel.querySelector('[data-pick-id], [data-pick-remove]')?.focus();
+}
+
 listEl?.addEventListener('click', (event) => {
   const button = event.target.closest('[data-swap]');
   if (!button) return;
-  const index = Number(button.dataset.swap);
-  const swapped = swapBoxItem(box, index, products);
-  if (swapped !== box) {
-    box = swapped;
-    render();
-  }
+  openPicker(Number(button.dataset.swap));
 });
 
-addBtn?.addEventListener('click', () => {
+addBtn?.addEventListener('click', async () => {
   if (!box || box.empty) return;
+  if (!(await askSignIn({ host: addBtn.parentElement || document.body }))) return;
   const items = boxCartItems(box, products);
   if (!items.length) return;
   items.forEach(({ product, quantity }) => addToCart(product, quantity));
