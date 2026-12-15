@@ -80,7 +80,7 @@ html[lang="ar"] body {
   z-index: 50;
 }
 
-.site-header > div {
+.site-header > div:not(.mobile-nav) {
   height: 62px !important;
   padding-inline: 18px !important;
 }
@@ -1132,7 +1132,7 @@ main > section:first-of-type h1,
 
 @media (max-width: 430px) {
   .site-header .nav-pill,
-  .site-header > div {
+  .site-header > div:not(.mobile-nav) {
     gap: 6px !important;
   }
 
@@ -1214,7 +1214,7 @@ main > section:first-of-type h1,
   }
 
   .site-header .nav-pill,
-  .site-header > div {
+  .site-header > div:not(.mobile-nav) {
     max-width: calc(100vw - 20px);
     overflow-x: auto;
     scrollbar-width: none;
@@ -1281,7 +1281,7 @@ main > section:first-of-type h1,
 }
 
 .site-header .nav-pill,
-.site-header > div,
+.site-header > div:not(.mobile-nav),
 .site-header nav {
   flex-wrap: nowrap !important;
 }
