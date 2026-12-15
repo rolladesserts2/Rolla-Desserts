@@ -24,6 +24,21 @@ export function orderReference(order) {
   return String(order?.reference || `#${String(order?.id || '').slice(0, 8).toUpperCase()}`);
 }
 
+/**
+ * A new order reference, in the same shape the storefront writes:
+ * RD-<UTC yyyymmddhhmmss>-<4 random>. It is what the customer is told on
+ * WhatsApp, and the short number sits next to it.
+ */
+export function newOrderReference(now = Date.now(), random = Math.random) {
+  const stamp = new Date(now).toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
+  const suffix = Math.floor(Math.max(0, Math.min(0.999999, Number(random) || 0)) * 36 ** 4)
+    .toString(36)
+    .toUpperCase()
+    .padStart(4, '0')
+    .slice(-4);
+  return `RD-${stamp}-${suffix}`;
+}
+
 export function customerName(order) {
   return String(order?.customer?.fullName || '').trim();
 }

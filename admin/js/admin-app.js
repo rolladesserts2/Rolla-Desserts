@@ -27,6 +27,7 @@ import { mountMessages } from './modules/messages.js';
 import { mountActivity } from './modules/activity.js';
 import { mountReviews } from './modules/reviews.js';
 import { mountOrderRequests } from './modules/order-requests.js';
+import { mountOrderEntry } from './modules/order-entry.js';
 import { mountAdmins } from './modules/admins.js';
 import { mountOffers } from './modules/offers.js';
 import { mountBotChat } from './modules/bot-chat.js';
@@ -161,6 +162,7 @@ const MODULE_MOUNTS = {
   messages: mountMessages,
   activity: mountActivity,
   reviews: mountReviews,
+  'order-entry': mountOrderEntry,
   'order-requests': mountOrderRequests,
   admins: mountAdmins,
   offers: mountOffers,
