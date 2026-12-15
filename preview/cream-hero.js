@@ -40,16 +40,18 @@ function buildStage() {
     <p class="preview-hero-caption"></p>`;
   column.insertBefore(stage, column.firstChild);
 
-  // The caption is the product's own name, read from the featured row once it renders.
+  // The frame shows a real product from the catalogue, and the caption is that
+  // product's own name, so the two can never disagree.
   const caption = stage.querySelector('.preview-hero-caption');
+  const frame = stage.querySelector('.preview-hero-photo');
   let tries = 0;
   const pick = () => {
-    const name = document.querySelector('#featuredGrid .dish-name');
-    if (name && name.textContent.trim()) {
-      caption.textContent = name.textContent.trim();
-      return;
-    }
-    if (tries++ < 20) setTimeout(pick, 250);
+    const card = document.querySelector('#featuredGrid .dish-card');
+    const name = card && card.querySelector('.dish-name');
+    const img = card && card.querySelector('.dish-media img');
+    if (name && name.textContent.trim()) caption.textContent = name.textContent.trim();
+    if (img && img.getAttribute('src')) frame.style.backgroundImage = `url('${img.getAttribute('src')}')`;
+    if ((!name || !name.textContent.trim()) && tries++ < 20) setTimeout(pick, 250);
   };
   pick();
 }
