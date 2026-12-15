@@ -4,8 +4,8 @@
  * Shows visible products flagged for Available Now with search, sort, and product modal.
  */
 
-import {
 import { productWhatsAppLink } from '../core/product-whatsapp.js';
+import {
   getAvailableProducts,
   getCategories,
   getCategory,

@@ -4,9 +4,15 @@ const PROFILE_FIELDS = ['username', 'fullName', 'phone', 'address', 'landmark'];
 export const MAX_PHOTO_CHARS = 180000;
 
 export function normalizeUserProfile(profile = {}) {
-  return Object.fromEntries(
+  const data = Object.fromEntries(
     PROFILE_FIELDS.map((field) => [field, String(profile[field] || '')]),
   );
+  /* These three are read back with the profile too. Without them the page
+     always came up with the notifications switch off and no photo. */
+  data.photo = normalizePhoto(profile.photo);
+  data.notifications = profile.notifications === true;
+  data.addresses = normalizeAddresses(profile.addresses);
+  return data;
 }
 
 export function normalizePhoto(value) {
@@ -28,7 +34,11 @@ export function normalizeAddresses(value) {
 }
 
 export function userProfileWriteData(profile = {}) {
-  const data = normalizeUserProfile(profile);
+  /* Only the fields the caller actually passed are written, so a save from the
+     details form cannot wipe a photo or a saved address. */
+  const data = Object.fromEntries(
+    PROFILE_FIELDS.map((field) => [field, String(profile[field] || '')]),
+  );
   if ('photo' in profile) data.photo = normalizePhoto(profile.photo);
   if ('notifications' in profile) data.notifications = profile.notifications === true;
   if ('addresses' in profile) data.addresses = normalizeAddresses(profile.addresses);

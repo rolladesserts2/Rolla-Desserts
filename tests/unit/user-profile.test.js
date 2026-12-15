@@ -20,8 +20,17 @@ test('user profile fields map from a Firestore document and write back consisten
     phone: '01001234567',
     address: 'Alexandria',
     landmark: 'Near the library',
+    photo: '',
+    notifications: false,
+    addresses: [],
   });
-  assert.deepEqual(userProfileWriteData(saved), normalizeUserProfile(saved));
+  assert.deepEqual(userProfileWriteData(saved), {
+    username: 'sweet-tooth',
+    fullName: 'Nadia Ali',
+    phone: '01001234567',
+    address: 'Alexandria',
+    landmark: 'Near the library',
+  });
   assert.deepEqual(userProfileWriteData({}), {
     username: '',
     fullName: '',
@@ -29,6 +38,14 @@ test('user profile fields map from a Firestore document and write back consisten
     address: '',
     landmark: '',
   });
+
+  /* The switch and the photo come back with the profile, or the page always
+     showed them off and empty. */
+  const stored = { notifications: true, photo: 'data:image/jpeg;base64,AAA', addresses: [{ id: 'a', address: 'x' }] };
+  const read = normalizeUserProfile(stored);
+  assert.equal(read.notifications, true);
+  assert.equal(read.photo, stored.photo);
+  assert.equal(read.addresses.length, 1);
 });
 
 test('Firestore user profiles stay self-readable and writable, with owner directory reads', () => {
