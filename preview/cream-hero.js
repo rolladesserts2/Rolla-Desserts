@@ -92,28 +92,6 @@ function bottomTabs() {
   document.body.appendChild(bar);
 }
 
-/* available-now: mark each card with a green availability badge */
-function availableBadges() {
-  const grid = document.querySelector('#availableGrid');
-  if (!grid) return;
-  const TRUCK =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h10v8H3z"/><path d="M13 10h4l3 3v2h-7z"/><circle cx="6.5" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/></svg>';
-  const paint = () => {
-    grid.querySelectorAll('.dish-card').forEach((card) => {
-      if (card.querySelector('.avail-badge')) return;
-      const body = card.querySelector('.dish-body');
-      if (!body) return;
-      const foot = card.querySelector('.dish-foot');
-      const badge = document.createElement('span');
-      badge.className = 'avail-badge';
-      badge.innerHTML = TRUCK + '<span>متاح للتوصيل اليوم</span>';
-      if (foot) body.insertBefore(badge, foot);
-      else body.appendChild(badge);
-    });
-  };
-  paint();
-  new MutationObserver(paint).observe(grid, { childList: true, subtree: true });
-}
 
 function motion() {
   if (!('IntersectionObserver' in window)) return;
@@ -217,5 +195,4 @@ function run() {
 run();
 [300, 800, 1500, 2500, 4000].forEach((delay) => setTimeout(run, delay));
 bottomTabs();
-availableBadges();
 motion();

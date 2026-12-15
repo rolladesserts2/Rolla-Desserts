@@ -1721,3 +1721,51 @@ header.site-header {
 #availableGrid .dish-meta {
   order: 3;
 }
+
+/* available page: the badge that is already in the markup, on the photo */
+.available-badge {
+  position: absolute;
+  inset-inline-start: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #ffffff !important;
+  border: 1px solid rgba(46, 125, 50, 0.28) !important;
+  color: #2e7d32 !important;
+  font-size: 0.66rem !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 16px -10px rgba(27, 73, 101, 0.5);
+}
+
+.available-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 72px 16px;
+  color: #6b7c8a;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background: var(--color-card);
+  border: 1px dashed #e6edf3;
+  border-radius: 22px;
+}
+
+/* phone: the filter row stacks instead of squeezing three controls */
+@media (max-width: 900px) {
+  #pageHero + section form,
+  #pageHero + section .flex {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  #pageHero + section .input,
+  #pageHero + section select,
+  #pageHero + section input,
+  #pageHero + section .btn {
+    width: 100% !important;
+    flex: 1 0 100% !important;
+  }
+}
