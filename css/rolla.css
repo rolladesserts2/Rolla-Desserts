@@ -2092,40 +2092,23 @@ select.input {
    nothing at all when nobody has saved the dish. */
 .modal__fav-count {
   position: absolute;
-  top: 3.68rem;
+  top: 3.62rem;
   inset-inline-start: auto;
   inset-inline-end: 3.9rem;
   z-index: 6;
-  box-sizing: border-box;
   width: 2.5rem;
-  padding: 0.14rem 0.18rem;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  background: rgba(9, 9, 11, 0.55);
-  backdrop-filter: blur(6px);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1;
   text-align: center;
   color: #ffffff;
+  /* No box: just the number, held readable over the photo by its shadow. */
+  text-shadow: 0 1px 2px rgba(9, 9, 11, 1), 0 0 6px rgba(9, 9, 11, 0.95);
   pointer-events: none;
 }
 
 .modal__fav-count[hidden] {
   display: none;
-}
-
-/* Arabic reads right to left, so the forward control belongs on the left and
-   points left, exactly the way the photo strip and the dots travel. The arrow
-   always points the way the pictures move, in both languages. */
-[dir="rtl"] .special-arrows,
-[dir="rtl"] .modal__nav {
-  direction: rtl;
-}
-
-[dir="rtl"] .special-arrow svg,
-[dir="rtl"] .modal-nav-btn svg {
-  transform: scaleX(-1);
 }
 
 /* --------------------------------------------------------------------------
