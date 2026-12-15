@@ -1312,3 +1312,23 @@ body.account-page .account-grid:has(#signedIn[hidden]) {
     padding-top: 0.8rem;
   }
 }
+
+/* The shared sheet paints scrollbars near-black for the old dark theme; on
+   these white pages that reads as a black bar at the page edge. Keep them
+   light and quiet here. */
+body.cart-page ::-webkit-scrollbar,
+body.account-page ::-webkit-scrollbar,
+html:has(> body.cart-page)::-webkit-scrollbar,
+html:has(> body.account-page)::-webkit-scrollbar { width: 10px; height: 10px; }
+body.cart-page ::-webkit-scrollbar-track,
+body.account-page ::-webkit-scrollbar-track,
+html:has(> body.cart-page)::-webkit-scrollbar-track,
+html:has(> body.account-page)::-webkit-scrollbar-track { background: #f4f1ea; }
+body.cart-page ::-webkit-scrollbar-thumb,
+body.account-page ::-webkit-scrollbar-thumb,
+html:has(> body.cart-page)::-webkit-scrollbar-thumb,
+html:has(> body.account-page)::-webkit-scrollbar-thumb { background: #d9d2c4; border: 2px solid #f4f1ea; border-radius: 999px; }
+body.cart-page ::-webkit-scrollbar-thumb:hover,
+body.account-page ::-webkit-scrollbar-thumb:hover,
+html:has(> body.cart-page)::-webkit-scrollbar-thumb:hover,
+html:has(> body.account-page)::-webkit-scrollbar-thumb:hover { background: #c4bba9; }

@@ -215,3 +215,15 @@ body.bx-page .bx-date { position: relative; }
   pointer-events: none;
 }
 [dir="rtl"] body.bx-page .bx-date:has(input[type="date"]:invalid:not(:focus)) input::-webkit-datetime-edit { color: transparent; }
+
+/* The shared sheet paints scrollbars near-black for the old dark theme; on
+   these white pages that reads as a black bar inside the swap picker and at
+   the page edge. Keep them light and quiet here. */
+body.bx-page ::-webkit-scrollbar,
+html:has(> body.bx-page)::-webkit-scrollbar { width: 10px; height: 10px; }
+body.bx-page ::-webkit-scrollbar-track,
+html:has(> body.bx-page)::-webkit-scrollbar-track { background: #f4f1ea; }
+body.bx-page ::-webkit-scrollbar-thumb,
+html:has(> body.bx-page)::-webkit-scrollbar-thumb { background: #d9d2c4; border: 2px solid #f4f1ea; border-radius: 999px; }
+body.bx-page ::-webkit-scrollbar-thumb:hover,
+html:has(> body.bx-page)::-webkit-scrollbar-thumb:hover { background: #c4bba9; }
