@@ -47,7 +47,10 @@ export async function mirrorFavourite(productId, saved) {
         return current + 1;
       }
       transaction.delete(favouriteRef);
-      const next = Math.max(0, current - 1);
+      /* A counter that is already zero stays untouched: the rules only allow a
+         move of one, so writing 0 over 0 would abort the whole action. */
+      if (current <= 0) return 0;
+      const next = current - 1;
       transaction.set(countRef, { count: next }, { merge: true });
       return next;
     });
