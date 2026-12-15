@@ -3238,3 +3238,8 @@ body.cart-page .cart-confirm input:checked,
   border-color: #c85a32 !important;
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fffdf9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.2 3.2L13 4.8'/%3E%3C/svg%3E") !important;
 }
+
+/* the drawer lists the eight pages; the cart lives in the header circle */
+.mobile-nav .mobile-nav__list .nav-link[href*="cart.html"] {
+  display: none !important;
+}
