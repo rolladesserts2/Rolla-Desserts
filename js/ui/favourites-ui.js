@@ -79,6 +79,15 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
     });
   }
 
+  /* The heart in the product dialog is written into the page as Arabic markup,
+     so an English page showed "أضف للمفضلة". Its spoken label follows the page
+     language and the saved state, like the hearts drawn on the cards. */
+  function heartLabel(saved) {
+    const ar = lang() === 'ar';
+    if (saved) return ar ? 'شيل من المفضلة' : 'Remove from favourites';
+    return ar ? 'أضف للمفضلة' : 'Add to favourites';
+  }
+
   function paint() {
     root.querySelectorAll('[data-fav]').forEach((el) => {
       const id = el.getAttribute('data-fav');
@@ -86,6 +95,7 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
       const saved = store.has(id);
       el.classList.toggle('is-saved', saved);
       el.setAttribute('aria-pressed', saved ? 'true' : 'false');
+      if (el.closest('#dishModal')) el.setAttribute('aria-label', heartLabel(saved));
     });
   }
 

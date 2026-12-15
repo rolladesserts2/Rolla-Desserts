@@ -2144,3 +2144,97 @@ header.site-header {
     height: 2.1rem;
   }
 }
+
+/* ==========================================================================
+   The box builder's swap picker
+   --------------------------------------------------------------------------
+   The shared sheet draws this panel for the old dark theme: a near-black
+   sheet with the dish names in dark grey on top of it. It is opened from the
+   box page, which is cream like the rest of the preview, so the panel becomes
+   a light sheet with the same borders, radius and type as every other card.
+   ========================================================================== */
+.box-picker {
+  background: rgba(43, 33, 28, 0.34);
+  padding: 12px;
+}
+
+.box-picker__panel {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-line) !important;
+  border-radius: var(--radius-card) !important;
+  color: var(--color-ink) !important;
+  box-shadow: 0 -18px 60px -34px rgba(43, 33, 28, 0.6) !important;
+}
+
+.box-picker__head strong {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+}
+
+.box-picker__head .mini-btn {
+  min-height: 2.1rem;
+  padding-inline: 0.9rem;
+}
+
+.box-picker__list .store-hint {
+  color: var(--color-ink-muted);
+  margin: 0;
+}
+
+.box-picker__row {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+  border-radius: 16px !important;
+  color: var(--color-ink) !important;
+}
+
+.box-picker__row:hover,
+.box-picker__row:focus-visible {
+  background: var(--color-surface-muted) !important;
+  border-color: var(--color-line-strong) !important;
+}
+
+.box-picker__row.is-current {
+  border-color: var(--color-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.box-picker__name {
+  color: var(--color-ink) !important;
+  font-weight: 700;
+}
+
+.box-picker__price {
+  color: var(--color-accent) !important;
+}
+
+.box-picker__img {
+  border-radius: 12px;
+  background: var(--color-surface-muted);
+}
+
+.box-picker__remove {
+  margin-top: 4px;
+  color: #a63d1c !important;
+  border-color: rgba(166, 61, 28, 0.35) !important;
+}
+
+.box-picker__remove:hover {
+  background: #fdf1ec !important;
+}
+
+.box-picker__panel::-webkit-scrollbar {
+  width: 10px;
+}
+
+.box-picker__panel::-webkit-scrollbar-track {
+  background: var(--color-surface-muted);
+  border-radius: 999px;
+}
+
+.box-picker__panel::-webkit-scrollbar-thumb {
+  background: #d8c9b4;
+  border: 2px solid var(--color-surface-muted);
+  border-radius: 999px;
+}

@@ -55,10 +55,9 @@ function showFeedback(message, tone) {
 }
 
 if (form) {
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  function readFields() {
     const data = new FormData(form);
-    const fields = {
+    return {
       occasion: data.get('occasion'),
       date: data.get('date'),
       people: data.get('people'),
@@ -67,9 +66,29 @@ if (form) {
       name: data.get('name'),
       phone: data.get('phone'),
     };
+  }
+
+  /* An error message points at one field. Once that field is valid it stops
+     being true, so it goes away while the visitor is still typing instead of
+     sitting under a form that is now correct. */
+  let openError = null;
+  const clearWhenFixed = () => {
+    if (!openError) return;
+    const check = validateCustomRequest(readFields());
+    if (check.errors.includes(openError)) return;
+    openError = null;
+    showFeedback('', '');
+  };
+  form.addEventListener('input', clearWhenFixed);
+  form.addEventListener('change', clearWhenFixed);
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const fields = readFields();
 
     const check = validateCustomRequest(fields);
     if (!check.ok) {
+      openError = check.errors[0];
       showFeedback(COPY[check.errors[0]] || COPY.invalid, 'error');
       const first = form.querySelector(
         `[name="${check.errors[0] === 'descriptionLong' ? 'description' : check.errors[0]}"]`,
@@ -77,6 +96,7 @@ if (form) {
       first?.focus();
       return;
     }
+    openError = null;
 
     let message;
     try {

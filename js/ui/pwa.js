@@ -7,6 +7,12 @@ const isIosSafari =
 
 const DISMISS_KEY = 'rolla.installHintDismissed';
 
+/* The redesign preview is a copy of the site under /preview/. It has no service
+   worker of its own (the worker lives at the site root, so the preview's URL for
+   it 404s) and the install prompt does not belong in a preview the owner is
+   clicking through, where its bar floats over the cart. Both are skipped there. */
+const isPreview = /\/preview\//.test(window.location.pathname);
+
 let installPrompt = null;
 
 function isArabic() {
@@ -52,7 +58,7 @@ function buildCloseButton() {
   return close;
 }
 
-if (!standalone && !wasDismissed()) {
+if (!isPreview && !standalone && !wasDismissed()) {
   if (isIosSafari) {
     const hint = document.createElement('div');
     hint.id = 'pwaInstallHint';
@@ -100,7 +106,7 @@ if (!standalone && !wasDismissed()) {
   }
 }
 
-if ('serviceWorker' in navigator) {
+if (!isPreview && 'serviceWorker' in navigator) {
   /* Registered with the published cache version, so pressing the dashboard's
      cache-clear control installs a new worker and a new cache instead of
      waiting for the browser to notice on its own. */
