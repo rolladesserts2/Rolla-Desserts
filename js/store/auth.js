@@ -108,25 +108,51 @@ export async function signUpWithUsername({ username, password, fullName, phone }
     }
   }
 
+  /* Firestore can refuse the write for a moment after the account is created,
+     until the new user's token reaches it. Wait for the token, and give the
+     write one more try, so a fresh account is never left without a profile. */
   try {
-    await setDoc(doc(db, 'users', user.uid), {
-      username: normalizeUsername(username),
-      email: String(user.email || '').trim().toLowerCase(),
-      fullName: displayName,
-      phone: String(phone || '').trim(),
-      address: '',
-      landmark: '',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    await user.getIdToken(true);
+  } catch {
+    /* not fatal: the write below reports its own failure */
+  }
+  try {
+    try {
+      await setDoc(doc(db, 'users', user.uid), signUpProfile(user, {
+        username: normalizeUsername(username),
+        email: String(user.email || '').trim().toLowerCase(),
+        fullName: displayName,
+        phone: String(phone || '').trim(),
+      }));
+    } catch (firstError) {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await user.getIdToken(true).catch(() => {});
+      await setDoc(doc(db, 'users', user.uid), signUpProfile(user, {
+        username: normalizeUsername(username),
+        email: String(user.email || '').trim().toLowerCase(),
+        fullName: displayName,
+        phone: String(phone || '').trim(),
+      }));
+    }
   } catch (error) {
-    // The Auth account exists, so keep the user signed in and surface a clear
-    // warning instead of pretending the profile was saved.
     error.profileWriteFailed = true;
     throw error;
   }
 
   return user;
+}
+
+function signUpProfile(user, values) {
+  return {
+    username: values.username,
+    email: values.email,
+    fullName: values.fullName,
+    phone: values.phone,
+    address: '',
+    landmark: '',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
 }
 
 export async function signInWithUsername(username, password) {
