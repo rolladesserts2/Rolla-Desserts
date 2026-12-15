@@ -136,12 +136,27 @@ function badgeAndContacts() {
   if (grid) grid.classList.add('preview-contact');
 }
 
+function liftInstallPrompt() {
+  // Any fixed install prompt moves above the tab bar instead of covering it.
+  const nodes = document.querySelectorAll('body > *, body *');
+  for (const node of nodes) {
+    const style = getComputedStyle(node);
+    if (style.position !== 'fixed') continue;
+    const text = (node.textContent || '').trim();
+    if (!text || text.length > 60) continue;
+    if (!/تثبيت|install/i.test(text)) continue;
+    node.style.bottom = '96px';
+    node.style.zIndex = '50';
+  }
+}
+
 function run() {
   centreCopy();
   buildStage();
   watchCards();
   boxPhoto();
   badgeAndContacts();
+  liftInstallPrompt();
 }
 
 run();

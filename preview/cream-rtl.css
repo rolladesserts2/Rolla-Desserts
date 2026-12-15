@@ -1142,3 +1142,81 @@ main > section:first-of-type h1,
     font-size: 0.72rem !important;
   }
 }
+
+/* ---------- balance, first-screen product, and no dead-looking buttons ---------- */
+
+@media (min-width: 1024px) {
+  .hero-grid-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 48px !important;
+  }
+}
+
+.preview-hero-photo {
+  max-width: 470px !important;
+  aspect-ratio: 1 / 0.86 !important;
+}
+
+.preview-hero-copy .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.preview-hero-copy .btn-primary {
+  background: #c2603a !important;
+  color: #fff8f2 !important;
+}
+
+.preview-hero-copy .btn-ghost {
+  background: #fffdf9 !important;
+  border: 1px solid rgba(43, 33, 28, 0.16) !important;
+  color: var(--color-ink) !important;
+}
+
+/* nothing in the preview should look faded or half-drawn */
+.reveal,
+.preview-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+/* the empty showcase panel and its progress bar stay out of the way */
+.special-card {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .hero-grid-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+  }
+
+  .hero-grid-inner > div:last-child {
+    order: -1;
+    width: 100%;
+  }
+
+  .preview-hero-photo {
+    max-width: 100% !important;
+    aspect-ratio: 4 / 3 !important;
+  }
+
+  .preview-hero-copy h1 {
+    font-size: clamp(1.7rem, 1.1rem + 4vw, 2.2rem) !important;
+    line-height: 1.4 !important;
+  }
+
+  main > section:first-of-type {
+    padding-top: 92px !important;
+    padding-bottom: 24px !important;
+  }
+
+  .site-header .nav-pill,
+  .site-header > div {
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
