@@ -1431,3 +1431,70 @@ main,
   color: var(--color-primary) !important;
   background: rgba(200, 90, 50, 0.10) !important;
 }
+
+/* white page, whatever class the body carries */
+html body,
+html body.bg-ink,
+html body.store-body,
+html body.is-past-hero {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+/* ---------- menu: centred head, full-width search, pills row ---------- */
+
+#pageHero .max-w-2xl {
+  max-width: none !important;
+  margin-inline: auto;
+  text-align: center;
+}
+
+#pageHero h1,
+#pageHero p {
+  text-align: center;
+  margin-inline: auto;
+}
+
+#pageHero .eyebrow {
+  display: inline-flex;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #edf5ed;
+  border: 1px solid rgba(46, 125, 50, 0.22);
+  color: #2e7d32;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+#menuControls .input,
+#menuControls input[type="search"],
+#menuControls select {
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e6edf3;
+  color: #1b4965;
+}
+
+#menuControls > div > div:first-child,
+#menuControls .max-w-md {
+  max-width: none !important;
+  flex: 1 1 auto;
+}
+
+#menuControls .input[type="search"],
+#menuControls input[type="search"] {
+  width: 100%;
+}
+
+.menu-tabs > * {
+  background: #f8fafc !important;
+  border: 1px solid #e6edf3 !important;
+  color: #1b4965 !important;
+}
+
+.menu-tabs [aria-selected="true"],
+.menu-tabs .is-active {
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: #ffffff !important;
+}
