@@ -1,4 +1,5 @@
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
+import { heartMarkup } from './favourites-ui.js';
 import { isSoldOut } from '../core/available-products.js';
 import { photoCountLabel, productImageCount, resolveImageSrc } from '../core/product-gallery.js';
 import { bestsellerRanks } from '../core/bestsellers.js';
@@ -54,6 +55,7 @@ export function renderDishCards(dishes, container, options = {}) {
           '<span class="dish-badge" aria-hidden="true">' + escapeHtml(category?.emoji || '🍰') + '</span>' +
           (rank ? '<span class="dish-bestseller">#' + rank + ' ' + escapeHtml(bestsellerLabel) + '</span>' : '') +
           (fresh ? '<span class="dish-new">' + escapeHtml(newLabel) + '</span>' : '') +
+          heartMarkup(dish.id, lang === 'ar' ? 'أضف للمفضلة' : 'Add to favourites') +
           price +
           (soldOut
             ? '<span class="dish-stock dish-stock--out">' + escapeHtml(soldOutLabel) + '</span>'

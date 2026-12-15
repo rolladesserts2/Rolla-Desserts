@@ -1,0 +1,92 @@
+/**
+ * ROLLA DESSERTS — the heart next to a dish.
+ *
+ * One click listener on the page covers every card and the product dialog, so
+ * a dish rendered after the page loaded still works. The heart is drawn filled
+ * when the dish is saved and outlined when it is not.
+ */
+
+import { favourites } from '../core/favourites.js';
+
+const HEART =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+  '<path d="M12 20.5 4.6 13.4a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.4.4.4-.4a4.9 4.9 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z" ' +
+  'fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
+export function heartMarkup(id, label) {
+  return (
+    `<span class="dish-fav" role="button" tabindex="0" data-fav="${String(id)}"` +
+    ` aria-pressed="false" aria-label="${label}">${HEART}</span>`
+  );
+}
+
+export function initFavouritesUi({ root = typeof document !== 'undefined' ? document : null } = {}) {
+  const idle = { refresh() {} };
+  if (!root) return idle;
+  const store = favourites();
+  let lastProductId = '';
+
+  function paint() {
+    root.querySelectorAll('[data-fav]').forEach((el) => {
+      const id = el.getAttribute('data-fav');
+      if (!id) return;
+      const saved = store.has(id);
+      el.classList.toggle('is-saved', saved);
+      el.setAttribute('aria-pressed', saved ? 'true' : 'false');
+    });
+  }
+
+  function toggle(el) {
+    const id = el.getAttribute('data-fav');
+    if (!id) return;
+    store.toggle(id);
+    paint();
+  }
+
+  root.addEventListener(
+    'click',
+    (event) => {
+      const heart = event.target.closest('[data-fav]');
+      if (heart) {
+        event.preventDefault();
+        event.stopPropagation();
+        toggle(heart);
+        return;
+      }
+      const card = event.target.closest('.dish-card[data-id]');
+      if (card) {
+        lastProductId = card.getAttribute('data-id') || '';
+        const modalHeart = root.querySelector('#dishModal [data-fav]');
+        if (modalHeart && lastProductId) {
+          modalHeart.setAttribute('data-fav', lastProductId);
+          paint();
+        }
+      }
+    },
+    true,
+  );
+
+  root.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const heart = event.target.closest('[data-fav]');
+      if (!heart) return;
+      event.preventDefault();
+      event.stopPropagation();
+      toggle(heart);
+    },
+    true,
+  );
+
+  store.subscribe(paint);
+  paint();
+
+  return { refresh: paint };
+}
+
+if (typeof document !== 'undefined') {
+  const start = () => initFavouritesUi();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+}

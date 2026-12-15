@@ -3945,3 +3945,54 @@ body:has(.cart-bar:not([hidden])) .pwa-install-button,
 body:has(.cart-bar:not([hidden])) .pwa-install-hint {
   bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
+
+/* Favourites — a heart on every dish, and the list on the account page. */
+.dish-fav {
+  position: absolute;
+  top: 0.55rem;
+  inset-inline-start: 0.55rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(9, 9, 11, 0.55);
+  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.dish-fav svg { width: 1.15rem; height: 1.15rem; fill: none; }
+.dish-fav.is-saved { color: #fb7185; border-color: rgba(251, 113, 133, 0.55); background: rgba(63, 12, 24, 0.7); }
+.dish-fav.is-saved svg { fill: currentColor; }
+.dish-fav:hover, .dish-fav:focus-visible { transform: scale(1.08); color: #fda4af; }
+.dish-fav:focus-visible { outline: 2px solid var(--color-focus, #ff4d6d); outline-offset: 2px; }
+.fav-list { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.fav-card {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.02);
+}
+.fav-card__img { width: 4.5rem; height: 4.5rem; border-radius: 0.8rem; object-fit: cover; background: #1a1a20; }
+.fav-card__body { display: grid; gap: 0.2rem; min-width: 0; }
+.fav-card__name { font-weight: 700; font-size: 0.95rem; }
+.fav-card__price { font-size: 0.8rem; color: #a1a1aa; }
+.fav-card__actions { display: grid; gap: 0.4rem; justify-items: end; }
+.fav-card__remove {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: rgba(63, 12, 24, 0.6);
+  color: #fb7185;
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+}

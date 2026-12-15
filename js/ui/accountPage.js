@@ -5,6 +5,8 @@
 import { initI18n, t, getLang } from '../store/i18n.js';
 import { readOrderHistory, reorderLines } from '../core/customer-memory.js';
 import { addToCart } from '../store/cart.js';
+import { favourites } from '../core/favourites.js';
+import { resolveImageSrc } from '../core/product-gallery.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import {
   watchAuth,
@@ -312,4 +314,72 @@ signOutBtn.addEventListener('click', async () => {
     profileError.textContent = t('common.error', lang);
     profileError.classList.add('is-visible');
   }
+});
+/* --------------------------------------------------------------------------
+   Favourites — saved on this device, priced from the live catalogue.
+   -------------------------------------------------------------------------- */
+
+const favouritesList = document.getElementById('favouritesList');
+const favouritesEmpty = document.getElementById('favouritesEmpty');
+
+function favouriteDish(id) {
+  return catalogDishes.find((dish) => String(dish.id) === String(id));
+}
+
+function escapeFav(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderFavourites() {
+  if (!favouritesList) return;
+  const dishes = favourites()
+    .list()
+    .map(favouriteDish)
+    .filter(Boolean);
+  favouritesList.innerHTML = dishes
+    .map((dish) => {
+      const name = dish.name?.[lang] || dish.name?.en || dish.id;
+      return `<article class="fav-card">
+        <img class="fav-card__img" src="${escapeFav(resolveImageSrc(dish.img))}" alt="" loading="lazy" decoding="async" width="72" height="72" />
+        <div class="fav-card__body">
+          <p class="fav-card__name">${escapeFav(name)}</p>
+          <p class="fav-card__price">${escapeFav(String(dish.price))} ${currency}</p>
+        </div>
+        <div class="fav-card__actions">
+          <button type="button" class="btn btn-primary btn-sm" data-fav-cart="${escapeFav(dish.id)}">${t('account.addToCart', lang)}</button>
+          <button type="button" class="fav-card__remove" data-fav="${escapeFav(dish.id)}" aria-pressed="true" aria-label="${t('account.favouriteRemove', lang)}">♥</button>
+        </div>
+      </article>`;
+    })
+    .join('');
+  if (favouritesEmpty) favouritesEmpty.hidden = dishes.length > 0;
+  favouritesList.hidden = dishes.length === 0;
+}
+
+favourites().subscribe(renderFavourites);
+subscribePublicCatalog(
+  (catalog) => {
+    catalogDishes = Array.isArray(catalog.dishes) ? catalog.dishes : [];
+    renderFavourites();
+  },
+  () => renderFavourites(),
+);
+
+favouritesList?.addEventListener('click', (event) => {
+  const remove = event.target.closest('[data-fav]');
+  if (remove) {
+    event.preventDefault();
+    favourites().remove(remove.getAttribute('data-fav'));
+    return;
+  }
+  const add = event.target.closest('[data-fav-cart]');
+  if (!add) return;
+  const dish = favouriteDish(add.getAttribute('data-fav-cart'));
+  if (!dish) return;
+  addToCart(dish, 1);
+  window.location.assign('cart.html');
 });
