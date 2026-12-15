@@ -231,7 +231,9 @@ export function mountCustomers(container, ctx = {}) {
 
   function customerCard(customer) {
     const username = customer.username ? `@${customer.username}` : '';
-    const name = customer.name || username || t('admin.unknownCustomer');
+    /* Without a saved name the card title is the bare username; the @ line
+       underneath already carries the handle, so repeating it reads wrong. */
+    const name = customer.name || customer.username || t('admin.unknownCustomer');
     const ordered = customer.hasOrdered
       ? `${formatNumber(customer.orderCount)} ${t('admin.ordersCount')}`
       : t('admin.customerNeverOrdered');
