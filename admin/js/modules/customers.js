@@ -230,8 +230,8 @@ export function mountCustomers(container, ctx = {}) {
   }
 
   function customerCard(customer) {
-    const name = customer.name || t('admin.unknownCustomer');
     const username = customer.username ? `@${customer.username}` : '';
+    const name = customer.name || username || t('admin.unknownCustomer');
     const ordered = customer.hasOrdered
       ? `${formatNumber(customer.orderCount)} ${t('admin.ordersCount')}`
       : t('admin.customerNeverOrdered');
@@ -241,9 +241,9 @@ export function mountCustomers(container, ctx = {}) {
           <strong>${esc(name)}</strong>
           ${username ? `<span class="admin-customers__username" dir="ltr">${esc(username)}</span>` : ''}
           ${customer.phone ? `<span dir="auto">${esc(customer.phone)}</span>` : ''}
-          <span class="admin-customers__signup">${esc(t('admin.customerSignup'))} ${esc(
-            formatDate(customer.signupAt),
-          )} · ${esc(ordered)}</span>
+          <span class="admin-customers__signup">${
+            customer.signupAt ? `${esc(t('admin.customerSignup'))} ${esc(formatDate(customer.signupAt))} · ` : ''
+          }${esc(ordered)}</span>
         </span>
         <span class="admin-customer-card__orders">
           <strong>${esc(formatNumber(customer.orderCount))}</strong>
