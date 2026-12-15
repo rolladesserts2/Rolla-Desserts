@@ -84,6 +84,11 @@ function bottomTabs() {
     (tab) =>
       `<a class="preview-tabs__item" href="${tab.href}"><svg class="preview-tabs__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[tab.icon]}</svg><span>${tab.label}</span></a>`,
   ).join('');
+  const here = (location.pathname.split('/').pop() || 'ar.html').toLowerCase();
+  bar.querySelectorAll('.preview-tabs__item').forEach((a) => {
+    const target = (a.getAttribute('href') || '').split('/').pop().toLowerCase();
+    if (target === here) a.classList.add('is-current');
+  });
   document.body.appendChild(bar);
 }
 
