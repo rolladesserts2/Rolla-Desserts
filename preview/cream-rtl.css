@@ -1559,3 +1559,28 @@ header.site-header {
   -webkit-backdrop-filter: none !important;
   border-bottom: 1px solid #eef2f6 !important;
 }
+
+/* header sits flush on the page: no floating pill, nothing showing above it */
+.site-header,
+header.site-header {
+  position: sticky !important;
+  top: 0 !important;
+  inset-inline: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #eef2f6 !important;
+  box-shadow: 0 1px 0 rgba(27, 73, 101, 0.05) !important;
+  background: #ffffff !important;
+}
+
+@media (max-width: 900px) {
+  .site-header,
+  header.site-header {
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+}
