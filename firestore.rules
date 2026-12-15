@@ -189,7 +189,7 @@ service cloud.firestore {
         )
         && data.currency == 'EGP'
         && data.paymentMethod == 'confirm-with-team'
-        && data.channel == 'website'
+        && data.channel in ['website', 'whatsapp']
         && data.locale in ['ar', 'en']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;

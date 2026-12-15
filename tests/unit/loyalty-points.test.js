@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   deliveredTotal,
   pointsEarned,
@@ -48,4 +49,9 @@ test('the English line carries the same numbers as the Arabic one', () => {
   assert.match(pointsRuleLine('en'), /10 EGP earns one point/);
   assert.match(pointsRuleLine('en'), /100 points = 50 EGP off/);
   assert.match(pointsRuleLine('en'), /delivered/);
+});
+
+test('the rules accept a WhatsApp order as well as a website order', () => {
+  const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
+  assert.match(rules, /data\.channel in \['website', 'whatsapp'\]/);
 });
