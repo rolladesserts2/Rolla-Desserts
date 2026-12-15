@@ -33,11 +33,10 @@ test('the story card is a 1080x1920 phone story', () => {
 
 const read = (file) => readFileSync(fileURLToPath(new URL(`../../${file}`, import.meta.url)), 'utf8');
 
-test('the product window gets a share button that draws and shares', () => {
-  const ui = read('js/ui/shareProduct.js');
-  assert.match(ui, /buildStoryCanvas/);
-  assert.match(ui, /navigator\.canShare/);
-  assert.match(ui, /download = shareFilename/);
-  assert.match(ui, /data-share-product/);
-  assert.match(read('js/pages/menuPage.js'), /mountShareButton\(modal/);
+test('the product dialog no longer offers a share button', () => {
+  // Ahmed asked for the "Share this product" button to go (Dec 15), so the
+  // dialog must not mount it any more.
+  assert.doesNotMatch(read('js/pages/menuPage.js'), /mountShareButton/);
+  assert.doesNotMatch(read('menu.html'), /data-share-product/);
+  assert.doesNotMatch(read('menu-ar.html'), /data-share-product/);
 });
