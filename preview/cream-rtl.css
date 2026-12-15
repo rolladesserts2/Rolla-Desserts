@@ -2011,3 +2011,31 @@ header.site-header {
   background: none !important;
   content: none !important;
 }
+
+/* text that used to be near-white on a light card */
+#order .form-card h4,
+#order .form-card .text-zinc-100,
+#order .form-card strong,
+#order .form-card label > span,
+.customer-photo-form h4,
+.customer-photo-form strong {
+  color: var(--color-heading) !important;
+}
+
+#order .form-card .input,
+#order .form-card input,
+#order .form-card textarea {
+  background: #ffffff !important;
+  border: 1px solid #e6edf3 !important;
+  border-radius: 14px !important;
+  color: #33424f !important;
+}
+
+#order .form-card .btn-primary {
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+}
+
+#order a[href*="wa.me"] {
+  border-radius: 999px !important;
+}
