@@ -2341,3 +2341,61 @@ header.site-header {
   border: 1px solid var(--color-line) !important;
   color: var(--color-ink) !important;
 }
+
+/* ==========================================================================
+   Cart lines and the order summary
+   --------------------------------------------------------------------------
+   The shared sheet paints each cart line near-black with white type. On the
+   cream cart page that reads as a row of dark cards, so the lines and the
+   summary become light cards with the same ink, line and caramel accent the
+   rest of the preview uses.
+   ========================================================================== */
+.cart-line {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+}
+
+.cart-line__img {
+  background: var(--color-surface-muted) !important;
+}
+
+.cart-line__name {
+  color: var(--color-ink) !important;
+}
+
+.cart-line__meta {
+  color: var(--color-ink-subtle) !important;
+}
+
+.cart-line__price {
+  color: var(--color-accent) !important;
+}
+
+.cart-line__remove {
+  color: var(--color-ink-subtle) !important;
+}
+
+.cart-line__remove:hover {
+  color: #b03a5b !important;
+}
+
+.cart-summary {
+  border-top: 1px solid var(--color-line) !important;
+}
+
+.cart-summary__row {
+  color: var(--color-ink-muted) !important;
+}
+
+.cart-summary__row strong {
+  color: var(--color-ink) !important;
+}
+
+.cart-summary__row--total {
+  color: var(--color-ink) !important;
+  border-top-color: var(--color-line) !important;
+}
+
+.cart-summary__row--total strong {
+  color: var(--color-accent) !important;
+}
