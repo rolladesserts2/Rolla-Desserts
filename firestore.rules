@@ -150,7 +150,7 @@ service cloud.firestore {
 
     function validOrder(data) {
       return data.keys().hasOnly([
-          'reference', 'status', 'userId', 'customer', 'items', 'subtotal', 'discountTotal',
+          'reference', 'orderNumber', 'status', 'userId', 'customer', 'items', 'subtotal', 'discountTotal',
           'total', 'currency', 'paymentMethod', 'channel', 'locale',
           'requestedDate', 'createdAt', 'updatedAt'
         ])
@@ -162,6 +162,8 @@ service cloud.firestore {
         && data.reference is string
         && data.reference.size() > 0
         && data.reference.size() <= 40
+        && data.orderNumber is int
+        && data.orderNumber >= 1
         && data.status == 'pending'
         && (data.userId == null || (signedIn() && data.userId == request.auth.uid))
         && validOrderCustomer(data.customer)
@@ -372,6 +374,23 @@ service cloud.firestore {
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.statusHistory is list;
+      allow delete: if false;
+    }
+
+    /* One counter for the short order numbers. A client may only move it up by
+       exactly one, and never read it: the number it gets back comes from its own
+       transaction. */
+    match /counters/{counterId} {
+      allow read: if false;
+      allow create: if signedIn()
+        && counterId == 'orders'
+        && request.resource.data.keys().hasOnly(['value'])
+        && request.resource.data.value == 1;
+      allow update: if signedIn()
+        && counterId == 'orders'
+        && request.resource.data.keys().hasOnly(['value'])
+        && request.resource.data.value is int
+        && request.resource.data.value == resource.data.value + 1;
       allow delete: if false;
     }
 
