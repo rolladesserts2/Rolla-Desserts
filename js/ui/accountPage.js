@@ -260,6 +260,26 @@ async function paintPoints(uid) {
   if (ruleEl) ruleEl.textContent = balance.rule;
 }
 
+/* A profile write fired in the first moments of a new session can be refused.
+   The sign-up page leaves the details here so they are written for certain once
+   the account page has a settled session. */
+async function finishPendingProfile(uid) {
+  let pending = null;
+  try {
+    const raw = sessionStorage.getItem('rollaPendingProfile');
+    if (raw) pending = JSON.parse(raw);
+  } catch {
+    pending = null;
+  }
+  if (!pending || !pending.username) return;
+  try {
+    await saveUserProfile(uid, pending);
+    sessionStorage.removeItem('rollaPendingProfile');
+  } catch (error) {
+    console.error('The pending profile details could not be saved', error);
+  }
+}
+
 watchAuth(async (user) => {
   const loadId = ++profileLoad;
   if (!user) {
@@ -273,6 +293,7 @@ watchAuth(async (user) => {
   }
 
   currentUid = user.uid;
+  await finishPendingProfile(user.uid);
   paintPoints(user.uid);
   signedOutEl.hidden = true;
   signedInEl.hidden = false;

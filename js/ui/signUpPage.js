@@ -12,6 +12,8 @@ import {
   saveUserProfile,
 } from '../store/auth.js';
 
+const PENDING_PROFILE_KEY = 'rollaPendingProfile';
+
 initI18n();
 
 const form = document.getElementById('signUpForm');
@@ -79,8 +81,16 @@ form.addEventListener('submit', async (event) => {
     if (created) {
       try {
         await saveUserProfile(created.uid, { username, fullName, phone });
+        sessionStorage.removeItem(PENDING_PROFILE_KEY);
       } catch (profileError) {
+        /* A brand new session can be refused for a moment. Hand the details to
+           the account page, which retries them once the session is settled. */
         console.error('The profile details could not be completed after sign-up', profileError);
+        try {
+          sessionStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify({ username, fullName, phone }));
+        } catch {
+          /* nothing else to do */
+        }
       }
     }
     window.location.href = safeNext('account.html');
