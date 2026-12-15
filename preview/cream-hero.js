@@ -36,22 +36,19 @@ function buildStage() {
   const stage = document.createElement('div');
   stage.className = 'preview-hero-stage';
   stage.innerHTML = `
-    <div class="preview-hero-photo" role="img" aria-label="" style="background-image:url('${PHOTO}')"></div>
-    <p class="preview-hero-caption"></p>`;
+    <div class="preview-hero-photo" role="img" aria-label="" style="background-image:url('${PHOTO}')"></div>`;
   column.insertBefore(stage, column.firstChild);
 
-  // The frame shows a real product from the catalogue, and the caption is that
-  // product's own name, so the two can never disagree.
-  const caption = stage.querySelector('.preview-hero-caption');
+  // The frame shows a real product from the catalogue, so photo and shop agree.
   const frame = stage.querySelector('.preview-hero-photo');
   let tries = 0;
   const pick = () => {
-    const card = document.querySelector('#featuredGrid .dish-card');
-    const name = card && card.querySelector('.dish-name');
-    const img = card && card.querySelector('.dish-media img');
-    if (name && name.textContent.trim()) caption.textContent = name.textContent.trim();
-    if (img && img.getAttribute('src')) frame.style.backgroundImage = `url('${img.getAttribute('src')}')`;
-    if ((!name || !name.textContent.trim()) && tries++ < 20) setTimeout(pick, 250);
+    const img = document.querySelector('#featuredGrid .dish-card .dish-media img');
+    if (img && img.getAttribute('src')) {
+      frame.style.backgroundImage = `url('${img.getAttribute('src')}')`;
+      return;
+    }
+    if (tries++ < 20) setTimeout(pick, 250);
   };
   pick();
 }
@@ -125,11 +122,26 @@ function boxPhoto() {
   card.parentElement.insertBefore(frame, card);
 }
 
+function badgeAndContacts() {
+  const copy = document.querySelector('.preview-hero-copy');
+  if (!copy) return;
+  const title = copy.querySelector('h1');
+  const lead = copy.querySelector('.hero-lead-line');
+  if (title && lead && !copy.querySelector('.preview-badge')) {
+    lead.classList.add('preview-badge');
+    copy.insertBefore(lead, title);
+  }
+  const stats = copy.querySelector('.stat-card');
+  const grid = stats && stats.parentElement;
+  if (grid) grid.classList.add('preview-contact');
+}
+
 function run() {
   centreCopy();
   buildStage();
   watchCards();
   boxPhoto();
+  badgeAndContacts();
 }
 
 run();

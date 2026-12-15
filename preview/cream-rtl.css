@@ -956,3 +956,83 @@ footer .text-zinc-500 {
 .preview-hero-caption:empty {
   display: none;
 }
+
+/* ---------- the tightened reference: terracotta accent, badge, contact line ---------- */
+
+.preview-hero-copy {
+  text-align: start;
+  align-items: flex-start;
+}
+
+.preview-hero-copy h1 {
+  text-align: start !important;
+  text-wrap: balance;
+}
+
+.preview-badge {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin: 0 0 14px !important;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #fbf1e6;
+  border: 1px solid rgba(194, 96, 58, 0.18);
+  color: #a8542f !important;
+  font-size: 0.76rem !important;
+  font-weight: 700;
+  max-width: none !important;
+  text-align: start;
+}
+
+.preview-contact {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px !important;
+  margin-top: 20px !important;
+}
+
+.preview-contact .stat-card {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: auto !important;
+}
+
+.preview-contact .stat-number {
+  font-size: 0.86rem !important;
+  font-weight: 700;
+  color: var(--color-ink) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+.preview-contact .stat-card > div:last-child {
+  font-size: 0.72rem !important;
+  color: var(--color-ink-subtle) !important;
+  letter-spacing: 0;
+}
+
+.preview-hero-photo {
+  max-width: 620px;
+}
+
+/* terracotta carries the primary action */
+.btn-primary,
+.cart-pill {
+  background: #c2603a !important;
+  border-color: #c2603a !important;
+  color: #fff8f2 !important;
+  box-shadow: 0 18px 36px -26px rgba(194, 96, 58, 0.9);
+}
+
+.preview-tabs__item:first-child {
+  color: #a8542f !important;
+  background: rgba(194, 96, 58, 0.1) !important;
+}
