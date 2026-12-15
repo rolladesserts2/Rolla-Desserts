@@ -55,3 +55,9 @@ test('the rules accept a WhatsApp order as well as a website order', () => {
   const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
   assert.match(rules, /data\.channel in \['website', 'whatsapp'\]/);
 });
+
+test('a signed-out visitor sees no points card at all', () => {
+  const page = readFileSync(new URL('../../js/ui/accountPage.js', import.meta.url), 'utf8');
+  assert.match(page, /const card = balanceEl\.closest\('\.store-card'\);/);
+  assert.match(page, /if \(card\) card\.hidden = !uid;/);
+});

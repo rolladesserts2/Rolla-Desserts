@@ -239,6 +239,11 @@ async function paintPoints(uid) {
   const balanceEl = document.getElementById('pointsBalance');
   const ruleEl = document.getElementById('pointsRule');
   if (!balanceEl) return;
+  /* Points belong to an account: a signed-out visitor sees no card at all,
+     rather than a balance that cannot exist. */
+  const card = balanceEl.closest('.store-card');
+  if (card) card.hidden = !uid;
+  if (!uid) return;
   let balance = pointsBalance({ orders: [], lang, available: false });
   if (uid) {
     try {
