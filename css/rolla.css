@@ -3293,3 +3293,126 @@ body.nav-open {
 .product-review-form__submit {
   justify-self: start;
 }
+
+/* ==========================================================================
+   Customer photos — the page where customers post a picture of what reached
+   them with their opinion underneath. The photo is a compressed JPEG kept
+   inside the Firestore document, so it is drawn straight from the data URL.
+   ========================================================================== */
+.customer-photo-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 34rem;
+}
+
+.customer-photo-form__photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.customer-photo-form__pick,
+.customer-photo-form__remove {
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  border-radius: 0.8rem;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-ink-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.customer-photo-form__remove {
+  border-style: solid;
+}
+
+.customer-photo-form__preview {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.customer-photo-form__preview[hidden] {
+  display: none;
+}
+
+.customer-photo-form__preview img {
+  width: 84px;
+  height: 84px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.7rem;
+  object-fit: cover;
+}
+
+.customer-photo-form__field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--color-ink-muted);
+}
+
+.customer-photo-form__field input,
+.customer-photo-form__field textarea {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.customer-photo-form__field textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.customer-photo-form__field input:focus,
+.customer-photo-form__field textarea:focus {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.customer-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1.1rem;
+}
+
+.customer-photo-state {
+  font-size: 0.9rem;
+  color: var(--color-ink-subtle);
+}
+
+.customer-photo-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.customer-photo-card__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.customer-photo-card__text {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.customer-photo-card__name {
+  font-size: 0.85rem;
+  color: var(--color-ink);
+}
