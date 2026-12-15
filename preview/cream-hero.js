@@ -20,13 +20,25 @@ const ICONS = {
   account: '<circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.6-3.6 4.2-5.2 7.5-5.2S18 16.4 19.5 20"/>',
 };
 
-const TABS = [
+const TABS_AR = [
   { label: 'الرئيسية', href: 'index.html', icon: 'home' },
   { label: 'القائمة', href: 'menu-ar.html', icon: 'menu' },
   { label: 'اعمل بوكسك', href: 'box-ar.html', icon: 'box' },
   { label: 'السلة', href: 'cart.html', icon: 'cart' },
   { label: 'حسابي', href: 'account.html', icon: 'account' },
 ];
+
+const TABS_EN = [
+  { label: 'Home', href: 'index.html', icon: 'home' },
+  { label: 'Menu', href: 'menu.html', icon: 'menu' },
+  { label: 'Your box', href: 'box.html', icon: 'box' },
+  { label: 'Cart', href: 'cart.html', icon: 'cart' },
+  { label: 'Account', href: 'account.html', icon: 'account' },
+];
+
+function tabs() {
+  return document.documentElement.lang === 'en' ? TABS_EN : TABS_AR;
+}
 
 function loadCairo() {
   if (document.getElementById('preview-cairo')) return;
@@ -80,7 +92,7 @@ function bottomTabs() {
   const bar = document.createElement('nav');
   bar.className = 'preview-tabs';
   bar.setAttribute('aria-label', 'تنقل سريع');
-  bar.innerHTML = TABS.map(
+  bar.innerHTML = tabs().map(
     (tab) =>
       `<a class="preview-tabs__item" href="${tab.href}"><svg class="preview-tabs__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[tab.icon]}</svg><span>${tab.label}</span></a>`,
   ).join('');
