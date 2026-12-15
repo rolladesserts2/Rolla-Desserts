@@ -20,15 +20,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/tailwind.css" />
     <link rel="stylesheet" href="css/rolla.css" />
     <link rel="stylesheet" href="css/store.css" />
+    <link rel="stylesheet" href="css/cart-account.css" />
   </head>
 
-  <body class="store-body font-sans text-zinc-50 antialiased">
+  <body class="store-body cart-page font-sans antialiased">
     <div class="store-shell">
       <header class="store-topbar">
         <a href="index.html" class="store-brand" aria-label="Rolla Desserts home">
@@ -332,9 +333,14 @@
         <span data-i18n="cart.total">Total</span>
         <strong id="cartBarTotal">0 EGP</strong>
       </span>
-      <button type="button" class="btn btn-primary" id="cartBarOrder" data-i18n="cart.placeOrder">
-        Place Order
-      </button>
+      <div class="cart-bar__actions">
+        <button type="button" class="btn btn-ghost" id="cartBarWhatsapp" data-i18n="cart.whatsapp" hidden>
+          Order via WhatsApp instead
+        </button>
+        <button type="button" class="btn btn-primary" id="cartBarOrder" data-i18n="cart.placeOrder">
+          Place Order
+        </button>
+      </div>
     </div>
 
     <script type="module" src="js/ui/cartPage.js"></script>

@@ -865,6 +865,23 @@ whatsappLink?.addEventListener('click', (event) => {
   orderViaWhatsApp();
 });
 
+/* The phone's pinned bar carries the same two order actions. It mirrors the
+   summary card's WhatsApp button instead of keeping a second copy of the
+   order logic, so the two can never disagree. */
+const cartBarWhatsappBtn = document.getElementById('cartBarWhatsapp');
+if (cartBarWhatsappBtn && whatsappLink) {
+  const syncBarWhatsapp = () => {
+    cartBarWhatsappBtn.hidden = whatsappLink.hidden;
+    cartBarWhatsappBtn.disabled = whatsappLink.disabled;
+  };
+  new MutationObserver(syncBarWhatsapp).observe(whatsappLink, {
+    attributes: true,
+    attributeFilter: ['hidden', 'disabled'],
+  });
+  cartBarWhatsappBtn.addEventListener('click', () => whatsappLink.click());
+  syncBarWhatsapp();
+}
+
 // A returning customer should not retype what they already told us.
 const savedDetails = readCustomerDetails();
 if (savedDetails && formEl) {

@@ -17,15 +17,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/tailwind.css" />
     <link rel="stylesheet" href="css/rolla.css" />
     <link rel="stylesheet" href="css/store.css" />
+    <link rel="stylesheet" href="css/cart-account.css" />
   </head>
 
-  <body class="store-body account-page font-sans text-zinc-50 antialiased">
+  <body class="store-body account-page font-sans antialiased">
     <div class="store-shell">
       <header class="store-topbar">
         <a href="index.html" class="store-brand" aria-label="Rolla Desserts home">
@@ -71,23 +72,84 @@
           </div>
         </section>
 
-        <!-- Signed in -->
-        <div id="signedIn" hidden>
-          <div class="account-head">
-            <div>
-              <span class="store-eyebrow" data-i18n="common.account">Account</span>
-              <h1 class="store-title" data-i18n="account.title">My Account</h1>
-              <p class="store-sub" data-i18n="account.sub">
-                Your details and the orders placed with this account.
-              </p>
+        <div class="account-head" id="accountHead" hidden>
+          <div>
+            <span class="store-eyebrow" data-i18n="common.account">Account</span>
+            <h1 class="store-title" data-i18n="account.title">My Account</h1>
+            <p class="store-sub" data-i18n="account.sub">
+              Your details and the orders placed with this account.
+            </p>
+          </div>
+          <button type="button" id="signOutBtn" class="btn btn-ghost btn-sm" data-i18n="common.signOut">
+            Sign Out
+          </button>
+        </div>
+
+        <div class="account-grid mt-6">
+          <div class="account-col account-col--side">
+            <div id="signedInSide" hidden>
+            <!-- Who they are: photo, invite code, notifications -->
+            <section class="store-card">
+              <h2 class="store-card__title" data-i18n="account.youTitle">Your details</h2>
+              <div class="profile-photo">
+                <img id="profilePhoto" class="profile-photo__img" alt="" hidden width="96" height="96" />
+                <span id="profilePhotoFallback" class="profile-photo__fallback" aria-hidden="true">🍥</span>
+                <div class="profile-photo__actions">
+                  <label class="btn btn-ghost btn-sm" for="profilePhotoInput" data-i18n="account.photoChoose">
+                    Change photo
+                  </label>
+                  <input id="profilePhotoInput" class="sr-only" type="file" accept="image/*" />
+                  <button type="button" id="profilePhotoRemove" class="profile-photo__remove" data-i18n="account.photoRemove" hidden>
+                    Remove
+                  </button>
+                  <p id="profilePhotoMsg" class="store-error" role="alert" hidden></p>
+                </div>
+              </div>
+
+              
+              <div class="profile-switch">
+                <label class="profile-switch__row" for="notificationsToggle">
+                  <span>
+                    <span class="profile-switch__title" data-i18n="account.notificationsTitle">Notifications</span>
+                    <span class="profile-switch__sub" data-i18n="account.notificationsSub">
+                      We save your choice here. No messages are being sent yet.
+                    </span>
+                  </span>
+                  <input id="notificationsToggle" type="checkbox" role="switch" />
+                </label>
+                <p id="notificationsMsg" class="store-success" role="status" hidden></p>
+              </div>
+            </section>
             </div>
-            <button type="button" id="signOutBtn" class="btn btn-ghost btn-sm" data-i18n="common.signOut">
-              Sign Out
-            </button>
+
+            <!-- Points -->
+            <section class="store-card">
+              <h2 class="store-card__title" data-i18n="account.pointsTitle">Your points</h2>
+              <p id="pointsBalance" class="points-balance" data-points-balance>—</p>
+              <p id="pointsRule" class="store-card__sub" data-points-rule></p>
+            </section>
+
+            <!-- Favourites -->
+            <section class="store-card">
+              <h2 class="store-card__title" data-i18n="account.favouritesTitle">Your favourites</h2>
+              <p class="store-card__sub" data-i18n="account.favouritesSub">
+                Every dish you tapped the heart on, saved on this device.
+              </p>
+              <div id="favouritesList" class="fav-list"></div>
+              <div id="favouritesEmpty" class="owner-empty mt-4" hidden>
+                <p class="font-bold text-zinc-300" data-i18n="account.noFavourites">No favourites yet</p>
+                <p class="mt-1" data-i18n="account.noFavouritesText">
+                  Tap the heart on any dish and it will wait for you here.
+                </p>
+                <a href="index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
+                  Browse the menu
+                </a>
+              </div>
+            </section>
           </div>
 
-          <div class="store-grid store-grid--split mt-6">
-            <!-- Profile -->
+          <div class="account-col account-col--main">
+            <div id="signedIn" hidden>
             <form id="profileForm" class="store-card store-card--accent" novalidate>
               <h2 class="store-card__title" data-i18n="account.profileTitle">Account details</h2>
               <p class="store-card__sub" data-i18n="account.profileSub">
@@ -166,36 +228,28 @@
               </form>
             </section>
 
-            <!-- Who they are: photo, invite code, notifications -->
+            <!-- Orders -->
             <section class="store-card">
-              <h2 class="store-card__title" data-i18n="account.youTitle">Your details</h2>
-              <div class="profile-photo">
-                <img id="profilePhoto" class="profile-photo__img" alt="" hidden width="96" height="96" />
-                <span id="profilePhotoFallback" class="profile-photo__fallback" aria-hidden="true">🍥</span>
-                <div class="profile-photo__actions">
-                  <label class="btn btn-ghost btn-sm" for="profilePhotoInput" data-i18n="account.photoChoose">
-                    Change photo
-                  </label>
-                  <input id="profilePhotoInput" class="sr-only" type="file" accept="image/*" />
-                  <button type="button" id="profilePhotoRemove" class="profile-photo__remove" data-i18n="account.photoRemove" hidden>
-                    Remove
-                  </button>
-                  <p id="profilePhotoMsg" class="store-error" role="alert" hidden></p>
-                </div>
-              </div>
+              <h2 class="store-card__title" data-i18n="account.ordersTitle">Your orders on this device</h2>
+              <p class="store-card__sub" data-i18n="account.ordersSub">
+                Orders placed from this browser are saved on this device. Clearing your browser data removes this list.
+              </p>
 
-              
-              <div class="profile-switch">
-                <label class="profile-switch__row" for="notificationsToggle">
-                  <span>
-                    <span class="profile-switch__title" data-i18n="account.notificationsTitle">Notifications</span>
-                    <span class="profile-switch__sub" data-i18n="account.notificationsSub">
-                      We save your choice here. No messages are being sent yet.
-                    </span>
-                  </span>
-                  <input id="notificationsToggle" type="checkbox" role="switch" />
-                </label>
-                <p id="notificationsMsg" class="store-success" role="status" hidden></p>
+              <p id="ordersLoading" class="store-loading" data-i18n="account.loadingOrders">
+                Loading your orders…
+              </p>
+              <p id="ordersError" class="store-error mt-3" role="alert"></p>
+
+              <div id="ordersList" class="order-list"></div>
+
+              <div id="ordersEmpty" class="owner-empty mt-4" hidden>
+                <p class="font-bold text-zinc-300" data-i18n="account.noOrders">No orders on this device yet</p>
+                <p class="mt-1" data-i18n="account.noOrdersText">
+                  The first order you place from this browser will show up here with its items and total.
+                </p>
+                <a href="index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
+                  Browse the menu
+                </a>
               </div>
             </section>
 
@@ -237,61 +291,10 @@
                 <p id="deletePartial" class="store-error" role="alert" hidden></p>
               </div>
             </section>
-
-            <!-- Orders -->
-            <section class="store-card">
-              <h2 class="store-card__title" data-i18n="account.ordersTitle">Your orders on this device</h2>
-              <p class="store-card__sub" data-i18n="account.ordersSub">
-                Orders placed from this browser are saved on this device. Clearing your browser data removes this list.
-              </p>
-
-              <p id="ordersLoading" class="store-loading" data-i18n="account.loadingOrders">
-                Loading your orders…
-              </p>
-              <p id="ordersError" class="store-error mt-3" role="alert"></p>
-
-              <div id="ordersList" class="order-list"></div>
-
-              <div id="ordersEmpty" class="owner-empty mt-4" hidden>
-                <p class="font-bold text-zinc-300" data-i18n="account.noOrders">No orders on this device yet</p>
-                <p class="mt-1" data-i18n="account.noOrdersText">
-                  The first order you place from this browser will show up here with its items and total.
-                </p>
-                <a href="index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
-                  Browse the menu
-                </a>
-              </div>
-            </section>
+            </div>
           </div>
-
         </div>
-          <div class="mx-auto mt-6 max-w-3xl">
-            <!-- Points -->
-            <section class="store-card">
-              <h2 class="store-card__title" data-i18n="account.pointsTitle">Your points</h2>
-              <p id="pointsBalance" class="points-balance" data-points-balance>—</p>
-              <p id="pointsRule" class="store-card__sub" data-points-rule></p>
-            </section>
 
-            <!-- Favourites -->
-            <section class="store-card">
-              <h2 class="store-card__title" data-i18n="account.favouritesTitle">Your favourites</h2>
-              <p class="store-card__sub" data-i18n="account.favouritesSub">
-                Every dish you tapped the heart on, saved on this device.
-              </p>
-              <div id="favouritesList" class="fav-list"></div>
-              <div id="favouritesEmpty" class="owner-empty mt-4" hidden>
-                <p class="font-bold text-zinc-300" data-i18n="account.noFavourites">No favourites yet</p>
-                <p class="mt-1" data-i18n="account.noFavouritesText">
-                  Tap the heart on any dish and it will wait for you here.
-                </p>
-                <a href="index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
-                  Browse the menu
-                </a>
-              </div>
-            </section>
-
-          </div>
       </main>
     </div>
 

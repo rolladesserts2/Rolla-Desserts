@@ -36,6 +36,11 @@ const currency = lang === 'ar' ? 'ج.م' : 'EGP';
 
 const signedOutEl = document.getElementById('signedOut');
 const signedInEl = document.getElementById('signedIn');
+/* The page head and the identity card sit outside the signed-in column so the
+   layout can place them where the design wants them; they follow the same
+   signed-in state as the rest. */
+const accountHeadEl = document.getElementById('accountHead');
+const signedInSideEl = document.getElementById('signedInSide');
 const ownerNavLink = document.getElementById('ownerNavLink');
 
 const profileForm = document.getElementById('profileForm');
@@ -293,6 +298,8 @@ watchAuth(async (user) => {
   const loadId = ++profileLoad;
   if (!user) {
     signedInEl.hidden = true;
+    if (accountHeadEl) accountHeadEl.hidden = true;
+    if (signedInSideEl) signedInSideEl.hidden = true;
     signedOutEl.hidden = false;
     if (ownerNavLink) ownerNavLink.hidden = true;
     currentUid = null;
@@ -306,6 +313,8 @@ watchAuth(async (user) => {
   paintPoints(user.uid);
   signedOutEl.hidden = true;
   signedInEl.hidden = false;
+  if (accountHeadEl) accountHeadEl.hidden = false;
+  if (signedInSideEl) signedInSideEl.hidden = false;
   profileError.classList.remove('is-visible');
   profileMsg.classList.remove('is-visible');
   fillProfile(null, user);
