@@ -1395,3 +1395,18 @@ a[href*="wa.me"][class*="btn"],
   font-size: 0.62rem !important;
   padding: 6px 2px !important;
 }
+
+/* the page itself is white; cards carry the slate tint */
+html,
+body,
+.store-shell,
+main,
+.page,
+#app {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+.hero-glow {
+  opacity: 0.5;
+}
