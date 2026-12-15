@@ -21,6 +21,9 @@ test('only the English and Arabic home pages include the intro overlay', () => {
 
   for (const filePath of findHtmlFiles(root)) {
     const page = relative(root, filePath).replace(/\\/g, '/');
+    /* /preview/ is a full copy of the live pages for the redesign preview, so it
+       carries the same overlays by design. */
+    if (page.startsWith('preview/')) continue;
     const html = readFileSync(filePath, 'utf8');
     const expected = homePages.has(page);
 
