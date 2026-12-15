@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { normalizeUserProfile, userProfileWriteData } from '../../js/core/user-profile.js';
+import { normalizeAddresses, normalizeUserProfile, userProfileWriteData } from '../../js/core/user-profile.js';
 
 test('user profile fields map from a Firestore document and write back consistently', () => {
   const saved = {
@@ -69,4 +69,26 @@ test('admin management rules never allow client-created or client-edited owner d
   assert.match(adminRules, /allow create: if activeOwner\(\)[\s\S]*?request\.auth\.uid != uid[\s\S]*?validAdminUser\(request\.resource\.data\)/);
   assert.match(adminRules, /allow update: if activeOwner\(\)[\s\S]*?resource\.data\.role == 'admin'[\s\S]*?validAdminUser\(request\.resource\.data\)/);
   assert.match(adminRules, /allow delete: if activeOwner\(\)[\s\S]*?resource\.data\.role == 'admin'/);
+});
+
+test('a saved address keeps the fix it was filled from, and drops a broken one', () => {
+  const addresses = normalizeAddresses([
+    { id: 'a1', address: 'شارع ٩، سموحة', landmark: 'عمارة ٤', location: { lat: 31.2, lng: 29.9, accuracy: 12 } },
+    { id: 'a2', address: 'العجمي', location: { lat: 999, lng: 29.9 } },
+    { id: 'a3', address: 'سيدي بشر', location: { lat: 'x', lng: 29.9 } },
+    { id: 'a4', address: 'المنتزه' },
+  ]);
+  assert.deepEqual(addresses[0].location, { lat: 31.2, lng: 29.9, accuracy: 12 });
+  assert.equal('location' in addresses[1], false);
+  assert.equal('location' in addresses[2], false);
+  assert.equal('location' in addresses[3], false);
+});
+
+test('the account page offers the location button and fills the address from it', () => {
+  const html = readFileSync(new URL('../../account.html', import.meta.url), 'utf8');
+  assert.match(html, /id="useMyLocation"/);
+  const page = readFileSync(new URL('../../js/ui/accountPage.js', import.meta.url), 'utf8');
+  assert.match(page, /reverseGeocode\(\{ location: addressLocation, lang \}\)/);
+  assert.match(page, /t\(geolocationErrorKey\(error && error\.code\), lang\)/);
+  assert.match(page, /\.\.\.\(addressLocation \? \{ location: addressLocation \} : \{\}\)/);
 });

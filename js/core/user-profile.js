@@ -21,14 +21,29 @@ export function normalizePhoto(value) {
   return photo.length <= MAX_PHOTO_CHARS ? photo : '';
 }
 
+/** A saved address may carry the fix the customer used to fill it. */
+export function normalizeAddressLocation(value) {
+  if (!value || typeof value !== 'object') return null;
+  const lat = Number(value.lat);
+  const lng = Number(value.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+  const accuracy = Number(value.accuracy);
+  return Number.isFinite(accuracy) && accuracy >= 0 ? { lat, lng, accuracy } : { lat, lng };
+}
+
 export function normalizeAddresses(value) {
   if (!Array.isArray(value)) return [];
   return value
-    .map((entry, index) => ({
-      id: String(entry?.id || `addr-${index + 1}`),
-      address: String(entry?.address || '').trim(),
-      landmark: String(entry?.landmark || '').trim(),
-    }))
+    .map((entry, index) => {
+      const location = normalizeAddressLocation(entry?.location);
+      return {
+        id: String(entry?.id || `addr-${index + 1}`),
+        address: String(entry?.address || '').trim(),
+        landmark: String(entry?.landmark || '').trim(),
+        ...(location ? { location } : {}),
+      };
+    })
     .filter((entry) => entry.address)
     .slice(0, 10);
 }

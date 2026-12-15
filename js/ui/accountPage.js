@@ -7,6 +7,8 @@ import { readOrderHistory, reorderLines } from '../core/customer-memory.js';
 import { addToCart } from '../store/cart.js';
 import { favourites } from '../core/favourites.js';
 import { MAX_PHOTO_CHARS, normalizeAddresses } from '../core/user-profile.js';
+import { reverseGeocode } from '../core/reverse-geocode.js';
+import { geolocationErrorKey } from '../store/location.js';
 import { auth } from '../store/firebase.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
@@ -524,6 +526,7 @@ const addressForm = document.getElementById('addressForm');
 const addressNewInput = document.getElementById('addressNew');
 const addressLandmarkInput = document.getElementById('addressLandmark');
 const addressMsg = document.getElementById('addressMsg');
+const useLocationBtn = document.getElementById('useMyLocation');
 const deleteStart = document.getElementById('deleteAccount');
 const deleteConfirmBox = document.getElementById('deleteConfirm');
 const deleteConfirmBtn = document.getElementById('deleteAccountConfirm');
@@ -531,6 +534,8 @@ const deleteCancelBtn = document.getElementById('deleteAccountCancel');
 const deleteMsg = document.getElementById('deleteMsg');
 
 let savedAddresses = [];
+/* The fix behind the address being typed, kept only until it is saved. */
+let addressLocation = null;
 
 function paintAddresses() {
   if (!addressListEl) return;
@@ -555,6 +560,51 @@ async function saveAddresses(next) {
   paintAddresses();
 }
 
+useLocationBtn?.addEventListener('click', async () => {
+  addressMsg.hidden = true;
+  if (!navigator.geolocation) {
+    addressMsg.textContent = t('cart.locationUnsupported', lang);
+    addressMsg.hidden = false;
+    return;
+  }
+  const label = useLocationBtn.textContent;
+  useLocationBtn.disabled = true;
+  useLocationBtn.textContent = t('cart.locationLoading', lang);
+  try {
+    const position = await new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 60000,
+      });
+    });
+    addressLocation = {
+      lat: position.coords.latitude,
+      lng: position.coords.longitude,
+      accuracy: position.coords.accuracy,
+    };
+    const result = await reverseGeocode({ location: addressLocation, lang });
+    if (result.ok && result.address) {
+      if (addressNewInput) addressNewInput.value = result.address.full;
+      if (addressLandmarkInput && !addressLandmarkInput.value.trim() && result.address.area) {
+        addressLandmarkInput.value = result.address.area;
+      }
+    } else {
+      /* The fix is real, the street name is not: say so and let him type it. */
+      addressMsg.textContent = t('account.locationAddressUnknown', lang);
+      addressMsg.hidden = false;
+    }
+    addressNewInput?.focus();
+  } catch (error) {
+    addressLocation = null;
+    addressMsg.textContent = t(geolocationErrorKey(error && error.code), lang);
+    addressMsg.hidden = false;
+  } finally {
+    useLocationBtn.disabled = false;
+    useLocationBtn.textContent = label;
+  }
+});
+
 addressForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!currentUid) return;
@@ -568,12 +618,18 @@ addressForm?.addEventListener('submit', async (event) => {
   const landmark = (addressLandmarkInput?.value || '').trim();
   const next = [
     ...savedAddresses,
-    { id: `addr-${Date.now().toString(36)}`, address, landmark },
+    {
+      id: `addr-${Date.now().toString(36)}`,
+      address,
+      landmark,
+      ...(addressLocation ? { location: addressLocation } : {}),
+    },
   ];
   try {
     await saveAddresses(next);
     if (addressNewInput) addressNewInput.value = '';
     if (addressLandmarkInput) addressLandmarkInput.value = '';
+    addressLocation = null;
   } catch {
     addressMsg.textContent = t('common.error', lang);
     addressMsg.hidden = false;
