@@ -18,7 +18,7 @@ import {
   validateCustomRequest,
 } from '../core/custom-request.js';
 import { whatsappLinkUrl } from '../store/settings-utils.js';
-import { storeSettingsReady } from './site-settings.js';
+import { SHOP_WHATSAPP } from '../core/product-whatsapp.js';
 import { writeWithRetry } from '../core/retry-write.js';
 
 const lang = document.documentElement.lang.toLowerCase().startsWith('ar') ? 'ar' : 'en';
@@ -119,18 +119,12 @@ if (form) {
       if (referenceEl) referenceEl.textContent = reference || '—';
       if (successBox) successBox.hidden = false;
       form.hidden = true;
-      let settings = null;
-      try {
-        settings = await storeSettingsReady;
-      } catch {
-        settings = null;
-      }
-      const target = (settings && settings.business && settings.business.whatsapp) || '';
       if (whatsappLink) {
         const note = ar
           ? `صورة مرجعية لطلب خاص ${reference}`
           : `Reference photo for custom request ${reference}`;
-        const href = whatsappLinkUrl(target, note);
+        /* The customer sends the photo to a person, not to the group. */
+        const href = whatsappLinkUrl(SHOP_WHATSAPP, note);
         if (href) {
           whatsappLink.href = href;
           whatsappLink.hidden = false;

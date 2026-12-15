@@ -109,6 +109,15 @@ test('every public page links its WhatsApp buttons to the group', () => {
   }
 });
 
+test('the order and the reference photo stay on the shop line, with their text', () => {
+  const cart = readFileSync(resolve(root, 'js/ui/cartPage.js'), 'utf8');
+  assert.match(cart, /whatsappOrderUrl\(\s*SHOP_WHATSAPP,/);
+  assert.doesNotMatch(cart, /business\.whatsapp/);
+
+  const custom = readFileSync(resolve(root, 'js/ui/customRequest.js'), 'utf8');
+  assert.match(custom, /whatsappLinkUrl\(SHOP_WHATSAPP, note\)/);
+});
+
 test('the per-dish question button still builds the manager link', () => {
   const source = readFileSync(resolve(root, 'js/core/product-whatsapp.js'), 'utf8');
   assert.match(source, /export const SHOP_WHATSAPP = '201286273755'/);

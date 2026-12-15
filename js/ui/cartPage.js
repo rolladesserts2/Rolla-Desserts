@@ -39,6 +39,7 @@ import { storeSettingsReady } from './site-settings.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
 import { soldOutLineIds } from '../core/available-products.js';
 import { whatsappOrderUrl } from '../core/whatsapp-order.js';
+import { SHOP_WHATSAPP } from '../core/product-whatsapp.js';
 import { formatOrderNumber } from '../core/order-number.js';
 import { askSignIn } from './sign-in-gate.js';
 import {
@@ -829,9 +830,10 @@ async function orderViaWhatsApp() {
     lastOrder = result;
     rememberOrder(details, result);
 
-    const number = storeSettings?.business.whatsapp || '201286273755';
+    /* An order is a message to a person: it goes to the shop line with the
+       order text, never to the group, which cannot carry a prefilled message. */
     whatsappUrl = whatsappOrderUrl(
-      number,
+      SHOP_WHATSAPP,
       buildWhatsAppMessage({ ...details, reference: result.reference }, lang),
     );
 
