@@ -1988,3 +1988,16 @@ header.site-header {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* the old amber hairline on the contact card */
+#order .form-card--amber::before,
+#order .form-card--amber::after {
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+}
+
+#order .form-card--amber {
+  background-image: none !important;
+  border-top-color: #e6edf3 !important;
+}
