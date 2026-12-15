@@ -50,7 +50,7 @@ service cloud.firestore {
       return permissions is map
         && permissions.keys().hasOnly([
           'orders', 'products', 'messages', 'reviews',
-          'gallery', 'offers', 'settings', 'customers'
+          'gallery', 'offers', 'settings', 'customers', 'personal-data'
         ])
         && permissions.keys().hasAll([
           'orders', 'products', 'messages', 'reviews',
@@ -63,7 +63,10 @@ service cloud.firestore {
         && permissions.gallery is bool
         && permissions.offers is bool
         && permissions.settings is bool
-        && permissions.customers is bool;
+        && permissions.customers is bool
+        /* Personal data is a new permission: the documents written before it
+           existed do not carry it, and they must keep validating. */
+        && (!('personal-data' in permissions) || permissions['personal-data'] is bool);
     }
 
     function validAdminUser(data) {
