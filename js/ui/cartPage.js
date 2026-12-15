@@ -676,8 +676,21 @@ async function placeOrder() {
     return;
   }
   if (blockUntilLocationConfirmed()) return;
-  if (!subscribeToCartSnapshot.items.length) return;
-  await storeSettingsReady;
+  if (!subscribeToCartSnapshot.items.length) {
+    /* Never leave the button doing nothing: say the cart is empty. */
+    orderError.textContent = t('cart.emptyTitle');
+    orderError.classList.add('is-visible');
+    return;
+  }
+  try {
+    await storeSettingsReady;
+  } catch (error) {
+    /* A settings read that fails must not swallow the click. */
+    console.error('Store settings could not be read', error);
+    orderError.textContent = t('cart.error');
+    orderError.classList.add('is-visible');
+    return;
+  }
   if (!policyReady || !orderEligibility(storeSettings, cartTotal()).allowed || soldOutCount > 0) {
     updateOrderPolicy();
     return;
