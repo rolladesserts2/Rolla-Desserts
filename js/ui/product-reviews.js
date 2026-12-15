@@ -222,14 +222,27 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
         text: textInput.value,
       });
       const account = auth.currentUser;
-      await addDoc(reviewsRef, {
+      const payload = {
         ...review,
         /* The review belongs to the signed-in account, not just to a typed
            name, so the dashboard can tell who wrote it. */
         ...(account ? { userId: account.uid } : {}),
         status: 'approved',
         createdAt: serverTimestamp(),
-      });
+      };
+      /* The first seconds of a fresh session can fail with a Firestore
+         "unavailable" error. One short retry saves the review instead of
+         showing the customer an error. */
+      for (let attempt = 0; ; attempt += 1) {
+        try {
+          await addDoc(reviewsRef, payload);
+          break;
+        } catch (error) {
+          if (attempt >= 1) throw error;
+          console.error('Product review submission failed, retrying', error);
+          await new Promise((resolve) => setTimeout(resolve, 900));
+        }
+      }
       nameKeeper.remember(review.name);
       resetForm();
       showMessage(feedback, copy.success, 'success');
