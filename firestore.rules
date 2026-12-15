@@ -511,8 +511,10 @@ service cloud.firestore {
     // the owner can delete a junk one from the dashboard.
     match /reviews/{reviewId} {
       allow create: if request.resource.data.keys().hasOnly([
-          'productId', 'name', 'rating', 'text', 'image', 'status', 'createdAt'
+          'productId', 'name', 'rating', 'text', 'image', 'status', 'createdAt', 'userId'
         ])
+        && (!('userId' in request.resource.data)
+          || request.resource.data.userId == request.auth.uid)
         && request.resource.data.keys().hasAll(['productId', 'rating', 'status', 'createdAt'])
         && request.resource.data.productId is string
         && request.resource.data.productId.size() > 0

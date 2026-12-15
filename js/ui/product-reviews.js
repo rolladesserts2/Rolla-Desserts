@@ -19,6 +19,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { reviewsRef } from '../core/firestore.js';
+import { auth } from '../store/firebase.js';
 import { bindNameField } from './customer-name.js';
 import { askSignIn } from './sign-in-gate.js';
 import {
@@ -220,8 +221,12 @@ export function createProductReviews(container, { lang = 'ar' } = {}) {
         name: nameKeeper.get(),
         text: textInput.value,
       });
+      const account = auth.currentUser;
       await addDoc(reviewsRef, {
         ...review,
+        /* The review belongs to the signed-in account, not just to a typed
+           name, so the dashboard can tell who wrote it. */
+        ...(account ? { userId: account.uid } : {}),
         status: 'approved',
         createdAt: serverTimestamp(),
       });
