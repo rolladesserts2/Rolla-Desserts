@@ -1522,3 +1522,20 @@ html body.is-past-hero {
 .menu-tabs .is-active * {
   color: #ffffff !important;
 }
+
+/* keep the category strip in flow so it never stacks under the sticky header */
+.menu-tabs-wrap {
+  position: static !important;
+  top: auto !important;
+}
+
+/* no rule line inside the card between the description and the price row */
+.dish-foot,
+.dish-body {
+  border-top: 0 !important;
+}
+
+.dish-foot {
+  align-items: center !important;
+  padding-top: 2px !important;
+}
