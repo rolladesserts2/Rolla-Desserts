@@ -2914,3 +2914,30 @@ main.bx-page {
 .hero-chip:hover {
   border-color: var(--color-line-strong);
 }
+
+/* The delivery pill's clock keeps its size */
+.hero-pill svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+/* Four dock items, as the mockup draws them */
+.preview-tabs {
+  grid-template-columns: repeat(4, 1fr) !important;
+}
+
+/* Home page, phone: hamburger, cart with its count, WhatsApp, and the wordmark */
+@media (max-width: 639px) {
+  body.home-page .site-header .btn.btn-primary,
+  body.home-page .site-header .lang-pill {
+    display: none !important;
+  }
+  body.home-page .site-header .store-brand__name,
+  body.home-page .site-header .store-brand__sub {
+    display: block !important;
+  }
+  body.home-page .site-header .hero-wa {
+    display: inline-flex !important;
+  }
+}

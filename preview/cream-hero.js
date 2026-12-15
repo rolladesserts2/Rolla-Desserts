@@ -18,13 +18,13 @@ const ICONS = {
   box: '<path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/>',
   cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.5 11h11L21 7H6"/>',
   account: '<circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.6-3.6 4.2-5.2 7.5-5.2S18 16.4 19.5 20"/>',
+  contact: '<path d="M4 6h16v11H9l-5 4z"/>',
 };
 
 const DOCK = [
   { ar: 'الرئيسية', en: 'Home', icon: 'home', arHref: 'ar.html', enHref: 'index.html', match: ['ar.html', 'index.html'] },
-  { ar: 'القائمة', en: 'Menu', icon: 'menu', arHref: 'menu-ar.html', enHref: 'menu.html', match: ['menu-ar.html', 'menu.html'] },
   { ar: 'اعمل بوكسك', en: 'Your box', icon: 'box', arHref: 'box-ar.html', enHref: 'box.html', match: ['box-ar.html', 'box.html'] },
-  { ar: 'السلة', en: 'Cart', icon: 'cart', arHref: 'cart.html', enHref: 'cart.html', match: ['cart.html'] },
+  { ar: 'تواصل', en: 'Contact', icon: 'contact', arHref: 'order-ar.html', enHref: 'order.html', match: ['order-ar.html', 'order.html'] },
   { ar: 'حسابي', en: 'Account', icon: 'account', arHref: 'account.html', enHref: 'account.html', match: ['account.html'] },
 ];
 
