@@ -347,12 +347,27 @@ service cloud.firestore {
         && request.auth.uid != uid
         && validAdminUser(request.resource.data)
         && request.resource.data.createdBy == request.auth.uid;
+      /* Editing an admin must work on the older documents too: several of them
+         were created by hand in the console and carry only active, role and
+         username. So the update validates what the dashboard actually writes
+         (the permissions map and updatedAt) instead of demanding the full
+         document shape, and it keeps the fields it must not touch. */
       allow update: if activeOwner()
         && request.auth.uid != uid
-        && resource.data.role == 'admin'
-        && validAdminUser(request.resource.data)
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.createdBy == resource.data.createdBy;
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.active == resource.data.active
+        && request.resource.data.keys().hasOnly([
+          'email', 'displayName', 'role', 'active', 'permissions',
+          'createdAt', 'updatedAt', 'createdBy', 'username'
+        ])
+        && validAdminPermissions(request.resource.data.permissions)
+        && request.resource.data.updatedAt is timestamp
+        && (!('username' in request.resource.data)
+          || (request.resource.data.username is string && request.resource.data.username.size() <= 24))
+        && (!('createdAt' in resource.data)
+          || request.resource.data.createdAt == resource.data.createdAt)
+        && (!('createdBy' in resource.data)
+          || request.resource.data.createdBy == resource.data.createdBy);
       /* Another owner can be demoted from the dashboard, so their admin
          document may be deleted; the signed-in owner's own one stays off limits. */
       allow delete: if activeOwner()

@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" href="../assets/brand/favicon.ico" />
+    <link rel="icon" href="../assets/brand/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="../assets/brand/favicon-16x16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png" sizes="180x180" />
+    <link rel="icon" href="../assets/brand/android-chrome-192x192.png" sizes="192x192" type="image/png" />
+    <link rel="icon" href="../assets/brand/android-chrome-512x512.png" sizes="512x512" type="image/png" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <meta name="theme-color" content="#09090B" />
+    <title data-i18n="meta.cart.title">Your Cart — ROLLA DESSERTS</title>
+    <meta
+      name="description"
+      content="Review your Rolla Desserts order, add delivery details and confirm."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/rolla.css" />
+    <link rel="stylesheet" href="preview.css" />
+    <link rel="stylesheet" href="../css/store.css" />
+  </head>
+
+  <body class="store-body font-sans text-zinc-50 antialiased">
+    <div class="store-shell">
+      <header class="store-topbar">
+        <a href="../index.html" class="store-brand" aria-label="Rolla Desserts home">
+          <img class="store-brand__mark" src="../assets/brand/rolla-logo.jpg" alt="" aria-hidden="true" />
+          <span>
+            <span class="store-brand__name">Rolla</span>
+            <span class="store-brand__sub">Desserts</span>
+          </span>
+        </a>
+        <button id="cartPill" type="button" class="cart-pill" aria-label="Open cart">
+          <span data-i18n="common.cart">Cart</span>
+          <span id="cartBadge" class="store-cart-badge" hidden>0</span>
+        </button>
+        <button id="navToggle" class="store-nav-toggle" type="button" aria-controls="storeNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span aria-hidden="true">☰</span>
+        </button>
+        <nav class="store-nav" id="storeNav" aria-label="Primary">
+          <a href="../index.html" data-i18n="common.home">Home</a>
+          <a href="../menu.html" data-i18n="common.menu">Menu</a>
+          <a href="../cart.html" class="is-active" data-i18n="common.cart">Cart</a>
+          <a href="../account.html" data-i18n="common.account">Account</a>
+          <button type="button" data-lang-toggle data-lang-label>العربية</button>
+        </nav>
+      </header>
+
+      <main id="main">
+        <span class="store-eyebrow" data-i18n="cart.eyebrow">Your order</span>
+        <h1 class="store-title" data-i18n="cart.title">Your Cart</h1>
+
+        <!-- One tap to place the last order again (saved on this device only) -->
+        <section id="reorderCard" class="store-card reorder-card mt-4" hidden>
+          <div class="reorder-card__row">
+            <div>
+              <h2 class="store-card__title" data-i18n="cart.reorderTitle">Order it again</h2>
+              <p class="store-card__sub" id="reorderSummary"></p>
+            </div>
+            <button
+              type="button"
+              id="reorderBtn"
+              class="btn btn-primary btn-sm"
+              data-i18n="cart.reorderButton"
+            >Add my last order to the cart</button>
+          </div>
+          <p id="reorderHint" class="store-hint mt-2" role="status" aria-live="polite" hidden></p>
+        </section>
+
+        <!-- Empty state -->
+        <section id="cartEmpty" class="store-card cart-empty" hidden>
+          <div class="cart-empty__icon" aria-hidden="true">🍽️</div>
+          <h2 class="cart-empty__title" data-i18n="cart.emptyTitle">Your cart is empty</h2>
+          <p class="cart-empty__text" data-i18n="cart.emptyText">
+            Add a dessert from the menu and it will appear here.
+          </p>
+          <a href="../index.html#menu" class="btn btn-primary mt-5" data-i18n="cart.emptyCta">
+            Explore the menu
+          </a>
+        </section>
+
+        <!-- Cart + order flow -->
+        <div id="cartFlow" class="cart-layout mt-6" hidden>
+          <!-- Left: items + customer details -->
+          <div class="grid gap-4">
+            <section class="store-card store-card--accent">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <h2 class="store-card__title" data-i18n="cart.itemsTitle">Items in your order</h2>
+                  <p class="store-card__sub" id="cartCountLabel">0 items</p>
+                </div>
+                <a href="../index.html#menu" class="mini-btn" data-i18n="common.menu">Menu</a>
+              </div>
+
+              <div id="cartLines" class="cart-lines"></div>
+
+              <div class="cart-summary">
+                <div class="cart-summary__row">
+                  <span data-i18n="cart.subtotal">Subtotal</span>
+                  <strong id="cartSubtotal">0 EGP</strong>
+                </div>
+                <div class="cart-summary__row" id="cartDiscountRow" hidden>
+                  <span data-i18n="cart.discount">Discount</span>
+                  <strong id="cartDiscount">0 EGP</strong>
+                </div>
+                <div class="cart-summary__row cart-summary__row--total">
+                  <span data-i18n="cart.total">Total</span>
+                  <strong id="cartTotal">0 EGP</strong>
+                </div>
+              </div>
+                            <p class="store-hint mt-2" data-i18n="cart.deliveryNote">
+                Delivery timing and any delivery fee are confirmed by our team after you order.
+              </p>
+            </section>
+
+            <form id="customerForm" class="store-card" novalidate>
+              <h2 class="store-card__title" data-i18n="cart.detailsTitle">Delivery details</h2>
+              <p class="store-card__sub" id="signInNote" data-i18n="cart.guestNote">
+                You can order as a guest. Sign in if you want the order saved to your account.
+              </p>
+
+              <div id="savedDetailsBar" class="cart-saved" hidden>
+                <p class="cart-saved__text" data-i18n="cart.savedDetailsNote">
+                  We filled this in from your last order. You can change anything before ordering.
+                </p>
+                <button
+                  type="button"
+                  id="clearSavedDetailsBtn"
+                  class="mini-btn mini-btn--danger"
+                  data-i18n="cart.clearSavedDetails"
+                >Forget my saved details</button>
+              </div>
+              <p id="savedDetailsStatus" class="store-hint mt-2" role="status" aria-live="polite" hidden></p>
+
+              <div class="store-form store-form--two">
+                <label class="field">
+                  <span data-i18n="cart.name">Full name</span>
+                  <input class="input" type="text" name="fullName" autocomplete="name" required />
+                </label>
+                <label class="field">
+                  <span data-i18n="cart.phone">Phone number</span>
+                  <input
+                    class="input"
+                    type="tel"
+                    name="phone"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    required
+                  />
+                </label>
+                <label class="field field--full">
+                  <span data-i18n="cart.address">Delivery address</span>
+                  <input
+                    class="input"
+                    type="text"
+                    name="address"
+                    autocomplete="street-address"
+                    required
+                  />
+                </label>
+                <div class="field field--full cart-location">
+                  <button class="cart-location__button" id="useLocationBtn" type="button">
+                    <span class="cart-location__pin" aria-hidden="true">📍</span>
+                    <span class="cart-location__label" data-i18n="cart.useCurrentLocation">Use my current location</span>
+                  </button>
+                  <p class="cart-location__helper" data-i18n="cart.useCurrentLocationHint">
+                    We read your address from the map, then you confirm it before ordering.
+                  </p>
+
+                  <div
+                    id="locationConfirm"
+                    class="cart-location__confirm"
+                    role="group"
+                    aria-live="polite"
+                    hidden
+                  >
+                    <p class="cart-location__question" data-i18n="cart.locationConfirmQuestion">Is this your address?</p>
+                    <p id="locationConfirmAddress" class="cart-location__address"></p>
+                    <p id="locationConfirmHint" class="cart-location__hint" data-i18n="cart.locationConfirmHint">
+                      Tap yes and we fill the address for you. If it is wrong, tap no and type it yourself.
+                    </p>
+                    <div class="cart-location__actions">
+                      <button
+                        id="locationConfirmYes"
+                        class="btn btn-primary btn-sm"
+                        type="button"
+                        data-i18n="cart.locationConfirmYes"
+                      >Yes, this is my address</button>
+                      <button
+                        id="locationConfirmNo"
+                        class="btn btn-ghost btn-sm"
+                        type="button"
+                        data-i18n="cart.locationConfirmNo"
+                      >No, I will type it</button>
+                    </div>
+                  </div>
+
+                  <div class="cart-location__feedback" aria-live="polite">
+                    <span id="locationStatus" class="cart-location__message" role="status" hidden></span>
+                    <button
+                      class="cart-line__remove cart-location__remove"
+                      id="removeLocationBtn"
+                      type="button"
+                      data-i18n="cart.removeLocation"
+                      hidden
+                    >Remove</button>
+                  </div>
+                </div>
+                <label class="field field--full">
+                  <span data-i18n="cart.orderDate">Order day</span>
+                  <input class="input" type="date" name="requestedDate" id="requestedDate" required />
+                  <small class="field__hint" data-i18n="cart.orderDateHint">
+                    Orders are placed a day ahead - pick the day you want.
+                  </small>
+                </label>
+                <label class="field field--full">
+                  <span data-i18n="cart.landmark">Building / floor / landmark</span>
+                  <input class="input" type="text" name="landmark" autocomplete="address-line2" />
+                </label>
+                <label class="field field--full">
+                  <span data-i18n="cart.notes">Order notes</span>
+                  <textarea class="input" name="notes" rows="3"></textarea>
+                </label>
+              </div>
+
+              <p id="formError" class="store-error mt-3" role="alert"></p>
+            </form>
+          </div>
+
+          <!-- Right: review + confirm -->
+          <aside class="store-card">
+            <h2 class="store-card__title" data-i18n="cart.reviewTitle">Order summary</h2>
+            <p class="store-card__sub" data-i18n="cart.paymentNote">
+              No online payment is taken on this site. Our team confirms payment with you directly.
+            </p>
+
+            <div id="reviewBox" class="cart-review"></div>
+
+            <div id="signInGate" class="cart-gate" hidden>
+              <p class="cart-gate__title" data-i18n="cart.signInGateTitle">Sign in to place your order</p>
+              <p class="cart-gate__text" data-i18n="cart.signInGateText">
+                Your order and your details are kept in your account so our team can follow it up with you.
+              </p>
+              <a
+                id="signInGateBtn"
+                class="btn btn-primary btn-sm w-full"
+                href="../sign-in.html?next=cart.html"
+                data-i18n="cart.signInToOrder"
+                >Sign in to order</a
+              >
+              <a
+                class="mini-btn w-full text-center"
+                href="../sign-up.html?next=cart.html"
+                data-i18n="cart.signUpToOrder"
+                >Create a new account</a
+              >
+            </div>
+
+            <label class="cart-confirm" id="confirmWrap">
+              <input type="checkbox" id="confirmCheck" />
+              <span data-i18n="cart.confirmLabel">
+                I confirm the items, quantities and delivery details above are correct.
+              </span>
+            </label>
+
+            <button type="button" id="placeOrderBtn" class="btn btn-primary mt-4 w-full">
+              <span data-i18n="cart.placeOrder">Place Order</span>
+            </button>
+            <p id="storeOrderNotice" class="store-hint mt-3" role="status" aria-live="polite" hidden></p>
+            <p id="orderError" class="store-error mt-3" role="alert"></p>
+
+            <div class="mt-4 grid gap-2">
+              <button type="button" id="whatsappLink" class="btn btn-ghost btn-sm w-full" data-i18n="cart.whatsapp">
+                Order via WhatsApp instead
+              </button>
+              <a href="../account.html" id="cartSignInLink" class="mini-btn w-full text-center" data-i18n="cart.signInNote">
+                Sign in to track this order
+              </a>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Success -->
+        <section id="orderSuccess" class="store-card store-card--accent mt-6" hidden>
+          <span class="text-2xl" aria-hidden="true">✅</span>
+          <h2 class="store-card__title mt-2" data-i18n="cart.successTitle">Order received</h2>
+          <p class="store-card__sub" data-i18n="cart.successText">
+            We received your order and will contact you to confirm delivery timing and payment.
+          </p>
+          <div class="mt-3">
+            <span class="store-hint" data-i18n="cart.orderRef">Your order reference</span><br />
+            <span id="orderReference" class="cart-success__ref">—</span>
+          </div>
+          <p id="whatsappOrderNote" class="store-hint mt-3" data-i18n="cart.whatsappOrderNote" hidden>
+            Your order is saved. Send it on WhatsApp so the team sees it right away.
+          </p>
+          <div class="store-actions">
+            <a
+              id="sendWhatsappBtn"
+              class="btn btn-primary btn-sm"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="cart.openWhatsapp"
+              hidden
+              >Open WhatsApp and send it</a
+            >
+            <a href="../account.html" class="btn btn-primary btn-sm" data-i18n="cart.viewOrders">
+              View my orders
+            </a>
+            <a href="../index.html#menu" class="btn btn-ghost btn-sm" data-i18n="cart.emptyCta">
+              Explore the menu
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="../js/rolla-data.js"></script>
+    <script type="module" src="../js/ui/public-header.js"></script>
+    <script type="module" src="../js/ui/pwa.js"></script>
+    <div class="cart-bar" id="cartBar" hidden>
+      <span class="cart-bar__total">
+        <span data-i18n="cart.total">Total</span>
+        <strong id="cartBarTotal">0 EGP</strong>
+      </span>
+      <button type="button" class="btn btn-primary" id="cartBarOrder" data-i18n="cart.placeOrder">
+        Place Order
+      </button>
+    </div>
+
+    <script type="module" src="../js/ui/cartPage.js"></script>
+    <script type="module" src="../js/ui/experience.js"></script>
+      <script type="module" src="../js/ui/site-settings.js"></script>
+</body>
+</html>

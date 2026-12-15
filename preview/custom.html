@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="dark scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" href="../assets/brand/favicon.ico" />
+    <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <meta name="theme-color" content="#09090B" />
+    <title>Custom request — Rolla Desserts</title>
+    <meta name="description" content="Pick a budget and how many people, and we build a dessert box for you." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/rolla.css" />
+    <link rel="stylesheet" href="preview.css" />
+    <link rel="stylesheet" href="../css/store.css" />
+  </head>
+
+  <body class="store-body font-sans text-zinc-50 antialiased">
+    <div class="store-shell">
+      <header class="store-topbar">
+        <a href="../index.html" class="store-brand" aria-label="Rolla Desserts">
+          <img class="store-brand__mark" src="../assets/brand/rolla-logo.jpg" alt="" aria-hidden="true" />
+          <span>
+            <span class="store-brand__name">Rolla</span>
+            <span class="store-brand__sub">Desserts</span>
+          </span>
+        </a>
+        <button id="cartPill" type="button" class="cart-pill" aria-label="Cart">
+          <span>Cart</span>
+          <span id="cartBadge" class="store-cart-badge" hidden>0</span>
+        </button>
+        <button id="navToggle" class="store-nav-toggle" type="button" aria-controls="storeNav" aria-expanded="false" aria-label="Menu">
+          <span aria-hidden="true">☰</span>
+        </button>
+        <nav class="store-nav" id="storeNav" aria-label="Primary">
+          <a href="../index.html">Home</a>
+          <a href="../menu.html">Menu</a>
+          <a href="../custom.html" class="is-active">Custom request</a>
+          <a href="../box.html">Build your box</a>
+          <a href="../cart.html">Cart</a>
+          <a href="../account.html">Account</a>
+          <a href="../custom-ar.html" hreflang="العربية" lang="العربية">العربية</a>
+        </nav>
+      </header>
+
+      <main id="main">
+      <section class="mx-auto max-w-3xl px-4 py-12">
+        <p class="eyebrow">Made to order</p>
+        <h1 class="mt-2 text-3xl font-extrabold sm:text-4xl">A custom request</h1>
+        <p class="mt-3 text-zinc-400">
+          Tell us the occasion, the date, how many people and what you have in mind. We will come back to you with the price and confirmation.
+        </p>
+
+        <form class="store-card mt-8" data-custom-request-form novalidate>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="admin-field">
+              <span class="store-label">Occasion</span>
+              <select class="input" name="occasion" required>
+                <option value="">Choose the occasion</option>
+                  <option value="birthday">Birthday</option>
+                  <option value="wedding">Wedding</option>
+                  <option value="engagement">Engagement</option>
+                  <option value="graduation">Graduation</option>
+                  <option value="corporate">Company event</option>
+                  <option value="other">Something else</option>
+              </select>
+            </label>
+            <label class="admin-field">
+              <span class="store-label">Needed on</span>
+              <input class="input" type="date" name="date" required />
+              <small class="store-hint">Date as day/month/year</small>
+            </label>
+            <label class="admin-field">
+              <span class="store-label">Number of people</span>
+              <input class="input" type="number" name="people" min="1" max="500" step="1" inputmode="numeric" required />
+            </label>
+            <label class="admin-field">
+              <span class="store-label">Budget (optional)</span>
+              <input class="input" type="number" name="budget" min="0" step="1" inputmode="numeric" />
+            </label>
+          </div>
+
+          <label class="admin-field mt-4">
+            <span class="store-label">What you have in mind</span>
+            <textarea class="input" name="description" rows="5" maxlength="600" required
+              placeholder="For example: two-tier cake, strawberry and chocolate, the name «Mariam» written on it"></textarea>
+          </label>
+
+          <div class="grid gap-4 sm:grid-cols-2 mt-4">
+            <label class="admin-field">
+              <span class="store-label">Your name</span>
+              <input class="input" type="text" name="name" maxlength="80" autocomplete="name" required />
+            </label>
+            <label class="admin-field">
+              <span class="store-label">Phone number</span>
+              <input class="input" type="tel" name="phone" maxlength="25" autocomplete="tel" inputmode="tel" required />
+            </label>
+          </div>
+
+          <p class="form-error mt-4" data-custom-feedback role="alert" hidden></p>
+
+          <button class="btn btn-primary mt-6 w-full" type="submit">Send the request</button>
+          <p class="store-hint mt-3">
+            The price is confirmed by the shop after we read the details. Nothing is charged now.
+          </p>
+        </form>
+
+        <div class="store-card mt-6" data-custom-success hidden>
+          <h2 class="store-card__title">We have your request</h2>
+          <p class="mt-2 text-zinc-300">Your reference: <strong dir="ltr" data-custom-reference>—</strong></p>
+          <p class="store-hint mt-2">
+            If you have a reference photo, send it on WhatsApp and mention the reference.
+          </p>
+          <a class="btn btn-ghost btn-sm mt-4" data-custom-whatsapp href="#" hidden>Send the photo on WhatsApp</a>
+        </div>
+      </section>
+    </main>
+    </div>
+
+    <script type="module" src="../js/ui/public-header.js"></script>
+    <script type="module" src="../js/pages/boxPage.js"></script>
+      <script type="module" src="../js/ui/customRequest.js"></script>
+  </body>
+</html>

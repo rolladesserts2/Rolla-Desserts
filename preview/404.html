@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" href="../assets/brand/favicon.ico" />
+    <link rel="icon" href="../assets/brand/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="../assets/brand/favicon-16x16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png" sizes="180x180" />
+    <link rel="icon" href="../assets/brand/android-chrome-192x192.png" sizes="192x192" type="image/png" />
+    <link rel="icon" href="../assets/brand/android-chrome-512x512.png" sizes="512x512" type="image/png" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <meta name="theme-color" content="#09090B" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <title>الصفحة غير موجودة — رولا ديزرتس</title>
+    <meta name="description" content="اللينك اللي فتحته مش موجود في موقع رولا ديزرتس. ارجع للرئيسية أو اتفرج على القائمة." />
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/rolla.css" />
+    <link rel="stylesheet" href="preview.css" />
+  </head>
+
+  <body class="bg-ink font-sans text-zinc-50 antialiased">
+    <!-- ====================================================================
+         Header
+         ==================================================================== -->
+    <header
+      id="siteHeader"
+      class="site-header fixed inset-x-0 top-0 z-50 border-b border-line/60 backdrop-blur-xl"
+    >
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+        <a href="../ar.html" class="flex shrink-0 items-center gap-2.5" aria-label="رولا ديزرتس — الرئيسية">
+          <img
+            class="h-9 w-9 rounded-xl object-cover shadow-[0_10px_24px_-12px_rgba(225,29,72,.9)]"
+            src="../assets/brand/rolla-logo.jpg"
+            alt=""
+            aria-hidden="true"
+          />
+          <span class="leading-none">
+            <span class="block font-display text-base font-extrabold tracking-tight">رولا</span>
+            <span class="block text-[0.52rem] font-bold uppercase tracking-[0.32em] text-brand"
+              >ديزرتس</span
+            >
+          </span>
+        </a>
+
+        <nav class="hidden items-center gap-0.5 lg:flex" aria-label="التنقل الرئيسي">
+          <a href="../ar.html" class="nav-link">الرئيسية</a>
+          <a href="../menu-ar.html" class="nav-link">القائمة</a>
+          <a href="../available-ar.html" class="nav-link">متاح الآن</a>
+          <a href="../ar.html#order" class="nav-link">تواصل</a>
+          <a href="../account.html" class="nav-link">حسابي</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <a
+            href="../index.html?lang=en"
+            class="lang-pill"
+            hreflang="en"
+            lang="en"
+            aria-label="Switch to English"
+            >English</a
+          >
+          <a href="../cart.html" class="cart-pill" aria-label="السلة">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M6 6h15l-1.5 9h-12z" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M6 6 5 3H2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="9" cy="20" r="1.4" />
+              <circle cx="18" cy="20" r="1.4" />
+            </svg>
+            <span class="hidden sm:inline">السلة</span>
+          </a>
+          <a href="../cart.html" class="btn btn-primary btn-sm hidden md:inline-flex">اطلب الآن</a>
+          <button
+            id="navToggle"
+            type="button"
+            class="grid h-10 w-10 place-items-center rounded-full border border-line bg-white/[0.03] text-zinc-200 lg:hidden"
+            aria-label="فتح القائمة"
+            aria-controls="mobileNav"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobileNav" class="hidden border-t border-line bg-ink/95 px-4 pb-5 pt-4 lg:hidden">
+        <nav class="flex flex-col gap-1" aria-label="قائمة الجوال">
+          <a href="../ar.html" class="nav-link">الرئيسية</a>
+          <a href="../menu-ar.html" class="nav-link">القائمة</a>
+          <a href="../available-ar.html" class="nav-link">متاح الآن</a>
+          <a href="../ar.html#order" class="nav-link">تواصل</a>
+          <a href="../cart.html" class="nav-link">السلة</a>
+          <a href="../account.html" class="nav-link">حسابي</a>
+        </nav>
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <a href="../cart.html" class="btn btn-primary btn-sm">اطلب الآن</a>
+          <a href="../index.html?lang=en" class="btn btn-ghost btn-sm" hreflang="en" lang="en">English</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="error-page relative overflow-hidden">
+        <div class="mx-auto max-w-2xl px-4 text-center">
+          <p class="eyebrow">خطأ 404</p>
+          <p class="error-page__code text-gradient" aria-hidden="true">404</p>
+          <h1 class="section-title font-display mt-3">الصفحة غير موجودة</h1>
+          <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-400">
+            اللينك اللي فتحته مش موجود أو اتغيّر. تقدر ترجع للرئيسية، أو تتفرج على القائمة، أو
+            تكلمنا على واتساب ونساعدك توصل للي بتدور عليه.
+          </p>
+          <div class="error-page__actions">
+            <a href="../ar.html" class="btn btn-primary">العودة للرئيسية</a>
+            <a href="../menu-ar.html" class="btn btn-ghost">القائمة</a>
+            <a
+              href="https://wa.me/201286273755"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-ghost"
+            >
+              <span aria-hidden="true">💬</span>
+              اطلب على واتساب
+            </a>
+          </div>
+          <p class="mt-6 text-xs text-zinc-500">
+            أو كلمنا على
+            <a class="font-semibold text-amber hover:text-amber-300 inline-flex items-center min-h-11" href="tel:+201286273755" dir="ltr"
+              >01286273755</a
+            >
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-line/70 bg-[#0b0b0e]">
+      <div class="mx-auto flex max-w-7xl flex-col items-center gap-2 px-4 py-8 text-center sm:px-6 lg:px-8">
+        <p class="text-sm font-semibold">رولا ديزرتس · الإسكندرية، مصر</p>
+        <p class="text-xs text-zinc-500">
+          © <span id="year">2026</span> رولا ديزرتس. جميع الحقوق محفوظة.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="../js/ui/public-header.js"></script>
+  </body>
+</html>
