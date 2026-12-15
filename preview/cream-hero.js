@@ -302,7 +302,7 @@ function run() {
 }
 
 run();
-[300, 800, 1500, 2500, 4000].forEach((delay) => setTimeout(run, delay));
+[300, 800, 1500, 2500, 4000, 6000, 8000].forEach((delay) => setTimeout(run, delay));
 storeTopbar();
 sameLanguageLinks();
 bottomTabs();
