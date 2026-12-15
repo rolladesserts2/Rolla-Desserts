@@ -67,14 +67,17 @@ service cloud.firestore {
     }
 
     function validAdminUser(data) {
+      /* 'username' is what the dashboard adds and shows; it is optional so the
+         older documents that predate it still validate. */
       return data.keys().hasOnly([
           'email', 'displayName', 'role', 'active', 'permissions',
-          'createdAt', 'updatedAt', 'createdBy'
+          'createdAt', 'updatedAt', 'createdBy', 'username'
         ])
         && data.keys().hasAll([
           'email', 'displayName', 'role', 'active', 'permissions',
           'createdAt', 'updatedAt', 'createdBy'
         ])
+        && (!('username' in data) || (data.username is string && data.username.size() <= 24))
         && data.email is string
         && data.email.size() > 0
         && data.email.size() <= 254
