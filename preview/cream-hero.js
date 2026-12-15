@@ -245,6 +245,7 @@ function watchCards() {
 
 function boxPhoto() {
   // The box builder page gets the same framed photograph treatment.
+  if (!/^box(-ar)?\.html$/.test(here())) return;
   const shell = document.querySelector('.store-shell');
   if (!shell || document.querySelector('.preview-box-photo')) return;
   const card = shell.querySelector('.store-card');
@@ -315,6 +316,7 @@ function translateHeader() {
   const labels = {
     'index.html': 'Home', 'menu.html': 'Menu', 'available.html': 'Available now',
     'photos.html': 'Customer photos', 'order.html': 'Contact', 'cart.html': 'Cart', 'account.html': 'Account',
+    'box.html': 'Your box', 'custom.html': 'Custom order',
   };
   document.querySelectorAll('.site-header .nav-link, .mobile-nav .nav-link').forEach((a) => {
     const href = (a.getAttribute('href') || '').split('#')[0].split('?')[0].split('/').pop().toLowerCase();
