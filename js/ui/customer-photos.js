@@ -54,6 +54,18 @@ export function initCustomerPhotosPage() {
     let photoFile = null;
     let previewUrl = '';
 
+    const clearPhoto = () => {
+      photoFile = null;
+      photoInput.value = '';
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = '';
+      }
+      previewImg.removeAttribute('src');
+      preview.hidden = true;
+      photoPick.hidden = false;
+    };
+
     photoPick.addEventListener('click', () => photoInput.click());
 
     photoInput.addEventListener('change', () => {
