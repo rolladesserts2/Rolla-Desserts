@@ -108,51 +108,34 @@ export async function signUpWithUsername({ username, password, fullName, phone }
     }
   }
 
-  /* Firestore can refuse the write for a moment after the account is created,
-     until the new user's token reaches it. Wait for the token, and give the
-     write one more try, so a fresh account is never left without a profile. */
-  try {
-    await user.getIdToken(true);
-  } catch {
-    /* not fatal: the write below reports its own failure */
-  }
-  try {
-    try {
-      await setDoc(doc(db, 'users', user.uid), signUpProfile(user, {
-        username: normalizeUsername(username),
-        email: String(user.email || '').trim().toLowerCase(),
-        fullName: displayName,
-        phone: String(phone || '').trim(),
-      }));
-    } catch (firstError) {
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      await user.getIdToken(true).catch(() => {});
-      await setDoc(doc(db, 'users', user.uid), signUpProfile(user, {
-        username: normalizeUsername(username),
-        email: String(user.email || '').trim().toLowerCase(),
-        fullName: displayName,
-        phone: String(phone || '').trim(),
-      }));
-    }
-  } catch (error) {
-    error.profileWriteFailed = true;
-    throw error;
-  }
-
-  return user;
-}
-
-function signUpProfile(user, values) {
-  return {
-    username: values.username,
-    email: values.email,
-    fullName: values.fullName,
-    phone: values.phone,
+  /* The write can fail for a moment after the account is created: the backend
+     is not always reachable that fast, and a failure here used to be lost the
+     moment the page navigated. Try a few times with a short pause. */
+  const profile = {
+    username: normalizeUsername(username),
+    email: String(user.email || '').trim().toLowerCase(),
+    fullName: displayName,
+    phone: String(phone || '').trim(),
     address: '',
     landmark: '',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
+  let lastError = null;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      await setDoc(doc(db, 'users', user.uid), profile);
+      return user;
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    }
+  }
+  if (lastError) {
+    lastError.profileWriteFailed = true;
+    throw lastError;
+  }
+  return user;
 }
 
 export async function signInWithUsername(username, password) {
