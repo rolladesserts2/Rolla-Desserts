@@ -4187,3 +4187,167 @@ body.account-page .pwa-install-hint {
   font-weight: 700;
   text-decoration: underline;
 }
+
+/* ==========================================================================
+   A word from the manager, and the owner's poll
+   Both are painted from storeSettings/site, so the owner can change or hide
+   either one from the dashboard with no deploy.
+   ========================================================================== */
+
+.manager-note {
+  position: relative;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 30px 28px 26px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+  overflow: hidden;
+}
+
+.manager-note__mark {
+  position: absolute;
+  inset-inline-end: 20px;
+  top: -18px;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 6rem;
+  line-height: 1;
+  color: rgba(225, 29, 72, 0.28);
+  pointer-events: none;
+  user-select: none;
+}
+
+.manager-note__eyebrow,
+.owner-poll__eyebrow {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.manager-note__text {
+  margin: 14px 0 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.6rem);
+  line-height: 1.75;
+  color: #fafafa;
+  white-space: pre-line;
+}
+
+.manager-note__meta {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.manager-note__author {
+  font-weight: 700;
+  color: var(--soft);
+}
+
+.manager-note__date:not([hidden])::before {
+  content: "\00b7";
+  margin-inline-end: 8px;
+  color: var(--muted);
+}
+
+.owner-poll {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.owner-poll__question {
+  margin: 10px 0 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.9rem);
+  line-height: 1.55;
+  color: #fafafa;
+}
+
+.owner-poll__options {
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.owner-poll__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.owner-poll__option:hover,
+.owner-poll__option:focus-visible {
+  border-color: rgba(225, 29, 72, 0.55);
+  background: rgba(225, 29, 72, 0.09);
+}
+
+.owner-poll__option:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.owner-poll__tick {
+  position: relative;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+}
+
+.owner-poll__option.is-picked {
+  border-color: var(--brand);
+  background: rgba(225, 29, 72, 0.14);
+}
+
+.owner-poll__option.is-picked .owner-poll__tick {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+
+.owner-poll__option.is-picked .owner-poll__tick::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.owner-poll__label {
+  flex: 1 1 auto;
+  font-size: 1rem;
+}
+
+.owner-poll__mine {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fb7185;
+}
+
+.owner-poll__note {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
