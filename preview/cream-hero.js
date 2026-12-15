@@ -20,24 +20,27 @@ const ICONS = {
   account: '<circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.6-3.6 4.2-5.2 7.5-5.2S18 16.4 19.5 20"/>',
 };
 
-const TABS_AR = [
-  { label: 'الرئيسية', href: 'index.html', icon: 'home' },
-  { label: 'القائمة', href: 'menu-ar.html', icon: 'menu' },
-  { label: 'اعمل بوكسك', href: 'box-ar.html', icon: 'box' },
-  { label: 'السلة', href: 'cart.html', icon: 'cart' },
-  { label: 'حسابي', href: 'account.html', icon: 'account' },
+const DOCK = [
+  { ar: 'الرئيسية', en: 'Home', icon: 'home', arHref: 'ar.html', enHref: 'index.html', match: ['ar.html', 'index.html'] },
+  { ar: 'القائمة', en: 'Menu', icon: 'menu', arHref: 'menu-ar.html', enHref: 'menu.html', match: ['menu-ar.html', 'menu.html'] },
+  { ar: 'اعمل بوكسك', en: 'Your box', icon: 'box', arHref: 'box-ar.html', enHref: 'box.html', match: ['box-ar.html', 'box.html'] },
+  { ar: 'السلة', en: 'Cart', icon: 'cart', arHref: 'cart.html', enHref: 'cart.html', match: ['cart.html'] },
+  { ar: 'حسابي', en: 'Account', icon: 'account', arHref: 'account.html', enHref: 'account.html', match: ['account.html'] },
 ];
 
-const TABS_EN = [
-  { label: 'Home', href: 'index.html', icon: 'home' },
-  { label: 'Menu', href: 'menu.html', icon: 'menu' },
-  { label: 'Your box', href: 'box.html', icon: 'box' },
-  { label: 'Cart', href: 'cart.html', icon: 'cart' },
-  { label: 'Account', href: 'account.html', icon: 'account' },
-];
-
-function tabs() {
-  return document.documentElement.lang === 'en' ? TABS_EN : TABS_AR;
+// The dock speaks the language of the page it sits on. Read it from the page
+// itself: an explicit data-preview-lang wins, otherwise the header copy decides.
+function pageLang() {
+  const attr = (document.documentElement.getAttribute('data-preview-lang') || '').toLowerCase();
+  if (attr === 'ar' || attr === 'en') return attr;
+  const header = document.querySelector('header, .site-header') || document.body;
+  if (!header) return 'ar';
+  const text = (header.innerText || header.textContent || '')
+    .slice(0, 2000)
+    .replace(/English|العربية|عربي|\bEN\b|\bAR\b/g, ' ');
+  const arabic = (text.match(/[\u0600-\u06FF]/g) || []).length;
+  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  return arabic > latin ? 'ar' : 'en';
 }
 
 function loadCairo() {
@@ -89,17 +92,17 @@ function buildStage() {
 
 function bottomTabs() {
   if (document.querySelector('.preview-tabs')) return;
+  const lang = pageLang();
   const bar = document.createElement('nav');
   bar.className = 'preview-tabs';
-  bar.setAttribute('aria-label', 'تنقل سريع');
-  bar.innerHTML = tabs().map(
+  bar.setAttribute('aria-label', lang === 'en' ? 'Quick navigation' : 'تنقل سريع');
+  bar.innerHTML = DOCK.map(
     (tab) =>
-      `<a class="preview-tabs__item" href="${tab.href}"><svg class="preview-tabs__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[tab.icon]}</svg><span>${tab.label}</span></a>`,
+      `<a class="preview-tabs__item" href="${lang === 'en' ? tab.enHref : tab.arHref}"><svg class="preview-tabs__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[tab.icon]}</svg><span>${lang === 'en' ? tab.en : tab.ar}</span></a>`,
   ).join('');
   const here = (location.pathname.split('/').pop() || 'ar.html').toLowerCase();
-  bar.querySelectorAll('.preview-tabs__item').forEach((a) => {
-    const target = (a.getAttribute('href') || '').split('/').pop().toLowerCase();
-    if (target === here) a.classList.add('is-current');
+  bar.querySelectorAll('.preview-tabs__item').forEach((a, i) => {
+    if (DOCK[i].match.indexOf(here) !== -1) a.classList.add('is-current');
   });
   document.body.appendChild(bar);
 }
