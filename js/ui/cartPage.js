@@ -375,7 +375,7 @@ function renderReview(details) {
   if (cartDiscount() > 0) rows.push([t('cart.discount'), `−${money(cartDiscount())}`]);
   rows.push([t('cart.total'), money(cartTotal())]);
 
-  reviewEl.innerHTML = rows
+  reviewEl.innerHTML = renderReviewItems() + rows
     .map(
       ([label, value]) =>
         `<div class="cart-review__row"><span class="cart-review__label">${escapeHtml(
@@ -383,6 +383,28 @@ function renderReview(details) {
         )}</span><span class="cart-review__value">${escapeHtml(value)}</span></div>`,
     )
     .join('');
+}
+
+/** Every line with its photo, so the last look before confirming is the real order. */
+function renderReviewItems() {
+  const lines = cartLines(lang);
+  if (!lines.length) return '';
+  const items = lines
+    .map((line) => {
+      const src = resolveImageSrc(line.image);
+      return (
+        '<li class="cart-review__item">' +
+        `<img class="cart-review__thumb" src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" width="56" height="56" />` +
+        '<span class="cart-review__item-body">' +
+        `<span class="cart-review__item-name">${escapeHtml(line.name)}</span>` +
+        `<span class="cart-review__item-meta">${escapeHtml(String(line.quantity))} × ${escapeHtml(money(line.price))}</span>` +
+        '</span>' +
+        `<span class="cart-review__item-total">${escapeHtml(money(line.lineTotal))}</span>` +
+        '</li>'
+      );
+    })
+    .join('');
+  return `<ul class="cart-review__items" aria-label="${escapeHtml(t('cart.reviewItems'))}">${items}</ul>`;
 }
 
 function escapeHtml(value) {

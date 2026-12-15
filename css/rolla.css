@@ -3891,3 +3891,57 @@ body.is-past-hero .pwa-install-hint {
   font-weight: 700;
   line-height: 1.5;
 }
+
+/* The last look before confirming: each line with its own photo. */
+.cart-review__items {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-review__item {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cart-review__thumb {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.85rem;
+  object-fit: cover;
+  background: #1a1a20;
+}
+
+.cart-review__item-body {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.cart-review__item-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.cart-review__item-meta {
+  font-size: 0.75rem;
+  color: #a1a1aa;
+}
+
+.cart-review__item-total {
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* The cart keeps a running total pinned to the bottom; the install pill steps
+   above it instead of covering it. */
+body:has(.cart-bar:not([hidden])) .pwa-install-button,
+body:has(.cart-bar:not([hidden])) .pwa-install-hint {
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
