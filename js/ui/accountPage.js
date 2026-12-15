@@ -272,11 +272,20 @@ async function finishPendingProfile(uid) {
     pending = null;
   }
   if (!pending || !pending.username) return;
-  try {
-    await saveUserProfile(uid, pending);
-    sessionStorage.removeItem('rollaPendingProfile');
-  } catch (error) {
-    console.error('The pending profile details could not be saved', error);
+  /* Write it, read it back, and only forget it once the document really has
+     the name and username. */
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      await saveUserProfile(uid, pending);
+      const saved = await getUserProfile(uid);
+      if (saved && saved.username) {
+        sessionStorage.removeItem('rollaPendingProfile');
+        return;
+      }
+    } catch (error) {
+      console.error('The pending profile details could not be saved', error);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 700));
   }
 }
 

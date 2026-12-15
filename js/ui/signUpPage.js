@@ -78,19 +78,18 @@ form.addEventListener('submit', async (event) => {
     /* Belt and braces: if anything raced the profile write and left it thin,
        this merges the name, username and phone back in before we move on. */
     const created = currentUser();
+    try {
+      sessionStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify({ username, fullName, phone }));
+    } catch {
+      /* the write below is the primary path */
+    }
     if (created) {
       try {
         await saveUserProfile(created.uid, { username, fullName, phone });
-        sessionStorage.removeItem(PENDING_PROFILE_KEY);
       } catch (profileError) {
         /* A brand new session can be refused for a moment. Hand the details to
            the account page, which retries them once the session is settled. */
         console.error('The profile details could not be completed after sign-up', profileError);
-        try {
-          sessionStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify({ username, fullName, phone }));
-        } catch {
-          /* nothing else to do */
-        }
       }
     }
     window.location.href = safeNext('account.html');
