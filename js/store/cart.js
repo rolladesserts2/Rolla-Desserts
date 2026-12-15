@@ -12,6 +12,8 @@
 import {
   addDoc,
   collection,
+  doc,
+  runTransaction,
   serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
@@ -281,6 +283,22 @@ function orderReference() {
  * Create a real order document. Throws if Firestore rejects the write; callers
  * must only show success after this resolves.
  */
+/**
+ * The next short order number. A transaction reads and increments the counter, so
+ * two orders placed at the same instant get different numbers: the second retries
+ * and reads the value the first one wrote.
+ */
+async function takeNextOrderNumber() {
+  const counterRef = doc(db, 'counters', 'orders');
+  return runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(counterRef);
+    const current = snapshot.exists() ? Number(snapshot.data().value) || 0 : 0;
+    const next = Math.floor(current) + 1;
+    transaction.set(counterRef, { value: next }, { merge: true });
+    return next;
+  });
+}
+
 export async function submitOrder(details) {
   if (!cart.items.length) {
     const error = new Error('empty-cart');
@@ -346,8 +364,11 @@ export async function submitOrder(details) {
     updatedAt: serverTimestamp(),
   };
 
+  const orderNumber = await takeNextOrderNumber();
+  payload.orderNumber = orderNumber;
+
   const ref = await addDoc(collection(db, 'orders'), payload);
-  return { id: ref.id, reference };
+  return { id: ref.id, reference, orderNumber };
 }
 
 export function buildWhatsAppMessage(details, lang = 'en') {

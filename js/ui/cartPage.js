@@ -39,6 +39,7 @@ import { storeSettingsReady } from './site-settings.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
 import { soldOutLineIds } from '../core/available-products.js';
 import { whatsappOrderUrl } from '../core/whatsapp-order.js';
+import { formatOrderNumber } from '../core/order-number.js';
 import {
   clearCustomerDetails,
   readCustomerDetails,
@@ -706,7 +707,7 @@ async function placeOrder() {
     const result = await submitOrder({ ...details, lang });
     lastOrder = result;
     rememberOrder(details, result);
-    referenceEl.textContent = result.reference;
+    referenceEl.textContent = formatOrderNumber(result) || result.reference;
     show(flowEl, false);
     show(successEl, true);
     successEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -734,6 +735,7 @@ function rememberOrder(details, result) {
     saveCustomerDetails(details);
     const saved = {
       reference: result.reference,
+      orderNumber: result.orderNumber,
       at: new Date().toISOString(),
       total: cartTotal(),
       currency: 'EGP',
@@ -813,7 +815,7 @@ async function orderViaWhatsApp() {
       buildWhatsAppMessage({ ...details, reference: result.reference }, lang),
     );
 
-    referenceEl.textContent = result.reference;
+    referenceEl.textContent = formatOrderNumber(result) || result.reference;
     if (sendWhatsappBtn) {
       sendWhatsappBtn.href = whatsappUrl;
       sendWhatsappBtn.hidden = false;
@@ -954,7 +956,7 @@ watchAuth(async (user) => {
 });
 
 // Keep the reference visible if the page is refreshed after success.
-if (lastOrder && referenceEl) referenceEl.textContent = lastOrder.reference;
+if (lastOrder && referenceEl) referenceEl.textContent = formatOrderNumber(lastOrder) || lastOrder.reference;
 
 storeSettingsReady.then((settings) => {
   storeSettings = settings;

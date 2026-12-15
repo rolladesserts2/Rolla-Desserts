@@ -4,6 +4,7 @@
 
 import { initI18n, t, getLang } from '../store/i18n.js';
 import { readOrderHistory, reorderLines } from '../core/customer-memory.js';
+import { formatOrderNumber } from '../core/order-number.js';
 import { addToCart } from '../store/cart.js';
 import { favourites } from '../core/favourites.js';
 import { MAX_PHOTO_CHARS, normalizeAddresses } from '../core/user-profile.js';
@@ -153,7 +154,7 @@ function renderHistory() {
       (order) => `
         <article class="order-card">
           <div class="order-card__head">
-            <span class="order-card__ref">${escapeHtml(order.reference || '—')}</span>
+            <span class="order-card__ref">${escapeHtml(formatOrderNumber(order) || order.reference || '—')}</span>
             <span class="badge">${escapeHtml(copy.statusAt)}</span>
           </div>
           <div class="order-card__date">${escapeHtml(formatOrderDate(order.at, lang))}</div>

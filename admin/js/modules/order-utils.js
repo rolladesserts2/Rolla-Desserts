@@ -19,6 +19,8 @@ export function statusId(status) {
 }
 
 export function orderReference(order) {
+  const number = Number(order?.orderNumber);
+  if (Number.isFinite(number) && number >= 1) return `#${Math.floor(number)}`;
   return String(order?.reference || `#${String(order?.id || '').slice(0, 8).toUpperCase()}`);
 }
 
