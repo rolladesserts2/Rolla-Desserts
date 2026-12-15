@@ -109,10 +109,25 @@ function watchCards() {
   grids.forEach((grid) => observer.observe(grid, { childList: true, subtree: true }));
 }
 
+function boxPhoto() {
+  // The box builder page gets the same framed photograph treatment.
+  const shell = document.querySelector('.store-shell');
+  if (!shell || document.querySelector('.preview-box-photo')) return;
+  const card = shell.querySelector('.store-card');
+  if (!card) return;
+  const frame = document.createElement('div');
+  frame.className = 'preview-box-photo';
+  frame.setAttribute('role', 'img');
+  frame.setAttribute('aria-label', '');
+  frame.style.backgroundImage = `url('${PHOTO}')`;
+  card.parentElement.insertBefore(frame, card);
+}
+
 function run() {
   centreCopy();
   buildStage();
   watchCards();
+  boxPhoto();
 }
 
 run();

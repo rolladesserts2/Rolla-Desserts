@@ -862,3 +862,76 @@ footer .text-zinc-500 {
 .menu-tabs > * {
   border-radius: 999px !important;
 }
+
+/* ---------- the box builder page, same cream language ---------- */
+
+.store-card {
+  background: #fffdf9;
+  border: 1px solid rgba(43, 33, 28, 0.07);
+  border-radius: 22px;
+  box-shadow: 0 24px 50px -46px rgba(43, 33, 28, 0.75);
+  color: var(--color-ink);
+}
+
+.store-title {
+  color: var(--color-ink);
+  letter-spacing: 0;
+}
+
+.store-lead,
+.store-hint,
+.box-field__label {
+  color: var(--color-ink-subtle);
+}
+
+.store-card__title {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+}
+
+.mini-btn,
+.qty-btn,
+.box-chips > * {
+  border-radius: 999px !important;
+  border: 1px solid rgba(43, 33, 28, 0.12) !important;
+  background: #fffdf9 !important;
+  color: var(--color-ink) !important;
+  font-weight: 700;
+}
+
+.mini-btn.is-active,
+.qty-btn--plus {
+  background: var(--color-ink) !important;
+  color: #fdf8f1 !important;
+  border-color: var(--color-ink) !important;
+}
+
+.store-card .input {
+  border-radius: 14px;
+  border: 1px solid rgba(43, 33, 28, 0.12);
+  background: #fffdf9;
+  color: var(--color-ink);
+}
+
+.box-summary {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+}
+
+@media (min-width: 1024px) {
+  .box-summary {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.preview-box-photo {
+  border-radius: 26px;
+  aspect-ratio: 16 / 10;
+  background-size: cover;
+  background-position: center;
+  background-color: #f1e9dd;
+  margin-bottom: 18px;
+  box-shadow: 0 30px 60px -46px rgba(43, 33, 28, 0.8);
+}
