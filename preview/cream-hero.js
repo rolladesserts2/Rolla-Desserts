@@ -36,9 +36,7 @@ function buildStage() {
   const stage = document.createElement('div');
   stage.className = 'preview-hero-stage';
   stage.innerHTML = `
-    <div class="preview-hero-photo">
-      <img src="${PHOTO}" alt="" fetchpriority="high" decoding="async" />
-    </div>
+    <div class="preview-hero-photo" role="img" aria-label="" style="background-image:url('${PHOTO}')"></div>
     <p class="preview-hero-caption"></p>`;
   column.insertBefore(stage, column.firstChild);
 

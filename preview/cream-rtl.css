@@ -576,8 +576,9 @@ footer .text-zinc-500 {
 
 .preview-hero-copy h1,
 .preview-hero-copy .hero-title {
-  font-size: clamp(2.1rem, 1.3rem + 3vw, 3.6rem) !important;
-  line-height: 1.3 !important;
+  font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.2rem) !important;
+  line-height: 1.35 !important;
+  text-wrap: balance;
 }
 
 .preview-hero-copy h1::before,
@@ -634,11 +635,11 @@ footer .text-zinc-500 {
   width: min(100%, 520px);
 }
 
-.preview-hero-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.preview-hero-photo {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #f1e9dd;
 }
 
 .preview-hero-caption {
