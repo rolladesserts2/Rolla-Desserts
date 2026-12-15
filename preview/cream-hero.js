@@ -16,6 +16,7 @@ const COPY = {
     caption: 'رول الباردة بالشوكولاتة البلجيكية الفاخرة',
     strip: 'توصيل داخل الإسكندرية · الحجز قبلها بـ 24 ساعة',
     featured: 'مختارات اليوم',
+    addLabel: 'أضف للسلة',
     tabs: ['الرئيسية', 'المنيو', 'السلة', 'حسابي'],
     hrefs: ['index.html', 'menu-ar.html', 'cart.html', 'account.html'],
   },
@@ -25,6 +26,7 @@ const COPY = {
     caption: 'Signature Belgian chocolate roll',
     strip: 'Delivered inside Alexandria · Pre-order 24h ahead',
     featured: "Today's picks",
+    addLabel: 'Add to cart',
     tabs: ['Home', 'Menu', 'Cart', 'Account'],
     hrefs: ['index.html', 'menu.html', 'cart.html', 'account.html'],
   },
@@ -73,6 +75,10 @@ function featuredTitle(copy) {
   const titles = document.querySelectorAll('.section-title');
   const first = titles[0];
   if (first) first.textContent = copy.featured;
+  const cta = copy.tabs ? copy.addLabel : '';
+  document.querySelectorAll('#featuredGrid .dish-cta').forEach((node) => {
+    node.textContent = cta;
+  });
 }
 
 function bottomTabs(copy) {
