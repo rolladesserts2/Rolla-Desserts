@@ -132,10 +132,18 @@ test('clearSiteCaches removes every cache and unregisters the service worker', a
   ]);
 });
 
-test('the storefront checks the published cache version on every page', () => {
+test('the storefront watches the published cache version live on every page', () => {
   const source = readFileSync(resolve('js/ui/site-settings.js'), 'utf8');
-  assert.match(source, /loadSiteCacheVersion\(\)/);
+  /* One listener, not a load-time read: a tab that is already open has to move
+     to the new version too, without being touched. */
+  assert.match(source, /watchSiteCacheVersion\(\(version\) => \{/);
   assert.match(source, /enforceSiteCache\(version\)/);
+  assert.match(source, /import \{[^}]*watchSiteCacheVersion[^}]*\}/);
+  assert.equal(
+    source.split('watchSiteCacheVersion(').length - 1,
+    1,
+    'a single call, so a page never holds two listeners',
+  );
 });
 
 test('the dashboard writes the version the storefront reads', () => {

@@ -1,4 +1,4 @@
-import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
+import { doc, getDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { db } from './firebase.js';
 import { normalizeStoreSettings } from './settings-utils.js';
@@ -36,6 +36,31 @@ export async function loadSiteCacheVersion() {
     return Number(snapshot.exists() ? snapshot.data()?.cacheVersion : 0) || 0;
   } catch {
     return 0;
+  }
+}
+
+/**
+ * The cache version as a live value. The dashboard writes a new number when the
+ * owner clears the site cache, and every open page hears about it straight away
+ * instead of waiting for its next load. Returns the unsubscribe function.
+ */
+export function watchSiteCacheVersion(onVersion) {
+  if (typeof onVersion !== 'function') return () => {};
+  try {
+    return onSnapshot(
+      doc(db, 'storeSettings', 'site'),
+      (snapshot) => {
+        const version = Number(snapshot.exists() ? snapshot.data()?.cacheVersion : 0) || 0;
+        try {
+          onVersion(version);
+        } catch {
+          /* a failing handler must never take the listener down */
+        }
+      },
+      () => {},
+    );
+  } catch {
+    return () => {};
   }
 }
 

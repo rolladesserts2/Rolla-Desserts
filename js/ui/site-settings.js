@@ -2,7 +2,7 @@ import {
   DEFAULT_STORE_SETTINGS,
   internationalPhoneDigits,
 } from '../store/settings-utils.js';
-import { loadSiteCacheVersion, loadStoreSettings } from '../store/store-settings.js';
+import { loadStoreSettings, watchSiteCacheVersion } from '../store/store-settings.js';
 import { enforceSiteCache } from '../core/site-cache.js';
 
 const FALLBACK_EMAIL = 'rolladesserts2@gmail.com';
@@ -98,7 +98,14 @@ export const storeSettingsReady = loadStoreSettings().then((settings) => {
   return settings;
 });
 
-/* The owner can ask every device to drop its cached copy from the dashboard. */
-loadSiteCacheVersion()
-  .then((version) => enforceSiteCache(version))
-  .catch(() => {});
+/* The owner can ask every device to drop its cached copy from the dashboard.
+   One listener per page, and it also covers the load-time check: the first
+   snapshot is the current version. When the owner clears the cache while this
+   page is open, the page purges once and reloads itself, so every open tab on
+   every device moves to the new version without anyone touching it.
+   enforceSiteCache reloads at most once per version (it records the version it
+   purged in sessionStorage and treats an equal or older version as current), so
+   the listener cannot loop. */
+watchSiteCacheVersion((version) => {
+  enforceSiteCache(version).catch(() => {});
+});
