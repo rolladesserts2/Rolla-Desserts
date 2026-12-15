@@ -58,6 +58,7 @@
   </head>
 
   <body class="bg-ink font-sans text-zinc-50 antialiased">
+    <div class="pointer-light" aria-hidden="true"></div>
     <!-- ====================================================================
          Splash
          ==================================================================== -->
@@ -185,7 +186,7 @@
            Hero
            ================================================================== -->
       <section id="home" class="relative overflow-hidden pb-16 pt-28 sm:pb-20 sm:pt-32">
-        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-glow" aria-hidden="true" data-depth="0.08"></div>
         <div class="hero-grid mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="hero-grid-inner is-solo grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
             <div>
@@ -276,10 +277,6 @@
           <div class="reveal max-w-2xl">
             <span class="eyebrow">Chef's picks</span>
             <h2 class="section-title font-display mt-4">Featured Desserts</h2>
-            <p class="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
-              Hand-picked favorites ready for you. Tap any dish to peek inside, pick your
-              quantity, and add it to your cart.
-            </p>
           </div>
 
           <div class="mt-8 dish-grid" id="featuredGrid" aria-live="polite"></div>
@@ -317,9 +314,6 @@
           <div class="reveal max-w-2xl">
             <span class="eyebrow">Most ordered</span>
             <h2 class="section-title font-display mt-4">Bestsellers</h2>
-            <p class="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
-              The dishes our customers order most, counted from real orders.
-            </p>
           </div>
           <div class="mt-8 dish-grid" id="bestsellerGrid" aria-live="polite"></div>
         </div>
@@ -330,9 +324,6 @@
           <div class="reveal max-w-2xl">
             <span class="eyebrow">From our customers</span>
             <h2 class="section-title font-display mt-4">What reached them</h2>
-            <p class="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
-              Photos our customers sent of the food that reached them, each with their own words.
-            </p>
           </div>
           <div class="customer-photo-grid mt-8" id="homeCustomerPhotos" aria-live="polite"></div>
           <div class="mt-8 text-center">
@@ -710,5 +701,6 @@
     <script type="module" src="js/ui/homepage-catalog.js"></script>
     <script type="module" src="js/ui/home-sections.js"></script>
     <script type="module" src="js/ui/site-settings.js"></script>
+    <script type="module" src="js/ui/experience.js"></script>
   </body>
 </html>

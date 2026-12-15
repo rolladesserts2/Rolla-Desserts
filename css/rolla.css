@@ -3608,3 +3608,193 @@ body.nav-open {
   font-size: 0.62rem;
   color: var(--color-ink-muted);
 }
+
+/* ==========================================================================
+   EXPERIENCE LAYER — bigger type, more air, depth on scroll, pointer light
+   --------------------------------------------------------------------------
+   Loaded last on purpose: this block sets the final display scale and the
+   breathing room between sections for every public page.
+   ========================================================================== */
+
+:root {
+  --text-display: clamp(3.4rem, 13vw, 10rem);
+  --section-space: clamp(5rem, 10vw, 9rem);
+}
+
+/* --------------------------------------------------------------------------
+   Display type — the headline is the loudest thing on the page
+   -------------------------------------------------------------------------- */
+
+.hero-title {
+  font-size: clamp(3.4rem, 8.6vw, 7.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+
+[dir="rtl"] .hero-title {
+  font-size: clamp(3rem, 7.8vw, 6.6rem);
+  line-height: 1.12;
+  letter-spacing: 0;
+}
+
+.section-title {
+  font-size: clamp(2.4rem, 5.4vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+[dir="rtl"] .section-title {
+  font-size: clamp(2.25rem, 5vw, 4.1rem);
+  line-height: 1.24;
+  letter-spacing: 0;
+}
+
+.eyebrow {
+  letter-spacing: 0.26em;
+}
+
+[dir="rtl"] .eyebrow {
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+}
+
+/* Headings sit further from their label and from the copy under them. */
+.eyebrow + .section-title,
+.eyebrow + h1,
+.eyebrow + h2 {
+  margin-top: clamp(1.1rem, 2vw, 1.8rem);
+}
+
+.section-title + p {
+  margin-top: clamp(0.9rem, 1.6vw, 1.4rem);
+}
+
+/* --------------------------------------------------------------------------
+   Air — the gaps are what make the page feel expensive
+   -------------------------------------------------------------------------- */
+
+#home {
+  padding-block: clamp(7rem, 12vw, 10rem) clamp(4.5rem, 9vw, 7rem);
+}
+
+#featured,
+#bestsellers,
+#customerVoices,
+#chefs-work,
+#order {
+  padding-block: var(--section-space);
+}
+
+#reviews {
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
+#pageHero {
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.hero-grid-inner {
+  gap: clamp(2.75rem, 6vw, 5.5rem);
+}
+
+.dish-grid {
+  gap: clamp(1.1rem, 2.2vw, 1.75rem);
+}
+
+#featured .dish-grid,
+#bestsellers .dish-grid,
+.customer-photo-grid,
+.chef-work-grid {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+#featured .reveal > a.btn,
+#customerVoices .btn {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: clamp(2.6rem, 12vw, 3.4rem);
+  }
+
+  [dir="rtl"] .hero-title {
+    font-size: clamp(2.75rem, 13vw, 3.9rem);
+    line-height: 1.14;
+  }
+
+  .section-title,
+  [dir="rtl"] .section-title {
+    font-size: clamp(2.1rem, 9.6vw, 2.8rem);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Depth on scroll — layers drift a little slower than the page
+   -------------------------------------------------------------------------- */
+
+[data-depth] {
+  transform: translate3d(0, var(--depth-y, 0px), 0);
+  will-change: transform;
+}
+
+/* The photo inside its frame moves, the frame stays put: real depth without
+   ever showing an edge. The slight base scale is what buys the travel. */
+.dish-media img {
+  transform: translate3d(0, var(--depth-y, 0px), 0) scale(1.08);
+  transition: transform 0.45s ease, opacity 0.3s ease;
+}
+
+.dish-card:hover .dish-media img,
+.dish-card:focus-visible .dish-media img,
+.dish-card:active .dish-media img {
+  transform: translate3d(0, var(--depth-y, 0px), 0) scale(1.12);
+}
+
+/* --------------------------------------------------------------------------
+   Pointer light — one soft lamp over the dark background
+   -------------------------------------------------------------------------- */
+
+.pointer-light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 150, 175, 0.2) 0%,
+    rgba(255, 126, 92, 0.12) 32%,
+    rgba(255, 126, 92, 0.05) 54%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 0.5s ease;
+  transform: translate3d(-100vw, -100vh, 0);
+}
+
+.pointer-light.is-on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-depth] {
+    transform: none;
+    will-change: auto;
+  }
+
+  .dish-media img,
+  .dish-card:hover .dish-media img,
+  .dish-card:focus-visible .dish-media img,
+  .dish-card:active .dish-media img {
+    transform: none;
+  }
+
+  .pointer-light {
+    display: none;
+  }
+}
