@@ -317,9 +317,14 @@ export function mountManagerNotes(root, { user } = {}) {
 
     /* A poll is counted per poll id, so the first save that carries a question
        gives it an id. Changing the words later keeps the same id and the same
-       votes; "new poll" is what starts a clean count. */
-    let pollId = next.poll.id;
-    if (!pollId && localizedText(next.poll.question, getLocale())) {
+       votes; "new poll" is what starts a clean count. A poll with nothing left
+       in it keeps no id either, so the next question it is filled with starts a
+       clean count instead of inheriting votes cast for the old one. */
+    const usableOptions = next.poll.options.filter(
+      (option) => option.text.ar.trim() || option.text.en.trim(),
+    );
+    let pollId = usableOptions.length >= MIN_POLL_OPTIONS ? next.poll.id : '';
+    if (!pollId && usableOptions.length >= MIN_POLL_OPTIONS) {
       pollId = `p-${Date.now()}`;
     }
 
