@@ -16,8 +16,9 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 
 import { db } from './firebase.js';
-import { currentUser } from './auth.js';
+import { currentUser, getUserProfile } from './auth.js';
 import { locationFields } from './location.js';
+import { savedAddressLocation } from '../core/order-location.js';
 import { calculateCartPricing } from '../core/offers.js';
 import { COUPON_LIMITS, couponDiscountAmount, findCoupon, isCouponActive, normalizeCode } from '../core/coupons.js';
 import { buildOrderMessage } from '../core/whatsapp-order.js';
@@ -298,6 +299,17 @@ export async function submitOrder(details) {
   const lang = details.lang === 'ar' ? 'ar' : 'en';
   const pricing = cartPricing();
 
+  /* A typed address still carries the account's saved fix when there is one. */
+  let orderLocation = details.location || null;
+  if (!orderLocation) {
+    try {
+      const profile = await getUserProfile(user.uid);
+      orderLocation = savedAddressLocation(profile?.addresses, details.address);
+    } catch {
+      orderLocation = null;
+    }
+  }
+
   const payload = {
     reference,
     status: 'pending',
@@ -308,7 +320,7 @@ export async function submitOrder(details) {
       address: String(details.address || '').trim(),
       landmark: String(details.landmark || '').trim(),
       notes: String(details.notes || '').trim(),
-      ...locationFields(details.location),
+      ...locationFields(orderLocation),
     },
     items: cartLines(lang).map((line) => ({
       productId: line.id,
