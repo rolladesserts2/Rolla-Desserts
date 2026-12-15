@@ -40,3 +40,14 @@ screen, keyboard first, because he is typing while talking on the phone:
 2. Mark it delivered; confirm the customer's points move by the approved rule
    (1 point per 10 EGP of the total actually paid).
 3. Delete the test order from the dashboard afterwards so nothing fake is left.
+
+## Access needed before this can be verified
+
+The form lives in the dashboard, and the dashboard asks for an admin username and
+password. The agent's browser is not signed in as an admin, and the vault holds
+only the customer test account for the site, so steps 1 to 3 above cannot be
+done. Either the owner saves the admin login in the vault, or he does those three
+steps himself while the agent watches from the console side.
+
+The same limit applies to the other dashboard items still queued: the per-admin
+personal-data permission, the manager message block, and the owner poll.
