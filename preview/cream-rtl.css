@@ -1114,3 +1114,31 @@ main > section:first-of-type h1,
   width: 100%;
   margin-bottom: 10px;
 }
+
+/* the tab bar owns the bottom of the phone screen */
+.preview-tabs {
+  z-index: 9999 !important;
+}
+
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: 104px !important;
+  }
+
+  .preview-tabs__item {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .site-header .nav-pill,
+  .site-header > div {
+    gap: 6px !important;
+  }
+
+  .site-header .lang-pill,
+  .site-header .cart-pill {
+    padding: 6px 10px !important;
+    font-size: 0.72rem !important;
+  }
+}
