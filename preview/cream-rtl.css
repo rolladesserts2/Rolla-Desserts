@@ -2050,3 +2050,67 @@ header.site-header {
   color: #6b7c8a !important;
   background: none !important;
 }
+
+/* ---------------------------------------------------------------- */
+/* Light top bar for the store pages (box, custom, cart, account)    */
+/* ---------------------------------------------------------------- */
+.store-topbar {
+  background: #ffffff;
+  border-bottom: 1px solid rgba(27, 73, 101, 0.12);
+}
+.store-topbar .store-brand,
+.store-topbar .store-brand__name {
+  color: #1b4965;
+}
+.store-topbar .store-brand__sub {
+  color: #c85a32;
+}
+.store-topbar .store-nav a,
+.store-topbar .store-nav button {
+  color: #1b4965;
+}
+.store-topbar .store-nav-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid rgba(27, 73, 101, 0.16);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1b4965;
+}
+.store-topbar .store-nav-toggle svg,
+.store-topbar .store-nav-toggle svg * {
+  stroke: #1b4965;
+  fill: none;
+}
+.store-topbar .cart-pill {
+  background: #ffffff;
+  border: 1px solid rgba(27, 73, 101, 0.16);
+  border-radius: 999px;
+  color: #1b4965;
+}
+.store-topbar__order {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .store-topbar {
+    gap: 0.4rem;
+    padding-inline: 1rem;
+  }
+  .store-topbar .store-brand__name {
+    font-size: 0.95rem;
+  }
+  .store-topbar .lang-pill,
+  .store-topbar .cart-pill,
+  .store-topbar .store-nav-toggle {
+    min-height: 2.6rem;
+  }
+  .store-topbar__order {
+    padding-inline: 0.7rem;
+    font-size: 0.76rem;
+    min-height: 2.6rem;
+    display: inline-flex;
+    align-items: center;
+  }
+}

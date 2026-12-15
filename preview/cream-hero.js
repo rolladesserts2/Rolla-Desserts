@@ -43,6 +43,83 @@ function pageLang() {
   return arabic > latin ? 'ar' : 'en';
 }
 
+const SIBLINGS = {
+  'ar.html': 'index.html', 'index.html': 'ar.html',
+  'menu-ar.html': 'menu.html', 'menu.html': 'menu-ar.html',
+  'available-ar.html': 'available.html', 'available.html': 'available-ar.html',
+  'photos-ar.html': 'photos.html', 'photos.html': 'photos-ar.html',
+  'order-ar.html': 'order.html', 'order.html': 'order-ar.html',
+  'box-ar.html': 'box.html', 'box.html': 'box-ar.html',
+  'custom-ar.html': 'custom.html', 'custom.html': 'custom-ar.html',
+};
+
+const SHARED = ['cart.html', 'account.html', 'sign-in.html', 'sign-up.html', 'forgot-password.html', '404.html'];
+
+function here() {
+  return (location.pathname.split('/').pop() || 'ar.html').toLowerCase();
+}
+
+function langOfPage(file) {
+  return /(^ar\.html$)|(-ar\.html$)/.test(file) ? 'ar' : 'en';
+}
+
+// One rule for the whole preview: every link stays in the language of the page
+// it is on, and the language control goes to the same page in the other one.
+function sameLanguageLinks() {
+  const page = here();
+  const lang = langOfPage(page);
+  const to = lang === 'en' ? 'ar' : 'en';
+  document.querySelectorAll('a[href]').forEach((a) => {
+    const raw = a.getAttribute('href');
+    if (!raw || /^(#|https?:|mailto:|tel:|javascript:)/i.test(raw)) return;
+    const [path, hash] = raw.split('#');
+    const [file, query] = path.split('?');
+    const base = file.split('/').pop().toLowerCase();
+    const sibling = SIBLINGS[base];
+    if (!sibling) return;
+    if (langOfPage(base) === lang) return;
+    a.setAttribute('href', file.replace(/[^/]*$/, sibling) + (query ? '?' + query : '') + (hash ? '#' + hash : ''));
+  });
+
+  // The language control points at this very page's twin.
+  const twin = SIBLINGS[page];
+  const pill = document.querySelector('.lang-pill');
+  if (pill && twin) {
+    pill.setAttribute('href', twin);
+    pill.setAttribute('hreflang', to);
+    pill.setAttribute('lang', to);
+    pill.textContent = to === 'en' ? 'English' : 'العربية';
+    pill.setAttribute('aria-label', to === 'en' ? 'Switch to English' : 'التبديل إلى العربية');
+  }
+}
+
+// The store pages (box, custom, cart, account) use a slimmer top bar with no
+// language pill and no order button. Add both, in the page's own language.
+function storeTopbar() {
+  const bar = document.querySelector('.store-topbar');
+  if (!bar || bar.querySelector('.lang-pill')) return;
+  const page = here();
+  const lang = langOfPage(page);
+  const twin = SIBLINGS[page];
+  const cart = document.querySelector('.store-nav-toggle') || bar.querySelector('.cart-pill');
+  const pill = document.createElement('a');
+  pill.className = 'lang-pill';
+  pill.href = twin || (lang === 'ar' ? 'index.html' : 'ar.html');
+  pill.textContent = lang === 'ar' ? 'English' : 'العربية';
+  pill.setAttribute('hreflang', lang === 'ar' ? 'en' : 'ar');
+  const order = document.createElement('a');
+  order.className = 'btn btn-primary btn-sm store-topbar__order';
+  order.href = 'cart.html';
+  order.textContent = lang === 'ar' ? 'اطلب الآن' : 'Order Now';
+  if (cart && cart.parentNode) {
+    cart.parentNode.insertBefore(pill, cart);
+    cart.parentNode.insertBefore(order, cart);
+  } else {
+    bar.appendChild(pill);
+    bar.appendChild(order);
+  }
+}
+
 function loadCairo() {
   if (document.getElementById('preview-cairo')) return;
   const link = document.createElement('link');
@@ -205,9 +282,13 @@ function run() {
   badgeAndContacts();
   liftInstallPrompt();
   loadCairo();
+  storeTopbar();
+  sameLanguageLinks();
 }
 
 run();
 [300, 800, 1500, 2500, 4000].forEach((delay) => setTimeout(run, delay));
+storeTopbar();
+sameLanguageLinks();
 bottomTabs();
 motion();
