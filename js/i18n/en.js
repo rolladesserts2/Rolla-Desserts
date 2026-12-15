@@ -478,6 +478,8 @@ const en = {
       loadErrorText: 'Check the Firestore rules and your connection, then try again.',
     },
     adminsPage: {
+      username: 'Username',
+      usernameLookupHint: 'Type the username of an existing site account and that account becomes an admin.',
       intro: 'Add staff accounts and manage their dashboard permissions.',
       emailNote: 'Username sign-ups use an internal Firebase address, not a mailbox. A real email must be saved in the profile to match it here.',
       add: 'Add admin',

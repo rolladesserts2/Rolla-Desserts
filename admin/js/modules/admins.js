@@ -94,7 +94,9 @@ export function mountAdmins(root, { user, access } = {}) {
     return `
       <tr>
         <td><strong>${esc(admin.displayName || admin.fullName || admin.id)}</strong>${isSelf ? ` <span class="admin-badge admin-badge--accepted">${esc(t('admin.adminsPage.you'))}</span>` : ''}</td>
-        <td dir="ltr">${esc(admin.email || '—')}</td>
+        <td dir="ltr">${esc(
+          admin.username ? `@${admin.username}` : String(admin.email || '').split('@')[0] || '—',
+        )}</td>
         <td>${esc(t(isOwner ? 'admin.adminsPage.owner' : 'admin.adminsPage.admin'))}</td>
         <td><span class="admin-badge admin-badge--${admin.active === true ? 'accepted' : 'unknown'}">${esc(t(admin.active === true ? 'admin.adminsPage.active' : 'admin.adminsPage.inactive'))}</span></td>
         <td>${esc(isOwner ? t('admin.adminsPage.ownerAllPermissions') : summary || t('admin.adminsPage.noPermissions'))}</td>
@@ -138,10 +140,10 @@ export function mountAdmins(root, { user, access } = {}) {
       bodyHtml: `
         <form id="admin-add-form" class="admin-form">
           <label class="admin-field">
-            <span class="admin-field__label">${esc(t('admin.adminsPage.email'))}</span>
-            <input class="admin-input" name="email" type="email" autocomplete="email" required maxlength="254" dir="ltr">
+            <span class="admin-field__label">${esc(t('admin.adminsPage.username'))}</span>
+            <input class="admin-input" name="username" type="text" autocomplete="off" required maxlength="24" dir="ltr">
           </label>
-          <p class="admin-form__hint">${esc(t('admin.adminsPage.emailLookupHint'))}</p>
+          <p class="admin-form__hint">${esc(t('admin.adminsPage.usernameLookupHint'))}</p>
           ${permissionInputs()}
           <p class="admin-alert admin-alert--error" data-admin-form-error role="alert" hidden></p>
         </form>`,
@@ -152,20 +154,32 @@ export function mountAdmins(root, { user, access } = {}) {
     const form = document.getElementById('admin-add-form');
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const email = String(form.elements.email.value || '').trim().toLowerCase();
+      const username = String(form.elements.username.value || '').trim().toLowerCase();
       const error = form.querySelector('[data-admin-form-error]');
       error.hidden = true;
-      if (!email || !actorId) return;
+      if (!username || !actorId) return;
       const submit = form.querySelector('[type="submit"]');
       submit.disabled = true;
       try {
-        const usersSnapshot = await getDocs(
-          query(collection(db, 'users'), where('email', '==', email)),
+        /* The owner types a username, not an email. The account is found by the
+           username it stores, and failing that by the internal address that
+           username maps to, which is how the older accounts are stored. */
+        let userProfile = null;
+        const byUsername = await getDocs(
+          query(collection(db, 'users'), where('username', '==', username)),
         );
-        const userProfile = findUserByEmail(
-          usersSnapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() })),
-          email,
-        );
+        if (byUsername.docs.length) {
+          userProfile = { id: byUsername.docs[0].id, ...byUsername.docs[0].data() };
+        } else {
+          const internalAddress = `${username}@users.rolla-desserts.app`;
+          const byEmail = await getDocs(
+            query(collection(db, 'users'), where('email', '==', internalAddress)),
+          );
+          if (byEmail.docs.length) {
+            userProfile = { id: byEmail.docs[0].id, ...byEmail.docs[0].data() };
+          }
+        }
+        const email = String(userProfile?.email || `${username}@users.rolla-desserts.app`).toLowerCase();
         if (!userProfile) {
           error.textContent = t('admin.adminsPage.userNotFound');
           error.hidden = false;
@@ -179,14 +193,15 @@ export function mountAdmins(root, { user, access } = {}) {
           submit.disabled = false;
           return;
         }
-        if (!window.confirm(t('admin.adminsPage.addConfirm', { email }))) {
+        if (!window.confirm(t('admin.adminsPage.addConfirm', { name: `@${username}` }))) {
           submit.disabled = false;
           return;
         }
         const permissions = readPermissions(form);
         await setDoc(doc(db, 'adminUsers', userProfile.id), {
           email,
-          displayName: String(userProfile.fullName || userProfile.displayName || userProfile.username || email),
+          username,
+          displayName: String(userProfile.fullName || userProfile.displayName || username),
           role: 'admin',
           active: true,
           permissions,
@@ -194,7 +209,7 @@ export function mountAdmins(root, { user, access } = {}) {
           updatedAt: serverTimestamp(),
           createdBy: actorId,
         });
-        await logChange('admin.added', userProfile.id, email);
+        await logChange('admin.added', userProfile.id, `@${username}`);
         close();
         showToast(t('admin.adminsPage.added'));
       } catch (requestError) {

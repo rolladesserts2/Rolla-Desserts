@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 import {
   accountUsername,
@@ -70,4 +72,15 @@ test('accounts with no orders sort by signup instead of dropping to the bottom a
   const sorted = sortCustomers(rows, 'last-order').map((row) => row.accountId);
   assert.equal(sorted[0], 'u2', 'the most recent order (the phone order) comes first');
   assert.equal(sorted[sorted.length - 1], 'u3', 'no orders, no signup date, so last');
+});
+
+test('admins are added by username, and removing an admin only removes the role', () => {
+  const source = readFileSync(resolve('admin/js/modules/admins.js'), 'utf8');
+  assert.match(source, /name="username"/);
+  assert.match(source, /where\('username', '==', username\)/);
+  assert.match(source, /users\.rolla-desserts\.app/);
+  assert.doesNotMatch(source, /name="email"/, 'the owner types a username, not an email');
+  assert.match(source, /deleteDoc\(doc\(db, 'adminUsers', admin\.id\)\)/, 'only the admin document goes');
+  assert.doesNotMatch(source, /deleteDoc\(doc\(db, 'users'/, 'the customer account is never deleted');
+  assert.match(source, /admin\.role === 'owner' \|\| admin\.id === actorId/, 'the owner is untouchable');
 });
