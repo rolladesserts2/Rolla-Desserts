@@ -42,7 +42,6 @@ function escapeHtml(value) {
 function copy(lang) {
   if (lang === 'ar') {
     return {
-      managerEyebrow: 'كلمة من صاحب المكان',
       pollEyebrow: 'رأيك يهمنا',
       voted: 'صوتك اتسجل، شكراً.',
       changed: 'صوتك اتغيّر.',
@@ -52,7 +51,6 @@ function copy(lang) {
     };
   }
   return {
-    managerEyebrow: 'A word from the manager',
     pollEyebrow: 'Your opinion matters',
     voted: 'Your vote is in. Thank you.',
     changed: 'Your vote has been changed.',
@@ -71,7 +69,6 @@ const messageSection = document.getElementById('managerMessage');
 const messageBody = messageSection?.querySelector('[data-manager-note-text]') || null;
 const messageAuthor = messageSection?.querySelector('[data-manager-note-author]') || null;
 const messageDate = messageSection?.querySelector('[data-manager-note-date]') || null;
-const messageEyebrow = messageSection?.querySelector('[data-manager-note-eyebrow]') || null;
 
 const pollSection = document.getElementById('ownerPoll');
 const pollQuestion = pollSection?.querySelector('[data-owner-poll-question]') || null;
@@ -88,7 +85,6 @@ function currentVote() {
   return voteOf(profile, settings?.poll?.id);
 }
 
-if (messageEyebrow) messageEyebrow.textContent = words.managerEyebrow;
 if (pollEyebrow) pollEyebrow.textContent = words.pollEyebrow;
 
 function paintMessage() {
