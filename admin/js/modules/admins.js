@@ -25,6 +25,9 @@ export function mountAdmins(root, { user, access } = {}) {
   let loadError = null;
   let unsubscribe = null;
   let destroyed = false;
+  /* uid -> users profile, so an admin whose document carries no name or
+     username still shows the person rather than a document id. */
+  let profiles = new Map();
   const busy = new Set();
   const actorId = user?.uid || '';
 
@@ -82,10 +85,26 @@ export function mountAdmins(root, { user, access } = {}) {
       </section>`;
   }
 
+  function profileFor(admin) {
+    const direct = profiles.get(admin.id);
+    if (direct) return direct;
+    const email = String(admin.email || '').toLowerCase();
+    if (!email) return null;
+    for (const profile of profiles.values()) {
+      if (String(profile.email || '').toLowerCase() === email) return profile;
+    }
+    return null;
+  }
+
   function adminRow(admin) {
     const isOwner = admin.role === 'owner';
     const isSelf = admin.id === actorId;
     const locked = isOwner || isSelf;
+    const profile = profileFor(admin);
+    const username = String(admin.username || profile?.username || '').trim();
+    const displayName = String(
+      admin.displayName || admin.fullName || profile?.fullName || profile?.displayName || username || admin.id,
+    );
     const permissions = normalizePermissions(admin.permissions);
     const summary = ADMIN_PERMISSIONS.filter((permission) => permissions[permission])
       .map((permission) => t(`admin.adminsPage.permissionNames.${permission}`))
@@ -93,9 +112,9 @@ export function mountAdmins(root, { user, access } = {}) {
     const disabled = busy.has(admin.id);
     return `
       <tr>
-        <td><strong>${esc(admin.displayName || admin.fullName || admin.id)}</strong>${isSelf ? ` <span class="admin-badge admin-badge--accepted">${esc(t('admin.adminsPage.you'))}</span>` : ''}</td>
+        <td><strong>${esc(displayName)}</strong>${isSelf ? ` <span class="admin-badge admin-badge--accepted">${esc(t('admin.adminsPage.you'))}</span>` : ''}</td>
         <td dir="ltr">${esc(
-          admin.username ? `@${admin.username}` : String(admin.email || '').split('@')[0] || '—',
+          username ? `@${username}` : String(admin.email || profile?.email || '').split('@')[0] || '—',
         )}</td>
         <td>${esc(t(isOwner ? 'admin.adminsPage.owner' : 'admin.adminsPage.admin'))}</td>
         <td><span class="admin-badge admin-badge--${admin.active === true ? 'accepted' : 'unknown'}">${esc(t(admin.active === true ? 'admin.adminsPage.active' : 'admin.adminsPage.inactive'))}</span></td>
@@ -308,11 +327,27 @@ export function mountAdmins(root, { user, access } = {}) {
     }
   }
 
+  async function loadProfiles() {
+    try {
+      const snapshot = await getDocs(collection(db, 'users'));
+      if (destroyed) return;
+      const next = new Map();
+      snapshot.docs.forEach((entry) => {
+        next.set(entry.id, { id: entry.id, ...entry.data() });
+      });
+      profiles = next;
+      render();
+    } catch {
+      /* The list still renders from what the admin documents carry. */
+    }
+  }
+
   function startListener() {
     unsubscribe?.();
     loading = true;
     loadError = null;
     render();
+    loadProfiles();
     unsubscribe = onSnapshot(
       query(collection(db, 'adminUsers')),
       (snapshot) => {
