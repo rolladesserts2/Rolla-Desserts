@@ -1372,9 +1372,26 @@ h1, h2, h3,
   background: rgba(200, 90, 50, 0.09) !important;
 }
 
-a[href*="wa.me"],
+a[href*="wa.me"].btn,
+a[href*="wa.me"][class*="btn"],
 .btn-whatsapp {
   background: var(--color-whatsapp) !important;
   color: #0b3d1f !important;
   border-color: var(--color-whatsapp) !important;
+}
+
+.hero-grid-inner a[href*="wa.me"] {
+  background: none !important;
+  color: var(--color-primary) !important;
+  font-weight: 700;
+}
+
+/* five dock links sit on one row */
+.preview-tabs {
+  grid-template-columns: repeat(5, 1fr) !important;
+}
+
+.preview-tabs__item {
+  font-size: 0.62rem !important;
+  padding: 6px 2px !important;
 }
