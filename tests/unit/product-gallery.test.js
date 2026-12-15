@@ -127,15 +127,27 @@ test('arrow steps wrap around and stay inside the gallery', () => {
   assert.equal(stepPhotoIndex(0, 1, 1), 0);
 });
 
-test('every arrow pair keeps back on the left and forward on the right, even in Arabic', () => {
+test('in Arabic the forward arrow moves to the left and points left, so it always points the way the photos travel', () => {
   const css = readFileSync(new URL('../../css/rolla.css', import.meta.url), 'utf8');
+  /* English keeps back on the left and forward on the right. */
   for (const selector of ['.modal__nav {', '.special-arrows {']) {
     const start = css.indexOf(selector);
     assert.ok(start > -1, `${selector} is missing`);
     const block = css.slice(start, css.indexOf('}', start));
-    assert.match(block, /direction:\s*ltr/, `${selector} must not mirror in RTL`);
+    assert.match(block, /direction:\s*ltr/, `${selector} must keep back on the left in English`);
   }
-  assert.doesNotMatch(css, /\[dir="rtl"\][^{]*\.modal-nav-btn[^{]*\{[^}]*scaleX/);
+  /* Arabic flips the pair and mirrors the chevrons, so the arrow a person
+     presses points the way the strip and the dots move. */
+  assert.match(
+    css,
+    /\[dir="rtl"\] \.special-arrows,\s*\[dir="rtl"\] \.modal__nav \{\s*direction: rtl/,
+    'Arabic must put the forward control on the left',
+  );
+  assert.match(
+    css,
+    /\[dir="rtl"\] \.special-arrow svg,\s*\[dir="rtl"\] \.modal-nav-btn svg \{\s*transform: scaleX\(-1\)/,
+    'the chevrons must mirror in Arabic so the arrow points where the photos go',
+  );
   for (const page of ['index.html', 'ar.html']) {
     const html = readFileSync(new URL(`../../${page}`, import.meta.url), 'utf8');
     const prev = html.match(/id="specialPrev"[\s\S]*?<path d="([^"]+)"/);
