@@ -2,7 +2,7 @@
    purge installs a fresh worker and a fresh cache instead of waiting. */
 const VERSION = (() => {
   try {
-    return new URL(self.location.href).searchParams.get('v') || 'v9';
+    return new URL(self.location.href).searchParams.get('v') || 'v10';
   } catch {
     return 'v9';
   }
@@ -63,7 +63,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request, { cache: 'no-cache' })
+      fetch(request, { cache: 'no-store' })
         .then(async (response) => {
           if (response.ok && url.origin === self.location.origin) {
             const type = response.headers.get('content-type') || '';

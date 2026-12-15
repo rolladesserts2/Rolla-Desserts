@@ -111,6 +111,18 @@ if ('serviceWorker' in navigator) {
     version = 0;
   }
   const worker = version ? `./sw.js?v=${version}` : './sw.js';
+  /* A new worker means the page was built from older files. Reload once so the
+     HTML and the scripts always come from the same version. */
+  let reloading = false;
+  if (typeof navigator.serviceWorker.addEventListener === 'function') {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
+  }
+
   navigator.serviceWorker.register(worker, { scope: './' })
+    .then((registration) => registration.update().catch(() => {}))
     .catch((error) => console.error('Service worker registration failed.', error));
 }
