@@ -194,11 +194,33 @@ function profileWasDeleted(uid) {
 }
 
 export function watchAuth(callback) {
-  /* The profile is written once, at sign-up. This watcher used to write a
-     two-field document whenever it found none, which quietly re-created the
-     profile of a customer who had just deleted their account and put them back
-     in the Customers list. It now only reports the auth state. */
+  /* Kept as a safety net while the sign-up write is not landing: a customer
+     with no profile at all disappears from Customers, which is worse than a
+     thin one. The trade-off is that it can re-create the profile of an account
+     that was just deleted, so it must go once sign-up is proven. */
   return onAuthStateChanged(auth, (user) => {
+    if (user?.email && profileWasDeleted(user.uid)) {
+      callback(user);
+      return;
+    }
+    if (user?.email) {
+      const profileRef = doc(db, 'users', user.uid);
+      getDoc(profileRef)
+        .then((profile) => {
+          if (profile.exists() && profile.data()?.email) return;
+          return setDoc(
+            profileRef,
+            {
+              email: String(user.email).trim().toLowerCase(),
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true },
+          );
+        })
+        .catch((error) => {
+          console.warn('Could not save the signed-in email to the user profile.', error);
+        });
+    }
     callback(user);
   });
 }
