@@ -3690,7 +3690,7 @@ body.nav-open {
 }
 
 #pageHero {
-  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  padding-block: clamp(2.5rem, 3.5vw, 3.5rem) clamp(1.1rem, 1.8vw, 1.6rem);
 }
 
 .hero-grid-inner {
@@ -3796,5 +3796,52 @@ body.nav-open {
 
   .pointer-light {
     display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Phone: generous, never hollow. The desktop scale above is too much air on a
+   small screen, and the menu controls need the full width for their labels.
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  #home {
+    padding-block: calc(4.5rem + 2.5rem) 2.25rem;
+  }
+
+  #featured,
+  #bestsellers,
+  #customerVoices,
+  #chefs-work,
+  #order {
+    padding-block: 3.25rem;
+  }
+
+  #pageHero {
+    padding-block: calc(4.5rem + 1.5rem) 0.6rem;
+  }
+
+  #menuControls {
+    padding-block: 0.9rem;
+  }
+
+  #menuControls .flex-col,
+  #menuControls .flex-col > .flex {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  #menuControls select,
+  #menuControls .flex-col > div {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  #menu {
+    padding-block: 1.25rem 2rem;
+  }
+
+  .menu-tabs-wrap {
+    padding-block: 0 0.9rem;
   }
 }
