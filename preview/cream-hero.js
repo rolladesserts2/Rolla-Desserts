@@ -67,7 +67,7 @@ function langOfPage(file) {
 // it is on, and the language control goes to the same page in the other one.
 function sameLanguageLinks() {
   const page = here();
-  const lang = langOfPage(page);
+  const lang = pageLang();
   const to = lang === 'en' ? 'ar' : 'en';
   document.querySelectorAll('a[href]').forEach((a) => {
     const raw = a.getAttribute('href');
@@ -81,9 +81,24 @@ function sameLanguageLinks() {
     a.setAttribute('href', file.replace(/[^/]*$/, sibling) + (query ? '?' + query : '') + (hash ? '#' + hash : ''));
   });
 
-  // The language control points at this very page's twin.
+  // The language control points at this very page's twin. Pages with no twin
+  // (cart, account, the auth screens) switch the saved language in place.
   const twin = SIBLINGS[page];
   const pill = document.querySelector('.lang-pill');
+  if (pill && !twin) {
+    pill.setAttribute('href', '#');
+    pill.textContent = to === 'en' ? 'English' : 'العربية';
+    pill.setAttribute('hreflang', to);
+    pill.addEventListener('click', function (event) {
+      event.preventDefault();
+      try {
+        localStorage.setItem('rolla.locale', to);
+        localStorage.setItem('rolla.lang', to);
+      } catch (e) {}
+      location.reload();
+    });
+    return;
+  }
   if (pill && twin) {
     pill.setAttribute('href', twin);
     pill.setAttribute('hreflang', to);
