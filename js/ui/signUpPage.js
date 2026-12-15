@@ -9,6 +9,7 @@ import {
   isValidUsername,
   currentUser,
   saveUserProfile,
+  getUserProfile,
 } from '../store/auth.js';
 
 const PENDING_PROFILE_KEY = 'rollaPendingProfile';
@@ -38,6 +39,22 @@ function clearError() {
 function setBusy(busy) {
   submitBtn.disabled = busy;
   label.textContent = busy ? t('common.loading') : t('auth.createButton');
+}
+
+/* Write the profile and read it back until the document shows the username,
+   so a slow first connection cannot leave a half-written account behind. */
+async function confirmProfileSaved(uid, details, { attempts = 12, gap = 900 } = {}) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      await saveUserProfile(uid, details);
+      const saved = await getUserProfile(uid);
+      if (saved && saved.username) return true;
+    } catch (error) {
+      console.error('The profile write was refused, retrying', error);
+    }
+    await new Promise((resolve) => setTimeout(resolve, gap));
+  }
+  return false;
 }
 
 form.addEventListener('submit', async (event) => {
@@ -70,21 +87,28 @@ form.addEventListener('submit', async (event) => {
   setBusy(true);
   try {
     await signUpWithUsername({ username, password, fullName, phone });
-    /* Belt and braces: if anything raced the profile write and left it thin,
-       this merges the name, username and phone back in before we move on. */
+    /* Do not leave the page until the profile document really carries the
+       details. Firestore can be unreachable for the first seconds of a new
+       session, and navigating away cancels the write in flight. */
     const created = currentUser();
+    const pending = { username, fullName, phone };
     try {
-      sessionStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify({ username, fullName, phone }));
+      sessionStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify(pending));
     } catch {
-      /* the write below is the primary path */
+      /* the retry below is the primary path */
     }
     if (created) {
-      try {
-        await saveUserProfile(created.uid, { username, fullName, phone });
-      } catch (profileError) {
-        /* A brand new session can be refused for a moment. Hand the details to
-           the account page, which retries them once the session is settled. */
-        console.error('The profile details could not be completed after sign-up', profileError);
+      setBusy(true);
+      const saved = await confirmProfileSaved(created.uid, pending);
+      if (saved) {
+        try {
+          sessionStorage.removeItem(PENDING_PROFILE_KEY);
+        } catch {
+          /* nothing to clear */
+        }
+      } else {
+        /* Hand it to the account page, which keeps trying after the move. */
+        console.error('The profile was not confirmed before leaving the sign-up page');
       }
     }
     window.location.href = safeNext('account.html');
