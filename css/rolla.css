@@ -3690,7 +3690,7 @@ body.nav-open {
 }
 
 #pageHero {
-  padding-block: clamp(2.5rem, 3.5vw, 3.5rem) 0.75rem;
+  padding-block: calc(4.5rem + 1.75rem) 0.75rem;
 }
 
 .hero-grid-inner {
@@ -3843,5 +3843,36 @@ body.nav-open {
 
   .menu-tabs-wrap {
     padding-block: 0 0.9rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Final detail pass
+   -------------------------------------------------------------------------- */
+
+/* The install pill rides over the page. Past the hero it would cover product
+   text, so it slides out of the way and comes back if the visitor returns. */
+.pwa-install-button,
+.pwa-install-hint {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+body.is-past-hero .pwa-install-button,
+body.is-past-hero .pwa-install-hint {
+  opacity: 0;
+  transform: translateY(140%);
+  pointer-events: none;
+}
+
+/* Every label in the menu controls reads in full, at every width. */
+@media (min-width: 641px) {
+  #menuControls select {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 13.5rem;
+  }
+
+  #menuControls #menuPrice {
+    min-width: 11rem;
   }
 }
