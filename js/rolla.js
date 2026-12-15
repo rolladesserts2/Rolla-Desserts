@@ -635,6 +635,8 @@ import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
     if (!badge) return;
     var count = cartCount();
     badge.textContent = count > 99 ? "99+" : String(count);
+    /* an empty cart shows no badge at all */
+    badge.hidden = count === 0;
   }
 
   function popBadge() {
