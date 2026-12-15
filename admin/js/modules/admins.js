@@ -179,8 +179,10 @@ export function mountAdmins(root, { user, access } = {}) {
       const error = form.querySelector('[data-admin-form-error]');
       error.hidden = true;
       if (!username || !actorId) return;
-      const submit = form.querySelector('[type="submit"]');
-      submit.disabled = true;
+      /* The save button sits in the dialog footer, outside the form element,
+         so it has to be looked up from the dialog, not from the form. */
+      const submit = form.closest('.admin-modal')?.querySelector('[type="submit"]');
+      if (submit) submit.disabled = true;
       try {
         /* The owner types a username, not an email. The account is found by the
            username it stores, and failing that by the internal address that
@@ -204,18 +206,18 @@ export function mountAdmins(root, { user, access } = {}) {
         if (!userProfile) {
           error.textContent = t('admin.adminsPage.userNotFound');
           error.hidden = false;
-          submit.disabled = false;
+          if (submit) submit.disabled = false;
           return;
         }
         const existing = admins.find((entry) => entry.id === userProfile.id);
         if (existing) {
           error.textContent = t(existing.role === 'owner' ? 'admin.adminsPage.userIsOwner' : 'admin.adminsPage.alreadyAdmin');
           error.hidden = false;
-          submit.disabled = false;
+          if (submit) submit.disabled = false;
           return;
         }
         if (!window.confirm(t('admin.adminsPage.addConfirm', { name: `@${username}` }))) {
-          submit.disabled = false;
+          if (submit) submit.disabled = false;
           return;
         }
         const permissions = readPermissions(form);
@@ -236,7 +238,7 @@ export function mountAdmins(root, { user, access } = {}) {
       } catch (requestError) {
         error.textContent = `${t('admin.adminsPage.saveError')}${requestError?.code ? ` (${requestError.code})` : ''}`;
         error.hidden = false;
-        submit.disabled = false;
+        if (submit) submit.disabled = false;
       }
     });
   }
@@ -254,8 +256,8 @@ export function mountAdmins(root, { user, access } = {}) {
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!window.confirm(t('admin.adminsPage.editConfirm', { name: admin.displayName || admin.email || admin.id }))) return;
-      const save = form.querySelector('[type="submit"]');
-      save.disabled = true;
+      const save = form.closest('.admin-modal')?.querySelector('[type="submit"]');
+      if (save) save.disabled = true;
       busy.add(admin.id);
       try {
         const permissions = readPermissions(form);
@@ -268,7 +270,7 @@ export function mountAdmins(root, { user, access } = {}) {
         showToast(t('admin.adminsPage.updated'));
       } catch (error) {
         showToast(`${t('admin.adminsPage.saveError')}${error?.code ? ` (${error.code})` : ''}`, 'error');
-        save.disabled = false;
+        if (save) save.disabled = false;
       } finally {
         busy.delete(admin.id);
       }
