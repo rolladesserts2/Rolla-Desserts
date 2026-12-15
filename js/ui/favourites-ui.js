@@ -82,6 +82,24 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
   store.subscribe(paint);
   paint();
 
+  /* Cards are drawn after this module starts, so the hearts they carry have to
+     be painted when they arrive. Without this a reload showed every heart as
+     empty and a tap removed the favourite instead of adding it. */
+  if (typeof MutationObserver === 'function' && root.body) {
+    let queued = 0;
+    const observer = new MutationObserver((records) => {
+      const added = records.some((record) =>
+        [...record.addedNodes].some(
+          (node) => node.nodeType === 1 && (node.matches?.('[data-fav]') || node.querySelector?.('[data-fav]')),
+        ),
+      );
+      if (!added) return;
+      clearTimeout(queued);
+      queued = setTimeout(paint, 60);
+    });
+    observer.observe(root.body, { childList: true, subtree: true });
+  }
+
   return { refresh: paint };
 }
 

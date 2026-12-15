@@ -4110,3 +4110,27 @@ body.account-page .pwa-install-button,
 body.account-page .pwa-install-hint {
   display: none;
 }
+
+/* The heart inside the product dialog: clear of the close button, same state
+   as the heart on the card. */
+.modal__fav {
+  position: absolute;
+  top: 0.85rem;
+  inset-inline-start: auto;
+  inset-inline-end: 3.9rem;
+  z-index: 6;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(9, 9, 11, 0.6);
+  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.9);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.modal__fav svg { width: 1.15rem; height: 1.15rem; fill: none; }
+.modal__fav.is-saved { color: #fb7185; border-color: rgba(251, 113, 133, 0.55); background: rgba(63, 12, 24, 0.75); }
+.modal__fav.is-saved svg { fill: currentColor; }
