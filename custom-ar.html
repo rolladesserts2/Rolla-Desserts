@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="dark scroll-smooth">
+<html lang="ar" dir="rtl" class="scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,23 +7,24 @@
     <link rel="icon" href="assets/brand/favicon.ico" />
     <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="theme-color" content="#09090B" />
+    <meta name="theme-color" content="#FAF7F0" />
     <title>طلب خاص — رولا ديزرتس</title>
     <meta name="description" content="حدد ميزانيتك وعدد الأشخاص وإحنا نجهزلك بوكس حلويات." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/tailwind.css" />
     <link rel="stylesheet" href="css/rolla.css" />
     <link rel="stylesheet" href="css/store.css" />
+    <link rel="stylesheet" href="css/box-custom.css" />
   </head>
 
-  <body class="store-body font-sans text-zinc-50 antialiased">
-    <div class="store-shell">
-      <header class="store-topbar">
+  <body class="bx-page">
+    <header class="bx-topbar">
+      <div class="bx-topbar__inner">
         <a href="ar.html" class="store-brand" aria-label="Rolla Desserts">
           <img class="store-brand__mark" src="assets/brand/rolla-logo.jpg" alt="" aria-hidden="true" />
           <span>
@@ -47,84 +48,95 @@
           <a href="account.html">حسابي</a>
           <a href="custom.html" hreflang="English" lang="English">English</a>
         </nav>
-      </header>
+      </div>
+    </header>
 
-      <main id="main">
-      <section class="mx-auto max-w-3xl px-4 py-12">
-        <p class="eyebrow">اطلب حاجة على مزاجك</p>
-        <h1 class="mt-2 text-3xl font-extrabold sm:text-4xl">طلب خاص</h1>
-        <p class="mt-3 text-zinc-400">
-          قولنا المناسبة والتاريخ وعدد الأفراد وتفاصيل الشكل اللي في دماغك، وإحنا نرجعلك بالسعر والتأكيد.
-        </p>
+    <main id="main" class="bx-main">
+      <div class="bx-shell">
+        <section class="bx-hero">
+          <span class="bx-badge">اطلب حاجة على مزاجك</span>
+          <h1 class="bx-h1">طلب خاص</h1>
+          <p class="bx-lead">قولنا المناسبة والتاريخ وعدد الأفراد وتفاصيل الشكل اللي في دماغك، وإحنا نرجعلك بالسعر والتأكيد.</p>
+        </section>
 
-        <form class="store-card mt-8" data-custom-request-form novalidate>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <label class="admin-field">
-              <span class="store-label">المناسبة</span>
-              <select class="input" name="occasion" required>
-                <option value="">اختار المناسبة</option>
+        <div class="bx-grid bx-grid--custom">
+          <form class="bx-card bx-card--form" data-custom-request-form novalidate>
+            <div class="bx-form-row">
+              <label class="admin-field">
+                <span class="store-label">المناسبة</span>
+                <select class="input" name="occasion" required>
+                  <option value="">اختار المناسبة</option>
                   <option value="birthday">عيد ميلاد</option>
                   <option value="wedding">فرح</option>
                   <option value="engagement">خطوبة</option>
                   <option value="graduation">تخرج</option>
                   <option value="corporate">مناسبة شركة</option>
                   <option value="other">مناسبة تانية</option>
-              </select>
-            </label>
-            <label class="admin-field">
-              <span class="store-label">التاريخ المطلوب</span>
-              <input class="input" type="date" name="date" required />
-              <small class="store-hint">التاريخ بصيغة يوم/شهر/سنة</small>
-            </label>
-            <label class="admin-field">
-              <span class="store-label">عدد الأفراد</span>
-              <input class="input" type="number" name="people" min="1" max="500" step="1" inputmode="numeric" required />
-            </label>
-            <label class="admin-field">
-              <span class="store-label">الميزانية (اختياري)</span>
-              <input class="input" type="number" name="budget" min="0" step="1" inputmode="numeric" />
-            </label>
-          </div>
+                </select>
+              </label>
+            </div>
 
-          <label class="admin-field mt-4">
-            <span class="store-label">تفاصيل الطلب</span>
-            <textarea class="input" name="description" rows="5" maxlength="600" required
-              placeholder="مثال: تورتة طبقتين، فراولة وشوكولاتة، كتابة «كل سنة وأنت طيب يا مريم»"></textarea>
-          </label>
+            <div class="bx-form-row bx-form-row--two">
+              <label class="admin-field bx-date">
+                <span class="store-label">التاريخ المطلوب</span>
+                <input class="input" type="date" name="date" required />
+              </label>
+              <label class="admin-field">
+                <span class="store-label">عدد الأفراد</span>
+                <input class="input" type="number" name="people" min="1" max="500" step="1" inputmode="numeric" required />
+              </label>
+            </div>
 
-          <div class="grid gap-4 sm:grid-cols-2 mt-4">
+            <div class="bx-form-row">
+              <label class="admin-field">
+                <span class="store-label">الميزانية (اختياري)</span>
+                <input class="input" type="number" name="budget" min="0" step="1" inputmode="numeric" />
+              </label>
+            </div>
+
             <label class="admin-field">
-              <span class="store-label">اسمك</span>
-              <input class="input" type="text" name="name" maxlength="80" autocomplete="name" required />
+              <span class="store-label">تفاصيل الطلب</span>
+              <textarea class="input" name="description" rows="5" maxlength="600" required
+                placeholder="مثال: تورتة طبقتين، فراولة وشوكولاتة، كتابة «كل سنة وأنت طيب يا مريم»"></textarea>
             </label>
-            <label class="admin-field">
-              <span class="store-label">رقم الهاتف</span>
-              <input class="input" type="tel" name="phone" maxlength="25" autocomplete="tel" inputmode="tel" required />
-            </label>
-          </div>
 
-          <p class="form-error mt-4" data-custom-feedback role="alert" hidden></p>
+            <div class="bx-form-row bx-form-row--two">
+              <label class="admin-field">
+                <span class="store-label">اسمك</span>
+                <input class="input" type="text" name="name" maxlength="80" autocomplete="name" required />
+              </label>
+              <label class="admin-field">
+                <span class="store-label">رقم الهاتف</span>
+                <input class="input" type="tel" name="phone" maxlength="25" autocomplete="tel" inputmode="tel" required />
+              </label>
+            </div>
 
-          <button class="btn btn-primary mt-6 w-full" type="submit">ابعت الطلب</button>
-          <p class="store-hint mt-3">
-            السعر بيتأكد من المحل بعد ما نشوف التفاصيل، مش هيتخصم أي مبلغ دلوقتي.
-          </p>
-        </form>
+            <p class="form-error" data-custom-feedback role="alert" hidden></p>
 
-        <div class="store-card mt-6" data-custom-success hidden>
-          <h2 class="store-card__title">وصلنا طلبك</h2>
-          <p class="mt-2 text-zinc-300">رقم طلبك: <strong dir="ltr" data-custom-reference>—</strong></p>
-          <p class="store-hint mt-2">
-            لو عندك صورة مرجعية، ابعتها على واتساب واذكر رقم الطلب.
-          </p>
-          <a class="btn btn-ghost btn-sm mt-4" data-custom-whatsapp href="#" hidden>ابعت الصورة على واتساب</a>
+            <button class="btn btn-primary bx-submit" type="submit">ابعت الطلب</button>
+            <p class="store-hint">
+              السعر بيتأكد من المحل بعد ما نشوف التفاصيل، مش هيتخصم أي مبلغ دلوقتي.
+            </p>
+          </form>
+
+          <aside class="bx-card bx-aside">
+            <img class="bx-aside__photo" src="assets/images/rolla/rolls-nutella-crunch.jpg" alt="" loading="lazy" />
+            <div class="bx-aside__body" data-custom-success hidden>
+              <h2 class="bx-aside__title">
+                <svg class="bx-aside__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.5 12.2 2.4 2.4 4.6-5" /></svg>
+                وصلنا طلبك
+              </h2>
+              <p class="bx-ref-row">رقم طلبك: <strong class="bx-ref" dir="ltr" data-custom-reference>—</strong></p>
+              <p class="store-hint">لو عندك صورة مرجعية، ابعتها على واتساب واذكر رقم الطلب.</p>
+              <a class="bx-whatsapp" data-custom-whatsapp href="#" hidden>ابعت الصورة على واتساب</a>
+            </div>
+          </aside>
         </div>
-      </section>
+      </div>
     </main>
-    </div>
 
     <script type="module" src="js/ui/public-header.js"></script>
     <script type="module" src="js/pages/boxPage.js"></script>
-      <script type="module" src="js/ui/customRequest.js"></script>
+    <script type="module" src="js/ui/customRequest.js"></script>
   </body>
 </html>
