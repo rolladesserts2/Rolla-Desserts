@@ -561,6 +561,11 @@ const ar = {
         'personal-data': 'بيانات العملاء الشخصية',
       },
       noPermissions: 'لا توجد صلاحيات',
+    roleLabel: 'الدور',
+    roleOwner: 'مالك (كل حاجة دايماً)',
+    roleAdmin: 'مسؤول (الصلاحيات اللي تحت بس)',
+    lastOwner: 'ده آخر مالك. خلّي حد تاني مالك الأول.',
+
       ownerAllPermissions: 'جميع صلاحيات المالك',
       owner: 'مالك',
       admin: 'مسؤول',

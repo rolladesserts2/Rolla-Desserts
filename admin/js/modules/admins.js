@@ -247,7 +247,20 @@ export function mountAdmins(root, { user, access } = {}) {
     const close = openDialog({
       title: t('admin.adminsPage.editTitle', { name: admin.displayName || admin.email || admin.id }),
       subtitle: admin.email || admin.id,
-      bodyHtml: `<form id="admin-edit-form">${permissionInputs(admin.permissions)}</form>`,
+      bodyHtml: `<form id="admin-edit-form">
+        <fieldset class="admin-admins-permissions">
+          <legend>${esc(t('admin.adminsPage.roleLabel'))}</legend>
+          <label class="admin-admins-permissions__item">
+            <input type="radio" name="admin-role" value="owner"${admin.role === 'owner' ? ' checked' : ''}>
+            <span>${esc(t('admin.adminsPage.roleOwner'))}</span>
+          </label>
+          <label class="admin-admins-permissions__item">
+            <input type="radio" name="admin-role" value="admin"${admin.role === 'owner' ? '' : ' checked'}>
+            <span>${esc(t('admin.adminsPage.roleAdmin'))}</span>
+          </label>
+        </fieldset>
+        ${permissionInputs(admin.permissions)}
+      </form>`,
       footerHtml: `
         <button class="admin-btn admin-btn--ghost" type="button" data-dialog-close>${esc(t('common.cancel'))}</button>
         <button class="admin-btn admin-btn--primary" type="submit" form="admin-edit-form">${esc(t('common.save'))}</button>`,
@@ -261,8 +274,21 @@ export function mountAdmins(root, { user, access } = {}) {
       busy.add(admin.id);
       try {
         const permissions = readPermissions(form);
+        const role = form.querySelector('input[name="admin-role"]:checked')?.value === 'owner' ? 'owner' : 'admin';
+        /* The shop must never end up with no owner: refuse a demotion that
+           would leave nobody able to open the dashboard. */
+        if (admin.role === 'owner' && role !== 'owner') {
+          const owners = admins.filter((entry) => entry.role === 'owner' && entry.active !== false);
+          if (owners.length <= 1) {
+            showToast(t('admin.adminsPage.lastOwner'), 'error');
+            if (save) save.disabled = false;
+            busy.delete(admin.id);
+            return;
+          }
+        }
         await updateDoc(doc(db, 'adminUsers', admin.id), {
           permissions,
+          role,
           updatedAt: serverTimestamp(),
         });
         await logChange('admin.updated', admin.id, admin.email || admin.id);

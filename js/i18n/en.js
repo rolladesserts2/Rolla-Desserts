@@ -560,6 +560,11 @@ const en = {
         'personal-data': 'Customer personal data',
       },
       noPermissions: 'No permissions',
+    roleLabel: 'Role',
+    roleOwner: 'Owner (everything, always)',
+    roleAdmin: 'Admin (only the permissions below)',
+    lastOwner: 'This is the last owner. Make someone else an owner first.',
+
       ownerAllPermissions: 'All owner permissions',
       owner: 'Owner',
       admin: 'Admin',

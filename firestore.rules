@@ -354,7 +354,7 @@ service cloud.firestore {
          document shape, and it keeps the fields it must not touch. */
       allow update: if activeOwner()
         && request.auth.uid != uid
-        && request.resource.data.role == resource.data.role
+        && request.resource.data.role in ['owner', 'admin']
         && request.resource.data.active == resource.data.active
         && request.resource.data.keys().hasOnly([
           'email', 'displayName', 'role', 'active', 'permissions',
