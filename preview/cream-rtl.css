@@ -2817,3 +2817,100 @@ main.bx-page {
 .bx-box .box-item__img {
   max-height: 7.2rem;
 }
+
+/* ==========================================================================
+   Home hero, as drawn in the approved mockup
+   --------------------------------------------------------------------------
+   Two columns: the words on the reading side, one large photograph on the
+   other with nothing on top of it. On the phone the photograph comes first,
+   then the words, then the buttons and the contact chips.
+   ========================================================================== */
+.hero-split {
+  display: grid;
+  gap: 1.4rem;
+  align-items: center;
+}
+
+@media (min-width: 64em) {
+  .hero-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.6rem;
+  }
+}
+
+.hero-split__media {
+  order: -1;
+  margin: 0;
+}
+
+@media (min-width: 64em) {
+  .hero-split__media {
+    order: 0;
+  }
+}
+
+.hero-split__media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 1.4rem;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #f0d9c4;
+  border-radius: 999px;
+  background: #fdf1e6;
+  color: #8a5a2b;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.hero-title--mock {
+  color: var(--color-ink);
+  font-size: clamp(1.85rem, 4.2vw, 3rem);
+  line-height: 1.28;
+  font-weight: 800;
+}
+
+.hero-lead {
+  max-width: 34rem;
+  color: var(--color-ink-muted);
+  font-size: 0.95rem;
+  line-height: 1.85;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: #fffdf9;
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hero-chip:hover {
+  border-color: var(--color-line-strong);
+}

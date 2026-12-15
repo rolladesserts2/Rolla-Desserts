@@ -56,7 +56,7 @@
     />
     <link rel="stylesheet" href="../css/tailwind.css" />
     <link rel="stylesheet" href="../css/rolla.css" />
-    <link rel="stylesheet" href="cream-rtl.css?v=theme35" />
+    <link rel="stylesheet" href="cream-rtl.css?v=theme36" />
 </head>
 
   <body class="bg-ink font-sans text-zinc-50 antialiased">
@@ -117,7 +117,7 @@
 
         <nav class="hidden items-center gap-0.5 lg:flex" aria-label="التنقل الرئيسي">
           <a href="ar.html" class="nav-link is-active" data-nav-link>الرئيسية</a>
-          <a href="menu-ar.html" class="nav-link" data-nav-link>القائمة</a>
+          <a href="#chefs-work" class="nav-link" data-nav-link>شيف الشغل</a>
           <a href="#chefs-work" class="nav-link" data-nav-link>أعمال الشيف</a>
           <a href="available-ar.html" class="nav-link" data-nav-link>متاح الآن</a>
           <a href="photos-ar.html" class="nav-link">صور العملاء</a>
@@ -165,7 +165,7 @@
         </div>
         <nav class="mobile-nav__list" aria-label="قائمة الجوال">
           <a href="ar.html" class="nav-link is-active">الرئيسية</a>
-          <a href="menu-ar.html" class="nav-link">القائمة</a>
+          <a href="#chefs-work" class="nav-link">شيف الشغل</a>
           <a href="#chefs-work" class="nav-link">أعمال الشيف</a>
           <a href="available-ar.html" class="nav-link">متاح الآن</a>
           <a href="photos-ar.html" class="nav-link">صور العملاء</a>
@@ -187,82 +187,47 @@
       <!-- ==================================================================
            Hero
            ================================================================== -->
-      <section id="home" class="relative overflow-hidden pb-16 pt-28 sm:pb-20 sm:pt-32">
-        <div class="hero-glow" aria-hidden="true" data-depth="0.08"></div>
-        <div class="hero-grid mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="hero-grid-inner is-solo grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
-            <div>
-              <span class="eyebrow reveal">🍥 رولات محضّرة يدويًا · الإسكندرية، مصر</span>
-              <h1 class="hero-title font-display reveal mt-5" style="--d: 80ms">
-                رول حلو<br />
-                <span class="text-gradient">لحظات لا تُنسى</span>
+      <section id="home" class="relative overflow-hidden pb-14 pt-28 sm:pb-16 sm:pt-32">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="hero-split">
+            <div class="hero-split__copy">
+              <span class="hero-pill reveal">
+                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
+                الطلبات بتوصل قبلها بيوم — اختار يوم الاستلام من السلة
+              </span>
+              <h1 class="hero-title hero-title--mock font-display reveal mt-5">
+                رولز مصنوعة بحب..<br />
+                لكل احتفال طعم أحلى
               </h1>
-              <p class="reveal mt-3 max-w-xl text-sm leading-relaxed text-zinc-400" style="--d: 180ms">
-                لأن كل احتفال يستحق شيئًا حلوًا
+              <p class="hero-lead reveal mt-4">
+                حلويات مصنوعة يدويًا تُحضّر بالطلب في الإسكندرية بأجود المكونات الطبيعية والشوكولاتة البلجيكية الفاخرة.
               </p>
-              <div class="reveal mt-7 flex flex-wrap items-center gap-3" style="--d: 220ms">
-                <a href="menu-ar.html" class="btn btn-primary">
-                  استكشف القائمة
+              <div class="hero-actions reveal mt-7">
+                <a href="cart.html" class="btn btn-primary">
+                  اطلب الآن
                   <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M19 12H5M11 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </a>
-                <a href="cart.html" class="btn btn-ghost">اطلب الآن</a>
+                <a href="menu-ar.html" class="btn btn-ghost">استكشف المنيو</a>
               </div>
-              <p class="hero-lead-line reveal mt-6" style="--d: 240ms">
-                <span aria-hidden="true">🕘</span> الطلب قبلها بيوم — اختار اليوم اللي يناسبك في السلة
-              </p>
-
-              <div class="reveal mt-10 grid grid-cols-2 gap-3" style="--d: 280ms">
-                <div class="stat-card">
-                  <div class="stat-number stat-contact text-gradient">01286273755</div>
-                  <div class="mt-1 text-[0.72rem] font-bold tracking-[0.06em] text-zinc-500">
-                    المدير
-                  </div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-number stat-contact text-gradient">01272994191</div>
-                  <div class="mt-1 text-[0.72rem] font-bold tracking-[0.06em] text-zinc-500">
-                    الشيف
-                  </div>
-                </div>
+              <div class="hero-chips reveal mt-7">
+                <a class="hero-chip" href="tel:01286273755">
+                  <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h4l2 5-2 1a12 12 0 0 0 5 5l1-2 5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 3 6a1 1 0 0 1 1-1Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  المدير 01286273755
+                </a>
+                <a class="hero-chip" href="tel:01272994191">
+                  <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h4l2 5-2 1a12 12 0 0 0 5 5l1-2 5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 3 6a1 1 0 0 1 1-1Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  الشيف 01272994191
+                </a>
+                <a class="hero-chip" href="https://wa.me/201286273755" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5 14c-.3.8-1.6 1.4-2.3 1.4-.7 0-2.9-.7-4.9-2.7S6.9 10.3 6.9 9.6c0-.7.6-2 1.4-2.3.3-.1.6 0 .8.3l.8 1.4c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4-.1.6.3.6.9 1.3 1.5 1.7.5.4.9.6 1.1.4l.6-.5c.2-.2.4-.2.7-.1l1.4.8c.3.2.4.5.3.8Z"/></svg>
+                  تواصل واتساب
+                </a>
               </div>
             </div>
-
-            <div class="relative reveal" style="--d: 120ms">
-              <div class="special-card" hidden>
-                <div class="special-progress" aria-hidden="true"><span id="specialProgress"></span></div>
-                <div class="special-stage" id="specialStage"></div>
-                <div class="special-dots" id="specialDots" aria-hidden="true"></div>
-                <div class="special-arrows">
-                  <button type="button" class="special-arrow" id="specialPrev" aria-label="الاختيار السابق">
-                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
-                  <button type="button" class="special-arrow" id="specialNext" aria-label="الاختيار التالي">
-                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <div
-                class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-card/80 px-4 py-3 text-xs"
-              >
-                <span class="flex items-center gap-2 text-zinc-400">
-                  <span class="text-amber" aria-hidden="true">💬</span>
-                  اطلب عبر واتساب
-                </span>
-                <a
-                  class="font-semibold text-amber hover:text-amber-300"
-                  href="https://wa.me/201286273755"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >تواصل معنا</a
-                >
-              </div>
+            <div class="hero-split__media reveal">
+              <img src="../assets/images/rolla/rolls-nutella-crunch.jpg" alt="رولز رولا المصنوعة يدويًا" />
             </div>
           </div>
         </div>
@@ -291,8 +256,7 @@
       <section id="featured" class="relative border-t border-line/70 py-20 sm:py-24">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="reveal max-w-2xl">
-            <span class="eyebrow">اختيارات الشيف</span>
-            <h2 class="section-title font-display mt-4">مميز اليوم</h2>
+            <h2 class="section-title font-display">اختيارات الشيف والاكثر طلباً</h2>
           </div>
 
           <div class="mt-8 dish-grid" id="featuredGrid" aria-live="polite"></div>
@@ -717,7 +681,7 @@
     <script src="../js/rolla-data.js"></script>
     <script type="module" src="../js/rolla.js"></script>
     <script type="module" src="../js/store/dashboard-link.js"></script>
-    <script type="module" src="../js/ui/pwa.js?v=theme35"></script>
+    <script type="module" src="../js/ui/pwa.js?v=theme36"></script>
     <script type="module" src="../js/ui/public-feedback.js"></script>
     <script type="module" src="../js/ui/chef-work.js"></script>
     <script type="module" src="../js/ui/homepage-catalog.js"></script>
@@ -725,7 +689,7 @@
     <script type="module" src="../js/ui/manager-notes.js"></script>
     <script type="module" src="../js/ui/site-settings.js"></script>
     <script type="module" src="../js/ui/experience.js"></script>
-    <script type="module" src="../js/ui/favourites-ui.js?v=theme35"></script>
-    <script src="cream-hero.js?v=theme35" defer></script>
+    <script type="module" src="../js/ui/favourites-ui.js?v=theme36"></script>
+    <script src="cream-hero.js?v=theme36" defer></script>
 </body>
 </html>
