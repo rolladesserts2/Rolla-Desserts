@@ -3157,3 +3157,84 @@ body.home-page .site-header .brand-tagline {
   background: rgba(200, 90, 50, 0.1) !important;
   color: var(--color-ink) !important;
 }
+
+/* ==========================================================================
+   Switches and checkboxes
+   --------------------------------------------------------------------------
+   The notifications switch kept its dark-theme track, so on a white card it
+   read as an empty white pill with no knob and no difference between on and
+   off. Every switch and checkbox now has a visible track, a knob, and two
+   clearly different states in the site palette.
+   ========================================================================== */
+.profile-switch input[type="checkbox"],
+#notificationsToggle {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 3.1rem !important;
+  height: 1.75rem !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(43, 33, 28, 0.24) !important;
+  background: #e9dcc9 !important;
+  box-shadow: inset 0 1px 2px rgba(43, 33, 28, 0.1);
+  position: relative !important;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.profile-switch input[type="checkbox"]::after,
+#notificationsToggle::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 0.15rem !important;
+  inset-inline-start: 0.15rem !important;
+  width: 1.35rem !important;
+  height: 1.35rem !important;
+  border-radius: 999px !important;
+  background: #fffdf9 !important;
+  border: 1px solid rgba(43, 33, 28, 0.16) !important;
+  box-shadow: 0 1px 3px rgba(43, 33, 28, 0.22) !important;
+  transform: none !important;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.profile-switch input[type="checkbox"]:checked,
+#notificationsToggle:checked {
+  background: #c85a32 !important;
+  border-color: #c85a32 !important;
+}
+
+.profile-switch input[type="checkbox"]:checked::after,
+#notificationsToggle:checked::after {
+  background: #fffdf9 !important;
+  border-color: transparent !important;
+  transform: translateX(1.35rem) !important;
+}
+
+[dir="rtl"] .profile-switch input[type="checkbox"]:checked::after,
+[dir="rtl"] #notificationsToggle:checked::after {
+  transform: translateX(-1.35rem) !important;
+}
+
+/* the cart confirmation checkbox, same treatment */
+body.cart-page .cart-confirm input,
+.cart-confirm input[type="checkbox"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+  flex: 0 0 auto;
+  border-radius: 0.32rem !important;
+  border: 1.5px solid rgba(43, 33, 28, 0.3) !important;
+  background: #fffdf9 !important;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0.8rem 0.8rem;
+  accent-color: #c85a32;
+}
+
+body.cart-page .cart-confirm input:checked,
+.cart-confirm input[type="checkbox"]:checked {
+  background-color: #c85a32 !important;
+  border-color: #c85a32 !important;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fffdf9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.2 3.2L13 4.8'/%3E%3C/svg%3E") !important;
+}
