@@ -81,9 +81,10 @@ test('every translation key used by the admin dashboard exists in both dictionar
 
 test('admin module registry lists all planned modules exactly once', () => {
   const ids = MODULES.map((module) => module.id);
-  assert.equal(ids.length, 14);
-  assert.equal(new Set(ids).size, 14);
+  assert.equal(ids.length, 15, 'order-entry joined the fourteen planned modules');
+  assert.equal(new Set(ids).size, 15);
   assert.ok(ids.includes('overview'));
+  assert.ok(ids.includes('order-entry'));
   assert.ok(ids.includes('order-requests'));
   assert.ok(ids.includes('admins'));
   assert.ok(ids.includes('bot-chat'));
@@ -91,7 +92,7 @@ test('admin module registry lists all planned modules exactly once', () => {
 
 test('every implemented module is marked ready', () => {
   const ready = MODULES.filter((module) => module.ready).map((module) => module.id);
-  assert.deepEqual(ready, ['overview', 'products', 'categories', 'orders', 'order-requests', 'customers', 'messages', 'bot-chat', 'reviews', 'offers', 'gallery', 'settings', 'activity', 'admins']);
+  assert.deepEqual(ready, ['overview', 'products', 'categories', 'orders', 'order-entry', 'order-requests', 'customers', 'messages', 'bot-chat', 'reviews', 'offers', 'gallery', 'settings', 'activity', 'admins']);
 });
 
 test('Bot chat is mounted as an admin route', () => {
