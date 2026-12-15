@@ -24,7 +24,7 @@ import {
   normalizeCustomerPhoto,
 } from '../core/customer-photos.js';
 import { askSignIn } from './sign-in-gate.js';
-import { compressReviewPhoto } from './product-reviews.js';
+import { compressReviewPhoto, makeThumbnail } from './product-reviews.js';
 import { bindNameField } from './customer-name.js';
 import { writeWithRetry } from '../core/retry-write.js';
 
@@ -110,6 +110,8 @@ export function initCustomerPhotosPage() {
       try {
         submitButton.textContent = copy.compressing;
         const image = await compressReviewPhoto(photoFile);
+        /* A small copy for the grid; the full one opens with the photo. */
+        const thumb = await makeThumbnail(photoFile).catch(() => '');
         submitButton.textContent = copy.sending;
         const photo = normalizeCustomerPhoto({
           name,
@@ -121,6 +123,7 @@ export function initCustomerPhotosPage() {
         const account = currentUser();
         await writeWithRetry(() => addDoc(customerPhotosRef, {
           ...photo,
+          ...(thumb ? { thumb } : {}),
           ...(account ? { userId: account.uid } : {}),
           status: 'approved',
           createdAt: serverTimestamp(),

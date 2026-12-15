@@ -569,7 +569,11 @@ service cloud.firestore {
     // owner can delete one from the dashboard.
     match /customerPhotos/{photoId} {
       allow get, list: if canManageReviews() || resource.data.status == 'approved';
-      allow create: if request.resource.data.keys().hasOnly(['name', 'text', 'image', 'status', 'createdAt', 'userId'])
+      allow create: if request.resource.data.keys().hasOnly(['name', 'text', 'image', 'status', 'createdAt', 'userId', 'thumb'])
+        && (!('thumb' in request.resource.data)
+          || (request.resource.data.thumb is string
+            && request.resource.data.thumb.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$')
+            && request.resource.data.thumb.size() <= 40000))
         && (!('userId' in request.resource.data)
           || request.resource.data.userId == request.auth.uid)
         && request.resource.data.name is string

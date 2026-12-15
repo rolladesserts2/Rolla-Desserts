@@ -29,6 +29,7 @@ import {
   clampRating,
   escapeHtml,
   normalizeProductReview,
+  PHOTO_MAX_INPUT_BYTES,
   reviewCopy,
   reviewListMarkup,
   reviewSummaryText,
@@ -37,7 +38,7 @@ import {
 import { writeWithRetry } from '../core/retry-write.js';
 
 /** Tried in order until the encoded photo fits under the size cap. */
-const QUALITY_STEPS = [0.72, 0.62, 0.52, 0.42, 0.34];
+const QUALITY_STEPS = [0.75, 0.65, 0.55, 0.45, 0.35];
 
 async function loadBitmap(file) {
   if (typeof createImageBitmap === 'function') {
@@ -68,6 +69,8 @@ async function loadBitmap(file) {
  */
 export async function compressReviewPhoto(file, { maxSide = PHOTO_MAX_SIDE, maxChars = PHOTO_MAX_CHARS } = {}) {
   if (!file) throw new Error('photo-unreadable');
+  /* Refuse a huge file before decoding it, so a 40MB photo never freezes a phone. */
+  if (Number(file.size) > PHOTO_MAX_INPUT_BYTES) throw new Error('photo-too-large');
   const source = await loadBitmap(file);
   const sourceWidth = source.width || source.naturalWidth || 0;
   const sourceHeight = source.height || source.naturalHeight || 0;
@@ -99,6 +102,14 @@ export async function compressReviewPhoto(file, { maxSide = PHOTO_MAX_SIDE, maxC
     if (typeof source.close === 'function') source.close();
   }
   throw new Error('photo-too-large');
+}
+
+/**
+ * A small copy for grids and lists, so a page of photos does not download every
+ * full-size image. 240px on the long edge is enough for a tile.
+ */
+export async function makeThumbnail(file, { maxSide = 240, maxChars = 24000 } = {}) {
+  return compressReviewPhoto(file, { maxSide, maxChars });
 }
 
 function showMessage(element, message, tone) {

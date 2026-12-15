@@ -11,7 +11,7 @@
 
 export const NAME_LIMIT = 60;
 export const TEXT_LIMIT = 400;
-export const PHOTO_MAX_CHARS = 340000;
+export const PHOTO_MAX_CHARS = 120000;
 /** Where a device keeps the name it posts under, so it is typed once. */
 export const NAME_STORAGE_KEY = 'rolla.customerPhotoName';
 
@@ -46,7 +46,7 @@ export function customerPhotoCardMarkup(photo = {}, copy = customerPhotoCopy('ar
   const text = String(photo.text || '').trim();
   const image = String(photo.image || '');
   return `<article class="customer-photo-card">
-        ${image ? `<img class="customer-photo-card__photo" src="${escapeHtml(image)}" alt="${escapeHtml(copy.photoAlt)}" loading="lazy" decoding="async" />` : ''}
+        ${image ? `<img class="customer-photo-card__photo" src="${escapeHtml(photo.thumb || image)}" data-full="${escapeHtml(image)}" alt="${escapeHtml(copy.photoAlt)}" loading="lazy" decoding="async" />` : ''}
         ${text ? `<p class="customer-photo-card__text" dir="auto">${escapeHtml(text)}</p>` : ''}
         <strong class="customer-photo-card__name">${escapeHtml(name)}</strong>
       </article>`;

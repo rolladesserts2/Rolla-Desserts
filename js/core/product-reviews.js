@@ -13,10 +13,16 @@
 export const MAX_STARS = 5;
 export const NAME_LIMIT = 60;
 export const TEXT_LIMIT = 600;
-/** The rules allow 400,000 characters of base64; stay under it. */
-export const PHOTO_MAX_CHARS = 340000;
+/**
+ * A stored photo is a base64 data URL inside its own document, so its weight is
+ * the page's weight. 900px on the long edge at quality 0.75 lands around 60-90KB
+ * for a phone photo, which keeps a page of them light.
+ */
+export const PHOTO_MAX_CHARS = 120000;
 /** Longest side of the stored photo, in pixels. */
-export const PHOTO_MAX_SIDE = 1000;
+export const PHOTO_MAX_SIDE = 900;
+/** A file bigger than this is refused before it is even decoded. */
+export const PHOTO_MAX_INPUT_BYTES = 20 * 1024 * 1024;
 
 const JPEG_DATA_URL = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/;
 
