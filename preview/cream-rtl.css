@@ -1584,3 +1584,140 @@ header.site-header {
     margin: 0 !important;
   }
 }
+
+/* ---------- phone polish round ---------- */
+
+/* the category strip: soft fade on the trailing edge + room for the last pill */
+.menu-tabs-wrap {
+  position: relative !important;
+}
+
+.menu-tabs-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 42px;
+  background: linear-gradient(to right, #ffffff 10%, rgba(255, 255, 255, 0));
+  pointer-events: none;
+  z-index: 3;
+}
+
+.menu-tabs {
+  padding-inline-end: 34px !important;
+  padding-inline-start: 10px !important;
+  scroll-padding-inline: 34px;
+}
+
+/* breathing room under the page subtitle */
+#pageHero {
+  padding-bottom: 30px !important;
+}
+
+#pageHero p,
+#pageHero .section-subtitle {
+  margin-bottom: 0 !important;
+}
+
+#pageHero + section,
+#menuControls {
+  padding-top: 8px !important;
+}
+
+/* logo sits whole inside its circle, never cropped */
+.site-header a > img {
+  width: 36px !important;
+  height: 36px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border-radius: 50% !important;
+  padding: 2px !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 12px -6px rgba(200, 90, 50, 0.35) !important;
+}
+
+@media (max-width: 900px) {
+  .site-header a > img {
+    width: 32px !important;
+    height: 32px !important;
+  }
+}
+
+/* card text: names show whole, descriptions cut at a word */
+.dish-name,
+.dish-card h3 {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+.dish-desc {
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+  -webkit-hyphens: none !important;
+}
+
+/* ---------- available now ---------- */
+
+#availableGrid .dish-card {
+  display: flex !important;
+  flex-direction: column;
+}
+
+#availableGrid .dish-body {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+#availableGrid .dish-desc {
+  flex: 1 1 auto;
+}
+
+#availableGrid .avail-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 10px 0 2px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #edf5ed;
+  border: 1px solid rgba(46, 125, 50, 0.22);
+  color: #2e7d32;
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+#availableGrid .avail-badge svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+#availableGrid .dish-foot {
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-top: auto !important;
+  padding-top: 12px !important;
+}
+
+#availableGrid .dish-cta {
+  flex: 1 0 100% !important;
+  width: 100% !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding-block: 11px !important;
+}
+
+#availableGrid .dish-meta {
+  order: 3;
+}
