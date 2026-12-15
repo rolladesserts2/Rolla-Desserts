@@ -8,6 +8,11 @@ export const WEEKDAYS = Object.freeze([
   'sunday',
 ]);
 
+/* The shop's WhatsApp group. The stored business.whatsapp value is either a
+   phone number or a chat.whatsapp.com invite, and every WhatsApp link on the
+   site is built from it with whatsappLinkUrl below. */
+export const DEFAULT_WHATSAPP_GROUP = 'https://chat.whatsapp.com/IlEtHExEAHNA8lxsBhigMc';
+
 export const DEFAULT_STORE_SETTINGS = Object.freeze({
   business: {
     name: { en: 'Rolla Desserts', ar: 'رولا ديزرتس' },
@@ -16,7 +21,7 @@ export const DEFAULT_STORE_SETTINGS = Object.freeze({
       ar: 'لأن كل احتفال يستحق شيئًا حلوًا',
     },
     phone: '01286273755',
-    whatsapp: '201286273755',
+    whatsapp: DEFAULT_WHATSAPP_GROUP,
     email: 'rolladesserts2@gmail.com',
     address: { en: 'Alexandria, Egypt', ar: 'الإسكندرية، مصر' },
     mapsUrl: 'https://maps.google.com/?q=Alexandria%2C+Egypt',
@@ -166,8 +171,11 @@ export function validateStoreSettings(settings) {
     ['business.phone', settings.business.phone],
     ['business.whatsapp', settings.business.whatsapp],
   ]) {
-    const digits = String(value || '').replace(/\D/g, '');
-    if (value && (!phonePattern.test(value) || digits.length < 7 || digits.length > 15)) {
+    if (!value) continue;
+    /* The WhatsApp field takes a group invite as well as a number. */
+    if (field === 'business.whatsapp' && whatsappGroupInvite(value)) continue;
+    const digits = String(value).replace(/\D/g, '');
+    if (!phonePattern.test(value) || digits.length < 7 || digits.length > 15) {
       errors[field] = 'phone';
     }
   }
@@ -217,4 +225,45 @@ export function internationalPhoneDigits(value) {
   if (digits.startsWith('00')) return digits.slice(2);
   if (digits.startsWith('0')) return `20${digits.slice(1)}`;
   return digits;
+}
+
+const WHATSAPP_GROUP_HOSTS = new Set(['chat.whatsapp.com', 'www.chat.whatsapp.com']);
+
+/**
+ * The invite code inside a WhatsApp group link, or '' when the value is not
+ * one. Accepts the link with or without https:// and ignores query and hash.
+ */
+export function whatsappGroupCode(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw) return '';
+  let url;
+  try {
+    url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return '';
+  }
+  if (!['http:', 'https:'].includes(url.protocol)) return '';
+  if (!WHATSAPP_GROUP_HOSTS.has(url.hostname.toLowerCase())) return '';
+  const code = url.pathname.replace(/^\/+/, '').split('/')[0];
+  return /^[A-Za-z0-9_-]{10,}$/.test(code) ? code : '';
+}
+
+/** The group invite as the site should link it, or '' when it is not a group. */
+export function whatsappGroupInvite(value) {
+  const code = whatsappGroupCode(value);
+  return code ? `https://chat.whatsapp.com/${code}` : '';
+}
+
+/**
+ * One WhatsApp link from the stored value: a group invite opens the group, a
+ * phone number opens a chat with the shop and carries the prefilled message.
+ * A group invite cannot carry prefilled text, so the message is dropped there.
+ */
+export function whatsappLinkUrl(target, message = '') {
+  const invite = whatsappGroupInvite(target);
+  if (invite) return invite;
+  const digits = internationalPhoneDigits(target);
+  if (!digits) return '';
+  const text = String(message == null ? '' : message);
+  return text ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : `https://wa.me/${digits}`;
 }

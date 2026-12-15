@@ -61,7 +61,7 @@ function settingsMarkup(settings) {
     ${localized['business.name']}
     ${localized['business.tagline']}
     ${field('business.phone', 'admin.settingsPage.phone', business.phone, 'tel', 'autocomplete="tel"')}
-    ${field('business.whatsapp', 'admin.settingsPage.whatsapp', business.whatsapp, 'tel', 'autocomplete="tel"')}
+    ${field('business.whatsapp', 'admin.settingsPage.whatsapp', business.whatsapp, 'text', 'inputmode="url" dir="ltr"')}
     ${field('business.email', 'admin.settingsPage.email', business.email, 'email', 'autocomplete="email"')}
     ${localized['business.address']}
     ${field('business.mapsUrl', 'admin.settingsPage.mapsUrl', business.mapsUrl, 'url', 'inputmode="url"')}`;

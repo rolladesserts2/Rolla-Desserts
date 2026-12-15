@@ -8,6 +8,7 @@
  */
 
 import { formatOrderDate } from './order-date.js';
+import { whatsappLinkUrl } from '../store/settings-utils.js';
 
 function text(value) {
   return String(value == null ? '' : value).trim();
@@ -71,7 +72,8 @@ export function buildOrderMessage(order, lang = 'en') {
   return parts.join('\n');
 }
 
-export function whatsappOrderUrl(phoneDigits, message) {
-  const digits = String(phoneDigits || '').replace(/\D/g, '');
-  return `https://wa.me/${digits}?text=${encodeURIComponent(String(message || ''))}`;
+/* The shop's stored WhatsApp value: a number (chat with the prefilled order)
+   or a group invite (the group opens, and the order stays in the dashboard). */
+export function whatsappOrderUrl(target, message) {
+  return whatsappLinkUrl(target, message);
 }

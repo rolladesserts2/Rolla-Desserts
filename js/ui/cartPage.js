@@ -34,7 +34,7 @@ import { subscribePublicCatalog } from '../store/catalog.js';
 import { watchAuth, getUserProfile } from '../store/auth.js';
 import { geolocationErrorKey, normalizeLocation } from '../store/location.js';
 import { reverseGeocode } from '../core/reverse-geocode.js';
-import { internationalPhoneDigits, orderEligibility } from '../store/settings-utils.js';
+import { orderEligibility } from '../store/settings-utils.js';
 import { storeSettingsReady } from './site-settings.js';
 import { resolveImageSrc } from '../core/product-gallery.js';
 import { soldOutLineIds } from '../core/available-products.js';
@@ -829,7 +829,7 @@ async function orderViaWhatsApp() {
     lastOrder = result;
     rememberOrder(details, result);
 
-    const number = internationalPhoneDigits(storeSettings?.business.whatsapp) || '201286273755';
+    const number = storeSettings?.business.whatsapp || '201286273755';
     whatsappUrl = whatsappOrderUrl(
       number,
       buildWhatsAppMessage({ ...details, reference: result.reference }, lang),

@@ -36,7 +36,7 @@ test('404.html describes a single page heading, a labelled main region and a way
   assert.match(notFound, /<main id="main">/);
   assert.match(notFound, /href="ar.html"/, 'expected a link back to the Arabic home page');
   assert.match(notFound, /href="menu-ar\.html"/, 'expected a link to the Arabic menu');
-  assert.match(notFound, /https:\/\/wa\.me\/201286273755/, 'expected the WhatsApp fallback');
+  assert.match(notFound, /href="https:\/\/(?:wa\.me|chat\.whatsapp\.com)\//, 'expected the WhatsApp fallback');
 });
 
 /* --------------------------------------------------------------------------

@@ -17,7 +17,7 @@ import {
   requestReference,
   validateCustomRequest,
 } from '../core/custom-request.js';
-import { internationalPhoneDigits } from '../store/settings-utils.js';
+import { whatsappLinkUrl } from '../store/settings-utils.js';
 import { storeSettingsReady } from './site-settings.js';
 import { writeWithRetry } from '../core/retry-write.js';
 
@@ -125,13 +125,14 @@ if (form) {
       } catch {
         settings = null;
       }
-      const digits = internationalPhoneDigits((settings && settings.business && settings.business.whatsapp) || '');
+      const target = (settings && settings.business && settings.business.whatsapp) || '';
       if (whatsappLink) {
-        if (digits) {
-          const note = ar
-            ? `صورة مرجعية لطلب خاص ${reference}`
-            : `Reference photo for custom request ${reference}`;
-          whatsappLink.href = `https://wa.me/${digits}?text=${encodeURIComponent(note)}`;
+        const note = ar
+          ? `صورة مرجعية لطلب خاص ${reference}`
+          : `Reference photo for custom request ${reference}`;
+        const href = whatsappLinkUrl(target, note);
+        if (href) {
+          whatsappLink.href = href;
           whatsappLink.hidden = false;
         } else {
           whatsappLink.hidden = true;

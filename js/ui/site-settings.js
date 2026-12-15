@@ -1,6 +1,7 @@
 import {
   DEFAULT_STORE_SETTINGS,
   internationalPhoneDigits,
+  whatsappLinkUrl,
 } from '../store/settings-utils.js';
 import { loadStoreSettings, watchSiteCacheVersion } from '../store/store-settings.js';
 import { enforceSiteCache } from '../core/site-cache.js';
@@ -63,9 +64,12 @@ function applySettings(settings) {
   }
 
   if (business.whatsapp !== defaults.whatsapp) {
-    const digits = internationalPhoneDigits(business.whatsapp);
+    /* A group invite stays a group invite; a phone number opens the shop chat. */
+    const target = whatsappLinkUrl(business.whatsapp);
     document.querySelectorAll('a[href^="https://chat.whatsapp.com/"], a[href^="https://wa.me/"]').forEach((link) => {
-      if (digits) link.href = `https://wa.me/${digits}`;
+      /* The per-dish question button always reaches a person, not the group. */
+      if (link.classList.contains('modal__wa') || link.hasAttribute('data-wa-number')) return;
+      if (target) link.href = target;
       else link.hidden = true;
     });
   }
