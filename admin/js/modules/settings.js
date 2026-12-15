@@ -135,6 +135,13 @@ function cacheSection() {
           <button class="admin-btn admin-btn--primary admin-cache__button" type="button" data-cache-clear>
             <span data-i18n="admin.settingsPage.cacheButton">${esc(t('admin.settingsPage.cacheButton'))}</span>
           </button>
+          <div class="admin-cache__confirm" data-cache-confirm hidden>
+            <p class="admin-cache__body" data-i18n="admin.settingsPage.cacheConfirm">${esc(t('admin.settingsPage.cacheConfirm'))}</p>
+            <button class="admin-btn admin-btn--primary" type="button" data-cache-yes>
+              <span data-i18n="admin.settingsPage.cacheButton">${esc(t('admin.settingsPage.cacheButton'))}</span>
+            </button>
+            <button class="admin-btn admin-btn--ghost" type="button" data-cache-no data-i18n="common.cancel">${esc(t('common.cancel'))}</button>
+          </div>
           <p class="admin-alert admin-settings__success admin-cache__status" data-cache-status hidden role="status"></p>
         </div>
       </section>
@@ -260,8 +267,27 @@ export function mountSettings(root, { user } = {}) {
     const status = root.querySelector('[data-cache-status]');
     if (!button) return;
 
-    button.addEventListener('click', async () => {
-      if (!window.confirm(t('admin.settingsPage.cacheConfirm'))) return;
+    const confirmBox = root.querySelector('[data-cache-confirm]');
+    const yes = root.querySelector('[data-cache-yes]');
+    const no = root.querySelector('[data-cache-no]');
+
+    /* The confirmation is in the page, not a browser dialog: a native confirm is
+       suppressed in some installed and embedded browsers, which made the button
+       look like it did nothing at all. */
+    button.addEventListener('click', () => {
+      if (!confirmBox) return;
+      confirmBox.hidden = false;
+      button.hidden = true;
+      yes?.focus();
+    });
+    no?.addEventListener('click', () => {
+      if (confirmBox) confirmBox.hidden = true;
+      button.hidden = false;
+    });
+
+    async function clearCache() {
+      if (confirmBox) confirmBox.hidden = true;
+      button.hidden = false;
       button.disabled = true;
       try {
         const version = Date.now();
@@ -288,7 +314,7 @@ export function mountSettings(root, { user } = {}) {
         try {
           await writeAdminActivity({
             user,
-            type: 'settings.cacheCleared',
+            type: 'settings.saved',
             targetId: 'site',
             description: t('admin.activityPage.cacheClearedDescription'),
           });
@@ -303,7 +329,9 @@ export function mountSettings(root, { user } = {}) {
       } finally {
         button.disabled = false;
       }
-    });
+    }
+
+    yes?.addEventListener('click', clearCache);
   }
 
   async function save(event) {
