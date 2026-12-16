@@ -4434,3 +4434,46 @@ html.motion-on .hero-slide.is-active > img {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* The menu cards were the compact thumbnail row the shared sheet uses; his
+   mockup wants the full card: the photo across the top, then the words. */
+#menuBody .dish-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  grid-template-columns: none !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+#menuBody .dish-media {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+#menuBody .dish-media img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 4 / 3;
+  object-fit: cover !important;
+}
+
+#menuBody .dish-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 14px 16px 16px !important;
+}
+
+#menuBody .dish-desc {
+  display: -webkit-box !important;
+}
+
+#menuBody .dish-meta,
+#menuBody .dish-cta {
+  display: inline-flex !important;
+  align-items: center;
+}
