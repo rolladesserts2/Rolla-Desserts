@@ -399,3 +399,8 @@ function heroSlider() {
   root.addEventListener('pointerdown', stop, { once: true });
   play();
 }
+
+/* the calls that start everything, after every definition above */
+heroSlider();
+setTimeout(heroSlider, 800);
+motion();
