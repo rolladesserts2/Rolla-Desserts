@@ -10,6 +10,8 @@ import { addToCart } from '../store/cart.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { coverImage, resolveImageSrc } from '../core/product-gallery.js';
 import {
+  addBoxItem,
+  addCandidates,
   buildBox,
   boxCartItems,
   removeBoxItem,
@@ -32,6 +34,9 @@ const ui = {
     pickHint: 'Anything up to {price}',
     pickNone: 'Nothing else on the menu fits what is left in this box. You can take this piece out instead.',
     pickRemove: 'Remove from the box',
+    addPiece: 'Add a product',
+    pickAddTitle: 'Add a piece to the box',
+    pickAddHint: 'Anything up to {price}',
     pickClose: 'Close',
     total: 'Box total',
     remaining: 'Left in your budget',
@@ -52,6 +57,9 @@ const ui = {
     pickHint: 'أي صنف لحد {price}',
     pickNone: 'مفيش صنف تاني بيدخل في الفلوس الفاضلة في البوكس ده. تقدر تشيل القطعة دي بدل كده.',
     pickRemove: 'شيل من البوكس',
+    addPiece: 'أضف منتج',
+    pickAddTitle: 'أضف قطعة للبوكس',
+    pickAddHint: 'أي صنف لحد {price}',
     pickClose: 'اقفل',
     total: 'إجمالي البوكس',
     remaining: 'فاضل من الميزانية',
@@ -77,6 +85,7 @@ const remainingEl = document.getElementById('boxRemaining');
 const addBtn = document.getElementById('boxAdd');
 const noteEl = document.getElementById('boxNote');
 const countEl = document.getElementById('boxCount');
+const addPieceBtn = document.getElementById('boxAddPiece');
 
 let products = [];
 let loaded = false;
@@ -118,6 +127,7 @@ function render() {
       text.empty.replace('{price}', money(box?.cheapest || 0)),
     )}</p>`;
     if (addBtn) addBtn.disabled = true;
+    if (addPieceBtn) addPieceBtn.hidden = true;
     if (totalEl) totalEl.textContent = money(0);
     if (remainingEl) remainingEl.textContent = money(state.budget);
     if (countEl) countEl.textContent = '';
@@ -153,6 +163,12 @@ function render() {
   if (totalEl) totalEl.textContent = money(box.total);
   if (remainingEl) remainingEl.textContent = money(box.remaining);
   if (countEl) countEl.textContent = `${box.pieces} ${box.pieces === 1 ? text.piece : text.pieces}`;
+  if (addPieceBtn) {
+    /* the button stays on the page for as long as the budget still buys a piece */
+    const affordable = addCandidates(box, products).length > 0;
+    addPieceBtn.hidden = !affordable;
+    addPieceBtn.disabled = !affordable;
+  }
   if (addBtn) addBtn.disabled = false;
   if (noteEl) {
     const perPerson = box.pieces / state.people;
@@ -193,6 +209,7 @@ peoplePlus?.addEventListener('click', () => setPeople(state.people + 1));
    so nothing unaffordable is ever offered and there is no dead end. */
 let picker = null;
 let pickerIndex = -1;
+let pickerMode = 'swap';
 
 function pickerElement() {
   if (picker) return picker;
@@ -232,10 +249,12 @@ function pickerElement() {
 function closePicker() {
   if (picker) picker.hidden = true;
   pickerIndex = -1;
+  pickerMode = 'swap';
 }
 
 function openPicker(index) {
   if (!box || !box.items[index]) return;
+  pickerMode = 'swap';
   pickerIndex = index;
   const allowance = swapAllowance(box, index, products);
   const current = box.items[index];
@@ -269,6 +288,39 @@ function openPicker(index) {
   pickerElement().hidden = false;
   panel.querySelector('[data-pick-id], [data-pick-remove]')?.focus();
 }
+
+/* "Add a product": the same picker, offering what is left of the budget, and
+   it puts one more piece in the box instead of replacing a slot. */
+function openAddPicker() {
+  if (!box) return;
+  pickerMode = 'add';
+  pickerIndex = -1;
+  const remaining = Math.max(0, Number(box.remaining) || 0);
+  const candidates = addCandidates(box, products);
+  const panel = pickerElement().querySelector('.box-picker__panel');
+  const rows = candidates
+    .map((product) => {
+      const image = coverImage(product);
+      return `<button type="button" class="box-picker__row" data-pick-id="${escapeHtml(product.id)}">
+        ${image ? `<img class="box-picker__img" src="${escapeHtml(resolveImageSrc(image))}" alt="" loading="lazy" />` : '<span class="box-picker__img" aria-hidden="true">🍰</span>'}
+        <span class="box-picker__name">${escapeHtml(nameOf(product))}</span>
+        <span class="box-picker__price">${escapeHtml(money(product.price))}</span>
+      </button>`;
+    })
+    .join('');
+  panel.innerHTML = `
+    <div class="box-picker__head">
+      <strong>${escapeHtml(text.pickAddTitle)}</strong>
+      <button type="button" class="mini-btn" data-pick-close>${escapeHtml(text.pickClose)}</button>
+    </div>
+    <p class="store-hint">${escapeHtml(text.pickAddHint.replace('{price}', money(remaining)))}</p>
+    <div class="box-picker__list">${rows || `<p class="store-hint" role="status">${escapeHtml(text.pickNone)}</p>`}</div>
+  `;
+  pickerElement().hidden = false;
+  panel.querySelector('[data-pick-id]')?.focus();
+}
+
+addPieceBtn?.addEventListener('click', () => openAddPicker());
 
 listEl?.addEventListener('click', (event) => {
   const button = event.target.closest('[data-swap]');

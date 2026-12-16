@@ -168,6 +168,31 @@ export function replaceBoxItem(box, index, productId, products) {
   return settledBox(box, items, products);
 }
 
+/**
+ * Add one more piece of a chosen product, as long as it still fits the budget.
+ * One more of a product already in the box tops that row up instead of adding a
+ * second row for the same thing.
+ */
+export function addBoxItem(box, productId, products) {
+  const items = (Array.isArray(box?.items) ? box.items : []).map((item) => ({ ...item }));
+  const byId = new Map((Array.isArray(products) ? products : []).map((product) => [String(product.id), product]));
+  const product = byId.get(String(productId));
+  const price = priceOf(product);
+  const budget = Number(box?.budget) || 0;
+  if (!product || !price) return box;
+  if (boxTotal(items, products) + price > budget) return box;
+  const existing = items.find((item) => String(item.id) === String(productId));
+  if (existing) existing.quantity = (Number(existing.quantity) || 1) + 1;
+  else items.push({ id: String(productId), quantity: 1 });
+  return settledBox(box, items, products);
+}
+
+/** What an added piece may cost: whatever is left of the budget. */
+export function addCandidates(box, products) {
+  const remaining = Math.max(0, Number(box?.remaining) || 0);
+  return eligibleBoxProducts(products).filter((product) => priceOf(product) <= remaining);
+}
+
 /** Take a piece out of the box entirely and give its price back to the budget. */
 export function removeBoxItem(box, index, products) {
   const items = (Array.isArray(box?.items) ? box.items : []).map((item) => ({ ...item }));
