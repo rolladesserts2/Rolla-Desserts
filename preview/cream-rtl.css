@@ -4750,3 +4750,176 @@ body .site-header {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* ================= contact / how-to-order page ================= */
+
+.order-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.order-step {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  padding: 1.15rem 1rem 1.3rem;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(44, 30, 22, 0.04);
+}
+
+.order-step__icon {
+  display: inline-flex;
+  color: var(--color-accent);
+}
+
+.order-step__title {
+  margin: 0.55rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.order-step__num {
+  color: var(--color-accent);
+}
+
+.order-step__text {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.75;
+  color: var(--color-ink-muted);
+}
+
+.order-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 1.35rem;
+  text-align: center;
+}
+
+.order-cta .form-note {
+  margin: 0;
+}
+
+.order-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+  align-items: start;
+}
+
+.order-cards > .form-card {
+  margin-top: 0 !important;
+}
+
+.contact-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.contact-tile {
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-surface);
+  padding: 0.55rem 0.5rem 0.6rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.contact-tile__ico {
+  display: block;
+  margin: 0 auto 0.3rem;
+  color: var(--color-accent);
+}
+
+.contact-tile__label {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-subtle);
+}
+
+.contact-tile__value {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.star-rate {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  margin-top: 0.35rem;
+}
+
+.star-rate input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.star-rate label {
+  cursor: pointer;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--color-line-strong);
+}
+
+.star-rate label::before {
+  content: "\2605";
+}
+
+.star-rate input:checked + label,
+.star-rate input:checked ~ label,
+.star-rate label:hover,
+.star-rate label:hover ~ label {
+  color: var(--color-gold);
+}
+
+.order-reviews__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.btn-wa {
+  background: var(--color-whatsapp) !important;
+  border-color: var(--color-whatsapp) !important;
+  color: #fffdf9 !important;
+  font-weight: 800 !important;
+}
+
+.btn-wa:hover {
+  background: var(--color-whatsapp-dark) !important;
+  border-color: var(--color-whatsapp-dark) !important;
+  color: #fffdf9 !important;
+}
+
+@media (max-width: 900px) {
+  .order-steps,
+  .order-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .contact-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
