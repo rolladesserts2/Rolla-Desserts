@@ -1306,7 +1306,7 @@ main > section:first-of-type h1,
 /* ================= design system: one palette, one type scale ================= */
 
 :root {
-  --color-page: var(--color-surface);
+  --color-page: var(--color-canvas);
   --color-card: var(--color-surface);
   --color-heading: var(--color-ink);
   --color-primary: var(--color-accent);
@@ -1438,13 +1438,13 @@ main,
   background: rgba(200, 90, 50, 0.10) !important;
 }
 
-/* white page, whatever class the body carries */
+/* cream page, whatever class the body carries */
 html body,
 html body.bg-ink,
 html body.store-body,
 html body.is-past-hero {
-  background: var(--color-surface) !important;
-  background-color: var(--color-surface) !important;
+  background: var(--color-canvas) !important;
+  background-color: var(--color-canvas) !important;
 }
 
 /* ---------- menu: centred head, full-width search, pills row ---------- */
