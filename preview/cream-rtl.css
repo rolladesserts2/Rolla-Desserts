@@ -4723,6 +4723,28 @@ body .site-header {
   margin-top: 0 !important;
 }
 
+.custom-aside a.custom-aside__wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1.1rem;
+  border-radius: 999px;
+  background: var(--color-whatsapp) !important;
+  border: 1px solid var(--color-whatsapp) !important;
+  color: #fffdf9 !important;
+  font-weight: 700 !important;
+  font-size: 0.85rem;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(79, 122, 70, 0.18);
+}
+
+.custom-aside a.custom-aside__wa:hover {
+  background: var(--color-whatsapp-dark) !important;
+  border-color: var(--color-whatsapp-dark) !important;
+  color: #fffdf9 !important;
+}
+
 @media (max-width: 900px) {
   .custom-layout {
     grid-template-columns: minmax(0, 1fr);
