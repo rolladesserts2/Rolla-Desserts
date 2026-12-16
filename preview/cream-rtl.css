@@ -3579,6 +3579,8 @@ body.cart-page .cart-confirm input:checked,
 
 #featuredGrid .dish-media img {
   display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
