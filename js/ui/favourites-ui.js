@@ -114,7 +114,13 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
   root.addEventListener(
     'click',
     (event) => {
+      /* A copy of this file that a browser still holds from before the page
+         version bump can be running beside this one. The event object is the
+         one thing both copies share, so it carries the "already handled" mark
+         and a single tap never toggles the dish twice. */
+      if (event.__rollaFavHandled) return;
       const heart = event.target.closest('[data-fav]');
+      if (heart || event.target.closest('.dish-card')) event.__rollaFavHandled = true;
       if (heart) {
         event.preventDefault();
         event.stopPropagation();
@@ -141,8 +147,10 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
     'keydown',
     (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
+      if (event.__rollaFavHandled) return;
       const heart = event.target.closest('[data-fav]');
       if (!heart) return;
+      event.__rollaFavHandled = true;
       event.preventDefault();
       event.stopPropagation();
       toggle(heart);
