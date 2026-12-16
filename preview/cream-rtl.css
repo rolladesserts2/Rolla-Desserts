@@ -5112,5 +5112,7 @@ main > .store-eyebrow:first-child {
     height: 46px;
     min-height: 46px;
     resize: none;
+    overflow: hidden !important;
+    scrollbar-width: none;
   }
 }
