@@ -4555,3 +4555,15 @@ html.motion-on .hero-slide.is-active > img {
   overflow: hidden !important;
   max-height: 1.7em;
 }
+
+/* One line of description on a menu card. A clamp was leaving a sliced third
+   line under the second, so the line is held to one with an ellipsis instead. */
+#menuBody .dish-desc {
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-height: none !important;
+  -webkit-line-clamp: none !important;
+  line-clamp: none !important;
+}
