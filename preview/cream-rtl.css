@@ -3971,7 +3971,7 @@ main .rounded-3xl.border {
 }
 
 #boxCount,
-.bx-box-card .store-hint#boxNote:empty {
+.bx-box-card #boxNote {
   display: none !important;
 }
 
