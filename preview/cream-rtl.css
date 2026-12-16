@@ -3937,3 +3937,20 @@ body.cart-page .cart-confirm input:checked,
   height: auto !important;
   max-height: none !important;
 }
+
+/* the page itself is the warm cream, cards sit on it in ivory */
+html,
+body,
+body.bg-ink,
+main {
+  background-color: var(--color-canvas) !important;
+}
+
+.store-card,
+.dish-card,
+.bx-box-card,
+main .rounded-2xl.border,
+main .rounded-3xl.border {
+  background-color: var(--color-surface) !important;
+  border-color: var(--color-line) !important;
+}
