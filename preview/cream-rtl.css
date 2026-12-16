@@ -4375,3 +4375,62 @@ html.motion-on .hero-slide.is-active > img {
   object-fit: cover !important;
   border-radius: 0 !important;
 }
+
+/* ==========================================================================
+   Menu page: his mockup's three wide cards a row
+   --------------------------------------------------------------------------
+   Photo on top, the name, one line of description, then the row underneath:
+   photo count, price, and the caramel "view and order" pill.
+   ========================================================================== */
+#menuBody .dish-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 1.25rem !important;
+}
+
+#menuBody .dish-card {
+  border-radius: 18px;
+}
+
+#menuBody .dish-desc {
+  -webkit-line-clamp: 1;
+}
+
+#menuBody .dish-meta {
+  order: 1;
+  flex-basis: auto;
+  font-size: 0.66rem;
+  opacity: 0.7;
+}
+
+#menuBody .dish-price--foot {
+  order: 2;
+  margin-inline-start: auto;
+}
+
+#menuBody .dish-cta {
+  order: 3;
+  background: var(--color-accent);
+  color: #fff;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+#menuBody .dish-cta:hover {
+  background: var(--color-accent-hover);
+  color: #fff;
+}
+
+@media (max-width: 1024px) {
+  #menuBody .dish-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  #menuBody .dish-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
