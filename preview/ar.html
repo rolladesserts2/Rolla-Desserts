@@ -56,7 +56,7 @@
     />
     <link rel="stylesheet" href="../css/tailwind.css" />
     <link rel="stylesheet" href="../css/rolla.css" />
-    <link rel="stylesheet" href="cream-rtl.css?v=theme116" />
+    <link rel="stylesheet" href="cream-rtl.css?v=theme117" />
 </head>
 
   <body class="home-page bg-ink font-sans text-zinc-50 antialiased">
@@ -308,14 +308,7 @@
 
           <div class="mt-8 dish-grid" id="featuredGrid" aria-live="polite"></div>
 
-          <div class="mt-8 text-center reveal">
-            <a href="menu-ar.html" class="btn btn-ghost">
-              القائمة الكاملة
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M19 12H5M11 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </a>
-          </div>
+          
         </div>
       </section>
 
@@ -373,105 +366,7 @@
           </div>
         </div>
       </section>
-
       
-
-      <!-- Contact -->
-            <div class="form-card form-card--amber reveal" style="--d: 120ms">
-              <h3 class="form-card__title">تواصل مع رولا</h3>
-              <p class="form-card__sub">اتصل أو راسلنا أو أرسل إيميل مباشرة.</p>
-
-              <ul class="mt-5 space-y-3 text-sm">
-                <li class="contact-row">
-                  <span class="contact-ico" aria-hidden="true">📞</span>
-                  <span class="contact-label">المدير</span>
-                  <a class="contact-value" href="tel:+201286273755">01286273755</a>
-                </li>
-                <li class="contact-row">
-                  <span class="contact-ico" aria-hidden="true">🧑‍🍳</span>
-                  <span class="contact-label">الشيف</span>
-                  <a class="contact-value" href="tel:+201272994191">01272994191</a>
-                </li>
-                <li class="contact-row">
-                  <span class="contact-ico" aria-hidden="true">✉️</span>
-                  <span class="contact-label">البريد</span>
-                  <a class="contact-value" href="mailto:rolladesserts2@gmail.com"
-                    >rolladesserts2@gmail.com</a
-                  >
-                </li>
-              </ul>
-
-              <form class="public-feedback-form mt-5" data-contact-message-form>
-                <h4 class="text-sm font-bold text-zinc-100">أرسل لنا رسالة</h4>
-                <label class="field mt-4">
-                  <span>الاسم</span>
-                  <input class="input" type="text" name="name" autocomplete="name" maxlength="80" required />
-                </label>
-                <label class="field mt-3">
-                  <span>رقم الهاتف</span>
-                  <input class="input" type="tel" name="phone" autocomplete="tel" maxlength="25" required />
-                </label>
-                <label class="field mt-3">
-                  <span>الرسالة</span>
-                  <textarea class="input" name="message" rows="3" maxlength="1000" required></textarea>
-                </label>
-                <button class="btn btn-primary mt-4 w-full" type="submit">إرسال الرسالة</button>
-                <p class="form-success" data-contact-message-feedback role="status" hidden></p>
-              </form>
-
-              <a
-                href="https://chat.whatsapp.com/IlEtHExEAHNA8lxsBhigMc"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-amber mt-6 w-full"
-                >راسلنا على واتساب</a
-              >
-              <p class="form-note">نرد في أقرب وقت. يتم تأكيد طلبك من فريقنا.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section id="reviews" class="border-t border-line/70 py-16 sm:py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="mb-8 max-w-2xl">
-            <p class="eyebrow">آراء العملاء</p>
-            <h2 class="section-title font-display mt-4">شاركنا رأيك</h2>
-            <p class="mt-3 text-sm leading-relaxed text-zinc-400">يراجع فريقنا التقييمات قبل نشرها.</p>
-          </div>
-          <div class="public-review-grid">
-            <form class="form-card public-review-panel" data-review-form>
-              <h3 class="form-card__title">أضف تقييماً</h3>
-              <label class="field mt-4" data-name-field>
-                <span>الاسم</span>
-                <input class="input" type="text" name="name" data-name-input autocomplete="nickname" maxlength="80" />
-              </label>
-              <label class="field mt-3">
-                <span>التقييم</span>
-                <select class="input" name="rating" required>
-                  <option value="">اختر من نجمة إلى ٥ نجوم</option>
-                  <option value="5">٥ نجوم</option>
-                  <option value="4">٤ نجوم</option>
-                  <option value="3">٣ نجوم</option>
-                  <option value="2">نجمتان</option>
-                  <option value="1">نجمة واحدة</option>
-                </select>
-              </label>
-              <label class="field mt-3">
-                <span>تقييمك</span>
-                <textarea class="input" name="text" rows="4" maxlength="1000" required></textarea>
-              </label>
-              <button class="btn btn-primary mt-4 w-full" type="submit">إرسال التقييم</button>
-              <p class="form-success" data-review-feedback role="status" hidden></p>
-            </form>
-            <div class="public-review-panel" aria-live="polite">
-              <h3 class="form-card__title mb-4">التقييمات المعتمدة</h3>
-              <div class="public-review-list" data-approved-reviews>
-                <p class="public-review-state">جارٍ تحميل التقييمات المعتمدة…</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
     <!-- ====================================================================
@@ -662,9 +557,9 @@
     </div>
 
     <script src="../js/rolla-data.js"></script>
-    <script type="module" src="../js/rolla.js?v=theme116"></script>
+    <script type="module" src="../js/rolla.js?v=theme117"></script>
     <script type="module" src="../js/store/dashboard-link.js"></script>
-    <script type="module" src="../js/ui/pwa.js?v=theme116"></script>
+    <script type="module" src="../js/ui/pwa.js?v=theme117"></script>
     <script type="module" src="../js/ui/public-feedback.js"></script>
     <script type="module" src="../js/ui/chef-work.js"></script>
     <script type="module" src="../js/ui/homepage-catalog.js"></script>
@@ -672,7 +567,7 @@
     <script type="module" src="../js/ui/manager-notes.js"></script>
     <script type="module" src="../js/ui/site-settings.js"></script>
     <script type="module" src="../js/ui/experience.js"></script>
-    <script type="module" src="../js/ui/favourites-ui.js?v=theme116"></script>
-    <script src="cream-hero.js?v=theme116" defer></script>
+    <script type="module" src="../js/ui/favourites-ui.js?v=theme117"></script>
+    <script src="cream-hero.js?v=theme117" defer></script>
 </body>
 </html>
