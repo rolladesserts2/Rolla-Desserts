@@ -3920,3 +3920,14 @@ body.cart-page .cart-confirm input:checked,
   justify-content: space-between;
   margin-top: 0.9rem !important;
 }
+
+/* the pieces size the box, not the other way round */
+.bx-box {
+  grid-auto-rows: auto !important;
+  align-items: start !important;
+}
+
+.bx-box .box-item {
+  height: auto !important;
+  max-height: none !important;
+}
