@@ -903,17 +903,22 @@ footer .text-zinc-500 {
 .qty-btn,
 .box-chips > * {
   border-radius: 999px !important;
-  border: 1px solid rgba(43, 33, 28, 0.12) !important;
+  border: 1px solid var(--color-line) !important;
   background: var(--color-surface) !important;
   color: var(--color-ink) !important;
   font-weight: 700;
 }
 
+.mini-btn:hover,
+.box-chips > *:hover {
+  border-color: var(--color-line-strong) !important;
+}
+
 .mini-btn.is-active,
 .qty-btn--plus {
-  background: var(--color-ink) !important;
+  background: var(--color-accent) !important;
   color: var(--color-surface) !important;
-  border-color: var(--color-ink) !important;
+  border-color: var(--color-accent) !important;
 }
 
 .store-card .input {
