@@ -5056,3 +5056,61 @@ main > .store-eyebrow:first-child {
   align-items: center;
   justify-content: center;
 }
+
+/* ==========================================================================
+   Customer photos: the upload card is his mockup's one row of three fields
+   with the button under them, not a tall stack
+   ========================================================================== */
+@media (min-width: 720px) {
+  .customer-photo-form.form-card {
+    max-width: 900px !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-areas:
+      "title title title"
+      "name review photo"
+      "identity identity identity"
+      "submit submit submit"
+      "feedback feedback feedback";
+    align-items: end !important;
+    column-gap: 16px !important;
+  }
+
+  .customer-photo-form .form-card__title {
+    grid-area: title;
+  }
+
+  .customer-photo-form__photo {
+    grid-area: photo;
+  }
+
+  .customer-photo-form__field:not([data-name-field]) {
+    grid-area: review;
+  }
+
+  .customer-photo-form__field[data-name-field] {
+    grid-area: name;
+  }
+
+  .customer-photo-form__identity {
+    grid-area: identity;
+  }
+
+  .customer-photo-form .btn-primary {
+    grid-area: submit;
+  }
+
+  .customer-photo-form .form-error {
+    grid-area: feedback;
+  }
+
+  .customer-photo-form__pick {
+    padding: 12px 14px !important;
+    min-height: 46px;
+  }
+
+  .customer-photo-form__field textarea {
+    height: 46px;
+    min-height: 46px;
+    resize: none;
+  }
+}
