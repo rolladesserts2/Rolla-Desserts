@@ -51,6 +51,7 @@ const SIBLINGS = {
   'order-ar.html': 'order.html', 'order.html': 'order-ar.html',
   'box-ar.html': 'box.html', 'box.html': 'box-ar.html',
   'custom-ar.html': 'custom.html', 'custom.html': 'custom-ar.html',
+  'chef-ar.html': 'chef.html', 'chef.html': 'chef-ar.html',
 };
 
 const SHARED = ['cart.html', 'account.html', 'sign-in.html', 'sign-up.html', 'forgot-password.html', '404.html'];
