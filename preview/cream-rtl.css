@@ -5030,3 +5030,19 @@ main > .store-eyebrow:first-child {
   height: 18px;
   display: block;
 }
+
+/* ==========================================================================
+   Account page: identity card on the reading-start side, the rest stacked
+   ========================================================================== */
+.account-col {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+}
+
+@media (min-width: 1024px) {
+  #signedIn .store-grid--split {
+    grid-template-columns: 0.8fr 1.55fr !important;
+    align-items: start !important;
+  }
+}

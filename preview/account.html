@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="../css/rolla.css" />
     <link rel="stylesheet" href="../css/store.css" />
   <script>try{var v=localStorage.getItem("rolla.locale");if(!v){v="ar";}localStorage.setItem("rolla.locale",v);localStorage.setItem("rolla.lang",v);document.documentElement.setAttribute("data-preview-lang",v.indexOf("en")===0?"en":"ar");}catch(e){}</script>
-    <link rel="stylesheet" href="cream-rtl.css?v=theme109" />
+    <link rel="stylesheet" href="cream-rtl.css?v=theme110" />
 </head>
 
   <body class="store-body account-page font-sans text-zinc-50 antialiased">
@@ -143,13 +143,48 @@
                 Your details and the orders placed with this account.
               </p>
             </div>
-            <button type="button" id="signOutBtn" class="btn btn-ghost btn-sm" data-i18n="common.signOut">
-              Sign Out
-            </button>
           </div>
 
           <div class="store-grid store-grid--split mt-6">
-            <!-- Profile -->
+            <!-- Who they are: photo, name, sign out -->
+            <section class="store-card">
+              <h2 class="store-card__title" data-i18n="account.youTitle">Your details</h2>
+              <div class="profile-photo">
+                <img id="profilePhoto" class="profile-photo__img" alt="" hidden width="96" height="96" />
+                <span id="profilePhotoFallback" class="profile-photo__fallback" aria-hidden="true">🍥</span>
+                <div class="profile-photo__actions">
+                  <label class="btn btn-ghost btn-sm" for="profilePhotoInput" data-i18n="account.photoChoose">
+                    Change photo
+                  </label>
+                  <input id="profilePhotoInput" class="sr-only" type="file" accept="image/*" />
+                  <button type="button" id="profilePhotoRemove" class="profile-photo__remove" data-i18n="account.photoRemove" hidden>
+                    Remove
+                  </button>
+                  <p id="profilePhotoMsg" class="store-error" role="alert" hidden></p>
+                </div>
+              </div>
+
+              
+              <div class="profile-switch">
+                <label class="profile-switch__row" for="notificationsToggle">
+                  <span>
+                    <span class="profile-switch__title" data-i18n="account.notificationsTitle">Notifications</span>
+                    <span class="profile-switch__sub" data-i18n="account.notificationsSub">
+                      We save your choice here. No messages are being sent yet.
+                    </span>
+                  </span>
+                  <input id="notificationsToggle" type="checkbox" role="switch" />
+                </label>
+                <p id="notificationsMsg" class="store-success" role="status" hidden></p>
+              </div>
+            
+              <button type="button" id="signOutBtn" class="btn btn-ghost mt-4 w-full" data-i18n="common.signOut">
+                Sign Out
+              </button>
+            </section>
+
+            <div class="account-col">
+<!-- Profile -->
             <form id="profileForm" class="store-card store-card--accent" novalidate>
               <h2 class="store-card__title" data-i18n="account.profileTitle">Account details</h2>
               <p class="store-card__sub" data-i18n="account.profileSub">
@@ -203,7 +238,9 @@
               </button>
             </form>
 
-            <!-- Saved delivery addresses -->
+            
+
+<!-- Saved delivery addresses -->
             <section class="store-card">
               <h2 class="store-card__title" data-i18n="account.addressesTitle">Saved addresses</h2>
               <p class="store-card__sub" data-i18n="account.addressesSub">
@@ -228,40 +265,34 @@
               </form>
             </section>
 
-            <!-- Who they are: photo, invite code, notifications -->
-            <section class="store-card">
-              <h2 class="store-card__title" data-i18n="account.youTitle">Your details</h2>
-              <div class="profile-photo">
-                <img id="profilePhoto" class="profile-photo__img" alt="" hidden width="96" height="96" />
-                <span id="profilePhotoFallback" class="profile-photo__fallback" aria-hidden="true">🍥</span>
-                <div class="profile-photo__actions">
-                  <label class="btn btn-ghost btn-sm" for="profilePhotoInput" data-i18n="account.photoChoose">
-                    Change photo
-                  </label>
-                  <input id="profilePhotoInput" class="sr-only" type="file" accept="image/*" />
-                  <button type="button" id="profilePhotoRemove" class="profile-photo__remove" data-i18n="account.photoRemove" hidden>
-                    Remove
-                  </button>
-                  <p id="profilePhotoMsg" class="store-error" role="alert" hidden></p>
-                </div>
-              </div>
+            
 
-              
-              <div class="profile-switch">
-                <label class="profile-switch__row" for="notificationsToggle">
-                  <span>
-                    <span class="profile-switch__title" data-i18n="account.notificationsTitle">Notifications</span>
-                    <span class="profile-switch__sub" data-i18n="account.notificationsSub">
-                      We save your choice here. No messages are being sent yet.
-                    </span>
-                  </span>
-                  <input id="notificationsToggle" type="checkbox" role="switch" />
-                </label>
-                <p id="notificationsMsg" class="store-success" role="status" hidden></p>
+<!-- Orders -->
+            <section class="store-card">
+              <h2 class="store-card__title" data-i18n="account.ordersTitle">Your orders on this device</h2>
+              <p class="store-card__sub" data-i18n="account.ordersSub">
+                Orders placed from this browser are saved on this device. Clearing your browser data removes this list.
+              </p>
+
+              <p id="ordersLoading" class="store-loading" data-i18n="account.loadingOrders">
+                Loading your orders…
+              </p>
+              <p id="ordersError" class="store-error mt-3" role="alert"></p>
+
+              <div id="ordersList" class="order-list"></div>
+
+              <div id="ordersEmpty" class="owner-empty mt-4" hidden>
+                <p class="font-bold text-zinc-300" data-i18n="account.noOrders">No orders on this device yet</p>
+                <p class="mt-1" data-i18n="account.noOrdersText">
+                  The first order you place from this browser will show up here with its items and total.
+                </p>
+                <a href="index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
+                  Browse the menu
+                </a>
               </div>
             </section>
 
-            <!-- Delete account -->
+<!-- Delete account -->
             <section class="store-card store-card--danger">
               <h2 class="store-card__title" data-i18n="account.deleteTitle">Delete my account</h2>
               <p class="store-card__sub" data-i18n="account.deleteSub">
@@ -300,30 +331,9 @@
               </div>
             </section>
 
-            <!-- Orders -->
-            <section class="store-card">
-              <h2 class="store-card__title" data-i18n="account.ordersTitle">Your orders on this device</h2>
-              <p class="store-card__sub" data-i18n="account.ordersSub">
-                Orders placed from this browser are saved on this device. Clearing your browser data removes this list.
-              </p>
+            
+            </div>
 
-              <p id="ordersLoading" class="store-loading" data-i18n="account.loadingOrders">
-                Loading your orders…
-              </p>
-              <p id="ordersError" class="store-error mt-3" role="alert"></p>
-
-              <div id="ordersList" class="order-list"></div>
-
-              <div id="ordersEmpty" class="owner-empty mt-4" hidden>
-                <p class="font-bold text-zinc-300" data-i18n="account.noOrders">No orders on this device yet</p>
-                <p class="mt-1" data-i18n="account.noOrdersText">
-                  The first order you place from this browser will show up here with its items and total.
-                </p>
-                <a href="index.html#menu" class="btn btn-primary btn-sm mt-4" data-i18n="account.browseMenu">
-                  Browse the menu
-                </a>
-              </div>
-            </section>
           </div>
 
         </div>
@@ -358,11 +368,11 @@
     </div>
 
     <script type="module" src="../js/ui/public-header.js"></script>
-    <script type="module" src="../js/ui/pwa.js?v=theme109"></script>
+    <script type="module" src="../js/ui/pwa.js?v=theme110"></script>
     <script type="module" src="../js/ui/accountPage.js"></script>
     <script type="module" src="../js/ui/experience.js"></script>
-    <script type="module" src="../js/ui/favourites-ui.js?v=theme109"></script>
+    <script type="module" src="../js/ui/favourites-ui.js?v=theme110"></script>
       <script type="module" src="../js/ui/site-settings.js"></script>
-  <script src="cream-hero.js?v=theme109" defer></script>
+  <script src="cream-hero.js?v=theme110" defer></script>
 </body>
 </html>
