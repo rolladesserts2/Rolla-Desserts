@@ -3250,3 +3250,60 @@ body.cart-page .cart-confirm input:checked,
 .mobile-nav .mobile-nav__list .nav-link[href*="cart.html"] {
   display: none !important;
 }
+
+/* ==========================================================================
+   The header carries the cart and the language switch only
+   --------------------------------------------------------------------------
+   None of the page mockups put an "order now" button in the header: the
+   order action lives in the page itself. Keeping it out of the bar leaves
+   the phone header as the three circles he asked for.
+   ========================================================================== */
+.site-header a.btn-primary.btn-sm,
+.site-header .btn.btn-primary.btn-sm {
+  display: none !important;
+}
+
+/* the little eyebrow above a page title is cream, not pink */
+.store-eyebrow {
+  background: #f7ecdf !important;
+  border: 1px solid #e9d7c1 !important;
+  color: #8a5a3b !important;
+}
+
+/* ==========================================================================
+   The box page tray
+   --------------------------------------------------------------------------
+   The mockup shows a four-piece box in two columns: photo, name pill, and
+   the box totals underneath. The tray keeps the swap action but drops the
+   per-piece price lines that crowded it.
+   ========================================================================== */
+.bx-box {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.7rem !important;
+}
+
+.bx-box .box-item__meta,
+.bx-box .box-item__price {
+  display: none !important;
+}
+
+.bx-box .box-item__name {
+  font-size: 0.72rem !important;
+  padding: 0.12rem 0.6rem !important;
+}
+
+.bx-box .box-item__swap {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(43, 33, 28, 0.55) !important;
+  font-size: 0.62rem !important;
+  font-weight: 600 !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  min-height: 0 !important;
+}
+
+.bx-box__totals {
+  margin-top: 0.9rem;
+}
