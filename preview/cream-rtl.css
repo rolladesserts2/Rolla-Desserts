@@ -5000,9 +5000,14 @@ header.site-header {
   }
 }
 
+/* the bar is flush with the top of the page, so the shell keeps no gap above it */
+.store-shell {
+  padding-top: 0 !important;
+}
+
 /* a little air between the bar and the first line of the page */
 main > .store-eyebrow:first-child {
-  display: block !important;
+  display: inline-block !important;
   margin-top: 18px !important;
 }
 
