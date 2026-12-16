@@ -4098,6 +4098,29 @@ main .rounded-3xl.border {
   display: none !important;
 }
 
+/* On a phone the tray still shows three pieces across, so each tile is only
+   about 74px wide and a single line of the name is cut off with an ellipsis.
+   The name is allowed two lines there instead, in a slightly smaller size, so
+   it stays readable and whole. Desktop keeps the one-line pill. */
+@media (max-width: 640px) {
+  .bx-box .box-item__name {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    max-width: calc(100% - 0.3rem);
+    padding: 0.08rem 0.3rem !important;
+    font-size: 0.52rem !important;
+    line-height: 1.25;
+    white-space: normal;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+
+  .bx-box .box-item__body {
+    bottom: 0.2rem !important;
+  }
+}
+
 .bx-box__totals {
   display: flex !important;
   flex-wrap: wrap;
