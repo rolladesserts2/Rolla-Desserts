@@ -4545,3 +4545,13 @@ html.motion-on .hero-slide.is-active > img {
     justify-content: center;
   }
 }
+
+/* one line of description on a menu card, and never a half-cut third line */
+#menuBody .dish-desc {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 1 !important;
+  line-clamp: 1 !important;
+  overflow: hidden !important;
+  max-height: 1.7em;
+}
