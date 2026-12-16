@@ -174,7 +174,13 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
   return { refresh: paint };
 }
 
-if (typeof document !== 'undefined') {
+/* One page, one set of listeners. The module arrives twice: the page includes
+   it, and the card renderer imports it for the heart markup. Two copies each
+   toggled the dish, so one tap saved and unsaved it in the same breath and the
+   heart never moved. */
+const STARTED = '__rollaFavouritesUiStarted';
+if (typeof document !== 'undefined' && !document[STARTED]) {
+  document[STARTED] = true;
   const start = () => initFavouritesUi();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
