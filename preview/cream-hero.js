@@ -201,25 +201,54 @@ function bottomTabs() {
 
 
 function motion() {
+  /* the reveal styles only apply under this class, so a page that never runs
+     this stays fully visible */
+  document.documentElement.classList.add('motion-on');
   if (!('IntersectionObserver' in window)) return;
-  const targets = document.querySelectorAll(
-    'main > section, .dish-card, .section-title, .manager-note, .owner-poll, .customer-photo-card',
-  );
+  const selector =
+    'main > section, .dish-card, .section-title, .manager-note, .owner-poll, .customer-photo-card, .store-card, .form-card, .chef-work-card';
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-in');
+          entry.target.classList.add('is-in', 'is-visible');
           observer.unobserve(entry.target);
         }
       }
     },
     { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
   );
-  for (const node of targets) {
-    if (node.closest('.site-header')) continue;
-    node.classList.add('preview-reveal');
-    observer.observe(node);
+  const watch = () => {
+    for (const node of document.querySelectorAll(selector)) {
+      if (node.closest('.site-header')) continue;
+      if (node.classList.contains('is-in') || node.dataset.revealWatched === '1') continue;
+      node.dataset.revealWatched = '1';
+      node.classList.add('preview-reveal');
+      observer.observe(node);
+    }
+  };
+  watch();
+  setTimeout(watch, 400);
+  setTimeout(watch, 1500);
+  if ('MutationObserver' in window) new MutationObserver(watch).observe(document.body, { childList: true, subtree: true });
+  /* anything the observer misses is shown rather than left blank */
+  setTimeout(() => {
+    document.querySelectorAll('.preview-reveal:not(.is-in)').forEach((node) => {
+      const box = node.getBoundingClientRect();
+      if (box.top < window.innerHeight && box.bottom > 0) node.classList.add('is-in');
+    });
+  }, 2500);
+
+  /* the header settles once the page is scrolled */
+  const header = document.querySelector('.site-header');
+  if (header) {
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      header.classList.toggle('is-stuck', window.scrollY > 40);
+    };
+    window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(paint); }, { passive: true });
+    paint();
   }
 }
 
@@ -370,63 +399,3 @@ function heroSlider() {
   root.addEventListener('pointerdown', stop, { once: true });
   play();
 }
-
-/* Scroll reveal and the header's settled state. The class only lands once the
-   observer exists, so nothing can stay invisible if this never runs. */
-function motion() {
-  if (document.documentElement.classList.contains('motion-on')) return;
-  document.documentElement.classList.add('motion-on');
-
-  const targets = () => [...document.querySelectorAll('.reveal, .preview-reveal')].filter((el) => !el.classList.contains('is-visible'));
-  const reveal = (el) => el.classList.add('is-visible');
-
-  if (!('IntersectionObserver' in window)) {
-    targets().forEach(reveal);
-    return;
-  }
-
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          reveal(entry.target);
-          io.unobserve(entry.target);
-        }
-      });
-    },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.06 },
-  );
-
-  const watch = () => targets().forEach((el) => io.observe(el));
-  watch();
-  setTimeout(watch, 400);
-  setTimeout(watch, 1500);
-
-  /* cards are drawn after the page loads, so new ones get watched too */
-  if ('MutationObserver' in window) {
-    const mo = new MutationObserver(() => watch());
-    mo.observe(document.body, { childList: true, subtree: true });
-  }
-
-  /* anything the observer somehow misses is shown rather than left blank */
-  setTimeout(() => {
-    targets().forEach((el) => {
-      const box = el.getBoundingClientRect();
-      if (box.top < window.innerHeight && box.bottom > 0) reveal(el);
-    });
-  }, 2500);
-
-  const header = document.querySelector('.site-header');
-  if (header) {
-    let frame = 0;
-    const paint = () => {
-      frame = 0;
-      header.classList.toggle('is-stuck', window.scrollY > 40);
-    };
-    window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(paint); }, { passive: true });
-    paint();
-  }
-}
-heroSlider();
-setTimeout(heroSlider, 800);
-motion();
