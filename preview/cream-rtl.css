@@ -3627,3 +3627,15 @@ body.cart-page .cart-confirm input:checked,
   #featuredGrid .dish-card__name { font-size: 0.9rem !important; }
   #featuredGrid .dish-card__desc { font-size: 0.72rem !important; }
 }
+
+/* the slide text sits on a dark photo, so it is light regardless of theme rules */
+.hero-slide__caption,
+.hero-slide__caption .hero-slide__name,
+.hero-slide__caption .hero-slide__desc,
+.hero-slide__caption .hero-slide__price {
+  color: #fffdf9 !important;
+}
+
+.hero-slide__caption .hero-slide__desc {
+  color: rgba(255, 253, 249, 0.88) !important;
+}
