@@ -3095,11 +3095,18 @@ body.home-page #featured .section-title {
   }
 }
 
-/* the tagline fits the phone width */
+/* the tagline stays on one line beside the wordmark */
 body.home-page .site-header .brand-tagline {
-  white-space: normal !important;
-  max-width: 9rem;
+  white-space: nowrap !important;
   line-height: 1.25;
+}
+
+/* on the phone it may wrap to two short lines instead of clipping */
+@media (max-width: 1023px) {
+  body.home-page .site-header .brand-tagline {
+    white-space: normal !important;
+    max-width: 8.6rem;
+  }
 }
 
 /* the drawer: a full-height panel with every item spaced out */
