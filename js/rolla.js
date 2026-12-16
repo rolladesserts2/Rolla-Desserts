@@ -504,7 +504,7 @@ import { starsMarkup } from './core/rating.js';
       row.innerHTML = stars;
     } else {
       row.classList.add("modal__rating--empty");
-      row.textContent = lang === "ar" ? "لسه مفيش تقييمات — كن أول من يقيّم" : "No ratings yet — be the first to rate";
+      row.textContent = lang === "ar" ? "لسه مفيش تقييمات. كن أول من يقيّم" : "No ratings yet. Be the first to rate";
     }
   }
 

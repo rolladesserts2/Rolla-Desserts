@@ -5318,3 +5318,16 @@ main > .store-eyebrow:first-child {
   font-size: 0.82rem;
   font-weight: 600;
 }
+
+/* the WhatsApp ask keeps its lift over the ghost button beside it */
+a[href*="wa.me"].btn,
+a[href*="wa.me"][class*="btn"],
+.btn-whatsapp {
+  box-shadow: 0 10px 22px rgba(63, 100, 56, 0.26) !important;
+}
+
+a[href*="wa.me"].btn:hover,
+a[href*="wa.me"][class*="btn"]:hover,
+.btn-whatsapp:hover {
+  box-shadow: 0 12px 26px rgba(63, 100, 56, 0.32) !important;
+}
