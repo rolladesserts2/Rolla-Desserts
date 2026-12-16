@@ -1337,7 +1337,7 @@ html.motion-on .preview-reveal.is-in {
   --color-heading: var(--color-ink);
   --color-primary: var(--color-accent);
   --color-ok: var(--color-chip-green-ink);
-  --color-whatsapp: var(--color-whatsapp);
+  --color-whatsapp: #4f7a46;
 }
 
 body,
