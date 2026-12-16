@@ -4899,6 +4899,7 @@ body .site-header {
 }
 
 a.btn-wa,
+#order a.btn-wa,
 .order-cards a.btn-wa {
   background: var(--color-whatsapp) !important;
   border-color: var(--color-whatsapp) !important;
@@ -4913,6 +4914,7 @@ a.btn-wa,
 }
 
 a.btn-wa:hover,
+#order a.btn-wa:hover,
 .order-cards a.btn-wa:hover {
   background: var(--color-whatsapp-dark) !important;
   border-color: var(--color-whatsapp-dark) !important;
