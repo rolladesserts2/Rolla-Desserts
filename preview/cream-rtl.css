@@ -4951,6 +4951,7 @@ body .store-card--accent::before {
   border: 1px solid var(--color-line-strong) !important;
   color: var(--color-ink) !important;
   font-weight: 700 !important;
+  box-shadow: none !important;
 }
 
 .store-body .cart-location__button:hover {
