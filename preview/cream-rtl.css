@@ -4958,3 +4958,17 @@ body .store-card--accent::before {
   border-color: var(--color-accent) !important;
   color: var(--color-accent-hover) !important;
 }
+
+
+.btn-wa {
+  background: var(--color-whatsapp) !important;
+  border-color: var(--color-whatsapp) !important;
+  color: #fffdf9 !important;
+  font-weight: 800 !important;
+}
+
+.btn-wa:hover {
+  background: var(--color-whatsapp-dark) !important;
+  border-color: var(--color-whatsapp-dark) !important;
+  color: #fffdf9 !important;
+}
