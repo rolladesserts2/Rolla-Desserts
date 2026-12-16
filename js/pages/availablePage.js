@@ -6,6 +6,7 @@
 
 import { productWhatsAppLink } from '../core/product-whatsapp.js';
 import {
+  getAllProducts,
   getAvailableProducts,
   getCategories,
   getCategory,
@@ -15,7 +16,7 @@ import {
   setFirestoreCatalog,
 } from '../data/catalog.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
-import { setCartCatalog, setCartOffers } from '../store/cart.js';
+import { setCartCatalog, setCartOffers, addToCart } from '../store/cart.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 import { formatAvailableNowBadge } from '../core/available-products.js';
 import { initI18n, t, getLang } from '../store/i18n.js';
@@ -68,6 +69,16 @@ function money(value, currency) {
   return value + ' ' + currency;
 }
 
+function previewCatalog() {
+  if (!/\/preview\//.test(window.location.pathname)) return [];
+  return getAllProducts().filter((p) => p.visible !== false);
+}
+
+function availableProducts() {
+  const list = getAvailableProducts();
+  return list.length ? list : previewCatalog();
+}
+
 function renderProductGrid() {
   const grid = $('#availableGrid');
   if (!grid) return;
@@ -102,6 +113,16 @@ function renderProductGrid() {
     });
   });
 
+  $$('.dish-cta', grid).forEach((cta) => {
+    cta.addEventListener('click', function (event) {
+      event.stopPropagation();
+      const card = cta.closest('.dish-card');
+      const id = card && card.getAttribute('data-dish-id');
+      const dish = state.products.find((d) => String(d.id) === String(id));
+      if (dish) addToCart(dish, 1);
+    });
+  });
+
   observeReveals();
 }
 
@@ -130,16 +151,16 @@ function dishCard(dish, index) {
       '<span class="dish-media">' +
         '<img src="' + esc(resolveImageSrc(dish.img)) + '" alt="' + esc(dish.name[state.lang]) + '" loading="lazy" width="400" height="300" decoding="async" />' +
         '<span class="dish-badge" aria-hidden="true">' + esc(category ? category.emoji : '🍰') + '</span>' +
-        price +
         '<span class="available-badge">' + esc(availableBadge) + '</span>' +
       '</span>' +
       '<span class="dish-body">' +
         '<span class="dish-name">' + esc(dish.name[state.lang]) + '</span>' +
+        price +
         (offerName ? '<span class="dish-offer-label">' + esc(offerName) + '</span>' : '') +
         '<span class="dish-desc">' + esc(dish.desc[state.lang]) + '</span>' +
         '<span class="dish-foot">' +
           (photoMeta ? '<span class="dish-meta">' + esc(photoMeta) + '</span>' : '<span class="dish-meta"></span>') +
-          '<span class="dish-cta">' + esc(state.ui.viewOrder) + ' →</span>' +
+          '<span class="dish-cta">' + esc(state.ui.addToCart || (state.lang === 'ar' ? 'أضف للسلة' : 'Add to cart')) + '</span>' +
         '</span>' +
       '</span>' +
     '</button>'
@@ -168,7 +189,7 @@ function observeReveals() {
 }
 
 function openDish(id) {
-  const dish = getAvailableProducts().find((d) => d.id === id);
+  const dish = state.products.find((d) => String(d.id) === String(id));
   if (!dish) return;
 
   const modal = $('#dishModal');
@@ -381,7 +402,7 @@ function applyPublicCatalog(catalog) {
   state.offers = catalog.offers || [];
   setCartCatalog(catalog.dishes);
   setCartOffers(state.offers);
-  state.products = getAvailableProducts();
+  state.products = availableProducts();
   renderProductGrid();
 }
 
@@ -391,7 +412,7 @@ export function initAvailablePage() {
   state.ui = getUI(state.lang);
 
   setFirestoreCatalog({ categories: [], dishes: [] });
-  state.products = getAvailableProducts();
+  state.products = availableProducts();
   state.categories = getCategories();
 
   initSearch();

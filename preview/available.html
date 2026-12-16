@@ -44,7 +44,7 @@
     />
     <link rel="stylesheet" href="../css/tailwind.css" />
     <link rel="stylesheet" href="../css/rolla.css" />
-    <link rel="stylesheet" href="cream-rtl.css?v=theme52" />
+    <link rel="stylesheet" href="cream-rtl.css?v=theme57" />
 </head>
 
   <body class="bg-ink font-sans text-zinc-50 antialiased">
@@ -144,7 +144,7 @@
       <section id="pageHero" class="relative border-b border-line/70 py-16 sm:py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="max-w-2xl">
-            <span class="eyebrow">Ready for delivery</span>
+            <span class="eyebrow">Instant delivery</span>
             <h1 class="section-title font-display mt-4">Available Now</h1>
             <p class="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
               These desserts are ready to be prepared and delivered. Search and sort to find your craving.
@@ -158,26 +158,43 @@
            ================================================================== -->
       <section class="border-b border-line/70 py-6">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex-1 max-w-md">
-              <label for="availableSearch" class="sr-only">Search available items</label>
-              <input
-                type="search"
-                id="availableSearch"
-                placeholder="Search available..."
-                class="input w-full"
-                aria-label="Search available items"
-              />
+          <div class="avail-controls">
+            <label for="availableSearch" class="sr-only">Search available items</label>
+            <input
+              type="search"
+              id="availableSearch"
+              placeholder="Search available..."
+              class="input w-full"
+              aria-label="Search available items"
+            />
+            <div class="avail-sort" role="group" aria-label="Sort by">
+            <span class="avail-sort__label">Sort by:</span>
+            <button type="button" class="sort-chip is-active" data-sort="featured">Newest</button>
+            <button type="button" class="sort-chip" data-sort="priceAsc">Price low to high</button>
+            <button type="button" class="sort-chip" data-sort="priceDesc">Price high to low</button>
             </div>
-            <div class="flex items-center gap-3">
-              <label for="availableSort" class="sr-only">Sort by</label>
-              <select id="availableSort" class="input" aria-label="Sort products">
-                <option value="name">Sort by Name</option>
-                <option value="priceAsc">Price: Low to High</option>
-                <option value="priceDesc">Price: High to Low</option>
-              </select>
-            </div>
+            <label for="availableSort" class="sr-only">Sort by</label>
+            <select id="availableSort" class="sr-only" tabindex="-1" aria-hidden="true">
+                <option value="featured">Newest</option>
+                <option value="priceAsc">Price low to high</option>
+                <option value="priceDesc">Price high to low</option>
+            </select>
           </div>
+          <script type="module">
+            {
+              const select = document.getElementById('availableSort');
+              const chips = Array.from(document.querySelectorAll('.sort-chip'));
+              if (select && chips.length) {
+                const setSort = (value) => {
+                  select.value = value;
+                  select.dispatchEvent(new Event('change'));
+                  chips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.sort === value));
+                };
+                chips.forEach((chip) => chip.addEventListener('click', () => setSort(chip.dataset.sort)));
+                window.addEventListener('load', () => setSort('featured'));
+              }
+            }
+          </script>
         </div>
       </section>
 
@@ -379,7 +396,7 @@
 
     <script src="../js/rolla-data.js"></script>
     <script type="module" src="../js/ui/public-header.js"></script>
-    <script type="module" src="../js/ui/pwa.js?v=theme52"></script>
+    <script type="module" src="../js/ui/pwa.js?v=theme57"></script>
     <script type="module">
       import { initAvailablePage } from '../js/pages/availablePage.js';
       document.addEventListener('DOMContentLoaded', initAvailablePage);
@@ -387,7 +404,7 @@
     <script type="module" src="../js/ui/site-settings.js"></script>
     <script type="module" src="../js/store/dashboard-link.js"></script>
     <script type="module" src="../js/ui/experience.js"></script>
-    <script type="module" src="../js/ui/favourites-ui.js?v=theme52"></script>
-    <script src="cream-hero.js?v=theme52" defer></script>
+    <script type="module" src="../js/ui/favourites-ui.js?v=theme57"></script>
+    <script src="cream-hero.js?v=theme57" defer></script>
 </body>
 </html>
