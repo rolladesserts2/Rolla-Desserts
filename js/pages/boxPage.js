@@ -8,7 +8,7 @@
 
 import { addToCart } from '../store/cart.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
-import { resolveImageSrc } from '../core/product-gallery.js';
+import { coverImage, resolveImageSrc } from '../core/product-gallery.js';
 import {
   buildBox,
   boxCartItems,
@@ -130,13 +130,13 @@ function render() {
     .map((item, index) => {
       const product = byId.get(String(item.id));
       if (!product) return '';
-      const image = product.img || product.image;
+      const image = coverImage(product);
       return `
         <div class="box-item" data-id="${escapeHtml(item.id)}">
           ${
             image
               ? `<img class="box-item__img" src="${escapeHtml(resolveImageSrc(image))}" alt="" loading="lazy" />`
-              : '<span class="box-item__img" aria-hidden="true">🍰</span>'
+              : '<span class="box-item__img" aria-hidden="true"></span>'
           }
           <div class="box-item__body">
             <span class="box-item__name">${escapeHtml(nameOf(product))}</span>
@@ -248,7 +248,7 @@ function openPicker(index) {
   const panel = pickerElement().querySelector('.box-picker__panel');
   const rows = candidates
     .map((product) => {
-      const image = product.img || product.image;
+      const image = coverImage(product);
       const currentClass = String(product.id) === String(current.id) ? ' is-current' : '';
       return `<button type="button" class="box-picker__row${currentClass}" data-pick-id="${escapeHtml(product.id)}">
         ${image ? `<img class="box-picker__img" src="${escapeHtml(resolveImageSrc(image))}" alt="" loading="lazy" />` : '<span class="box-picker__img" aria-hidden="true">🍰</span>'}

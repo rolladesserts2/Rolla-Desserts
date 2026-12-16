@@ -3339,12 +3339,7 @@ body.cart-page .cart-confirm input:checked,
    ========================================================================== */
 @media (min-width: 1024px) {
   .bx-grid {
-    align-items: stretch !important;
-  }
-
-  .bx-grid > .store-card {
-    display: flex;
-    flex-direction: column;
+    align-items: start !important;
   }
 
   .bx-step .bx-step__note {
