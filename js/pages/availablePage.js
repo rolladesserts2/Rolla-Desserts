@@ -16,7 +16,7 @@ import {
   setFirestoreCatalog,
 } from '../data/catalog.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
-import { setCartCatalog, setCartOffers, addToCart } from '../store/cart.js';
+import { setCartCatalog, setCartOffers, addToCart as addCartItem } from '../store/cart.js';
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 import { formatAvailableNowBadge } from '../core/available-products.js';
 import { initI18n, t, getLang } from '../store/i18n.js';
@@ -119,7 +119,7 @@ function renderProductGrid() {
       const card = cta.closest('.dish-card');
       const id = card && card.getAttribute('data-dish-id');
       const dish = state.products.find((d) => String(d.id) === String(id));
-      if (dish) addToCart(dish, 1);
+      if (dish) addCartItem(dish, 1);
     });
   });
 
