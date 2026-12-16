@@ -4898,14 +4898,22 @@ body .site-header {
   color: var(--color-ink);
 }
 
-.btn-wa {
+a.btn-wa,
+.order-cards a.btn-wa {
   background: var(--color-whatsapp) !important;
   border-color: var(--color-whatsapp) !important;
   color: #fffdf9 !important;
   font-weight: 800 !important;
 }
 
-.btn-wa:hover {
+.order-reviews .public-review-state {
+  border-color: var(--color-line) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-ink-subtle) !important;
+}
+
+a.btn-wa:hover,
+.order-cards a.btn-wa:hover {
   background: var(--color-whatsapp-dark) !important;
   border-color: var(--color-whatsapp-dark) !important;
   color: #fffdf9 !important;
