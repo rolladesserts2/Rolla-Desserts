@@ -14,21 +14,20 @@
 
   /* the palette Ahmed set: warm cream page, ivory cards, espresso ink, burnt caramel actions */
   --color-canvas: #f5efe2;
-  --color-surface: var(--color-surface);
+  --color-surface: #fffdf9;
   --color-surface-muted: #efe7d6;
   --color-ink: #2c1e16;
   --color-ink-muted: #6b5a4c;
   --color-ink-subtle: #9a8878;
   --color-line: #e5dec9;
   --color-line-strong: #d8ceb4;
-  --color-accent: var(--color-accent);
+  --color-accent: #c85a32;
   --color-accent-hover: #8d4925;
-  --color-accent-2: var(--color-accent);
+  --color-accent-2: #c85a32;
   --color-gold: #c08a3e;
-  --color-primary: var(--color-accent);
+  --color-primary: #c85a32;
   --color-primary-dark: #8d4925;
-  --color-focus: var(--color-accent);
-  /* green carries meaning (available-now chip, WhatsApp), so it stays green but warmed */
+  --color-focus: #c85a32;
   --color-whatsapp: #4f7a46;
   --color-whatsapp-dark: #3f6438;
   --color-chip-green-bg: #eff3e2;
