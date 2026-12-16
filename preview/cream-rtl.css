@@ -1184,12 +1184,33 @@ main > section:first-of-type h1,
   color: var(--color-ink) !important;
 }
 
-/* nothing in the preview should look faded or half-drawn */
-.reveal,
-.preview-reveal {
-  opacity: 1 !important;
-  transform: none !important;
-  animation: none !important;
+/* Scroll reveal, the motion the original site uses. It only applies once the
+   observer is running (html.motion-on), so a page with no JS can never end up
+   with invisible content. */
+html.motion-on .reveal,
+html.motion-on .preview-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+
+html.motion-on .reveal.is-visible,
+html.motion-on .preview-reveal.is-visible,
+html.motion-on .preview-reveal.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion-on .reveal,
+  html.motion-on .preview-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* the empty showcase panel and its progress bar stay out of the way */
@@ -4185,4 +4206,132 @@ main .rounded-3xl.border {
   text-align: center;
   font-size: 0.9rem;
   line-height: 1.9;
+}
+
+/* ==========================================================================
+   Motion, the same feel as the original site, in the cream palette
+   --------------------------------------------------------------------------
+   Cards lift and settle, buttons answer the pointer, the nav grows a caramel
+   underline, the header tightens once the page is scrolled, and the hero photo
+   drifts slowly while its slide is showing. Everything here is decoration: no
+   content depends on it, and reduced-motion switches all of it off.
+   ========================================================================== */
+html.motion-on .store-card,
+html.motion-on .dish-card,
+html.motion-on .form-card,
+html.motion-on .bx-box-card,
+html.motion-on .customer-photo-card,
+html.motion-on .chef-work-card {
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.28s ease;
+}
+
+html.motion-on .store-card:hover,
+html.motion-on .dish-card:hover,
+html.motion-on .customer-photo-card:hover,
+html.motion-on .chef-work-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 26px 44px -30px rgba(44, 30, 22, 0.45);
+}
+
+html.motion-on .btn,
+html.motion-on .bx-add-piece,
+html.motion-on .mini-btn,
+html.motion-on .qty-btn,
+html.motion-on .hero-arrow,
+html.motion-on .hero-dot,
+html.motion-on .preview-tabs__item {
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+html.motion-on .btn:hover,
+html.motion-on .bx-add-piece:hover {
+  transform: translateY(-1px);
+}
+
+html.motion-on .btn:active,
+html.motion-on .bx-add-piece:active {
+  transform: translateY(0);
+}
+
+/* the nav underline */
+html.motion-on .site-header nav a.nav-link {
+  position: relative;
+}
+
+html.motion-on .site-header nav a.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.55rem;
+  bottom: 0.35rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html.motion-on .site-header nav a.nav-link:hover::after,
+html.motion-on .site-header nav a.nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+/* the header settles once the page is scrolled */
+html.motion-on .site-header {
+  transition:
+    box-shadow 0.25s ease,
+    background-color 0.25s ease,
+    top 0.25s ease;
+}
+
+html.motion-on .site-header.is-stuck {
+  box-shadow: 0 18px 34px -30px rgba(44, 30, 22, 0.6);
+  background-color: rgba(255, 253, 249, 0.92) !important;
+}
+
+/* the hero photo drifts while its slide is on show */
+@keyframes preview-drift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.09) translate3d(0, -1.2%, 0); }
+}
+
+html.motion-on .hero-slide.is-active > img {
+  animation: preview-drift 7.5s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion-on .store-card,
+  html.motion-on .dish-card,
+  html.motion-on .form-card,
+  html.motion-on .bx-box-card,
+  html.motion-on .customer-photo-card,
+  html.motion-on .chef-work-card,
+  html.motion-on .btn,
+  html.motion-on .bx-add-piece,
+  html.motion-on .site-header,
+  html.motion-on .site-header nav a.nav-link::after {
+    transition: none !important;
+  }
+  html.motion-on .store-card:hover,
+  html.motion-on .dish-card:hover,
+  html.motion-on .btn:hover,
+  html.motion-on .bx-add-piece:hover {
+    transform: none;
+  }
+  html.motion-on .hero-slide.is-active > img {
+    animation: none !important;
+  }
+}
+
+/* the chef page's empty state fills the grid instead of sitting in one cell */
+.chef-work-grid > .chef-work-empty {
+  grid-column: 1 / -1;
 }
