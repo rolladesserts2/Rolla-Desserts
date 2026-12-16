@@ -4972,3 +4972,55 @@ body .store-card--accent::before {
   border-color: var(--color-whatsapp-dark) !important;
   color: #fffdf9 !important;
 }
+
+/* ==========================================================================
+   The nav bar is part of the page, not floating over it
+   --------------------------------------------------------------------------
+   It was sticky with a 12px top offset and a 12px top margin, so the bar sat
+   24px lower than the space it kept in the flow. The first thing on every
+   page - the eyebrow, the page title - started 24px up under the bar and read
+   as clipped. The bar now sits flush at the top, full width, and keeps exactly
+   the space it takes.
+   ========================================================================== */
+.site-header,
+header.site-header {
+  top: 0 !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  box-shadow: 0 1px 0 rgba(43, 33, 28, 0.06) !important;
+}
+
+@media (max-width: 1023px) {
+  .site-header,
+  header.site-header {
+    top: 0 !important;
+    width: 100% !important;
+  }
+}
+
+/* a little air between the bar and the first line of the page */
+main > .store-eyebrow:first-child {
+  display: block !important;
+  margin-top: 18px !important;
+}
+
+/* the location step is a plain field like every other one on the cart */
+.store-body .cart-location {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-line-strong) !important;
+}
+
+.store-body .cart-location__pin {
+  color: var(--color-accent) !important;
+  display: inline-flex !important;
+  align-items: center;
+  font-size: 1rem !important;
+}
+
+.store-body .cart-location__pin svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
