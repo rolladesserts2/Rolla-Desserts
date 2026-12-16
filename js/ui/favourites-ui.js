@@ -111,6 +111,26 @@ export function initFavouritesUi({ root = typeof document !== 'undefined' ? docu
     if (el.closest('#dishModal')) paintCount(id);
   }
 
+  /* A browser can be running a copy of this file from its cache beside this
+     one, and both copies would toggle the dish on the same tap, so the heart
+     never moved. This listener sits on the window in the capture phase, which
+     runs before any copy's document listener, and it stops the tap there: the
+     dish flips exactly once whatever else is loaded. */
+  if (typeof window !== 'undefined') {
+    window.addEventListener(
+      'click',
+      (event) => {
+        const target = event.target;
+        const heart = target && target.closest ? target.closest('[data-fav]') : null;
+        if (!heart) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        toggle(heart);
+      },
+      true,
+    );
+  }
+
   root.addEventListener(
     'click',
     (event) => {
