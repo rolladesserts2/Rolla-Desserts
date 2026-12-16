@@ -68,6 +68,12 @@ export function createFavourites({ storage = typeof window !== 'undefined' ? win
     });
   }
 
+  /* A tap can reach the store twice: a phone fires both a touch and a click,
+     and a browser holding an older copy of the heart module runs its own
+     handler beside the new one. The same dish flipping twice in a few
+     milliseconds is always one tap, so the second one is ignored. */
+  let lastToggle = { id: '', at: 0 };
+
   return {
     list() {
       return [...ids];
@@ -76,9 +82,13 @@ export function createFavourites({ storage = typeof window !== 'undefined' ? win
       return ids.includes(String(id == null ? '' : id));
     },
     toggle(id) {
-      ids = toggleInList(ids, id);
+      const key = String(id == null ? '' : id);
+      const now = Date.now();
+      if (key && key === lastToggle.id && now - lastToggle.at < 400) return this.has(key);
+      lastToggle = { id: key, at: now };
+      ids = toggleInList(ids, key);
       publish();
-      return this.has(id);
+      return this.has(key);
     },
     remove(id) {
       ids = removeFavourite(ids, id);
