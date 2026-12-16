@@ -3307,3 +3307,66 @@ body.cart-page .cart-confirm input:checked,
 .bx-box__totals {
   margin-top: 0.9rem;
 }
+
+/* ==========================================================================
+   Nothing hides behind the floating dock on the phone
+   ========================================================================== */
+@media (max-width: 1023px) {
+  main#main,
+  main.bx-page,
+  body > main {
+    padding-bottom: calc(6.5rem + 1rem) !important;
+  }
+}
+
+/* ==========================================================================
+   The box page reads as two balanced cards
+   --------------------------------------------------------------------------
+   Eight pieces made the tray card far taller than the budget card, leaving
+   a dead white column beside it. The tray now scrolls inside its own card
+   and the totals and button stay put underneath it.
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .bx-grid {
+    align-items: stretch !important;
+  }
+
+  .bx-grid > .store-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bx-step .bx-step__note {
+    margin-top: auto !important;
+  }
+
+  .bx-box {
+    max-height: 22rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 0.4rem;
+  }
+}
+
+/* ==========================================================================
+   The cart's review rows
+   --------------------------------------------------------------------------
+   They were dark pills with white text on a cream card: name, phone,
+   address and the rest all read as black bars.
+   ========================================================================== */
+.cart-review__row {
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+  border-radius: 0.8rem !important;
+  color: var(--color-ink) !important;
+  padding: 0.6rem 0.85rem !important;
+}
+
+.cart-review__label {
+  color: var(--color-ink-muted) !important;
+}
+
+.cart-review__value {
+  color: var(--color-ink) !important;
+  font-weight: 700;
+}
