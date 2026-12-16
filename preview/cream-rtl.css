@@ -4631,3 +4631,11 @@ html.motion-on .hero-slide.is-active > img {
   margin-top: 6px !important;
   gap: 8px !important;
 }
+
+/* Two lines of description, and the box exactly two lines tall, so a third
+   line is hidden outright instead of showing its top half. */
+#menuBody .dish-desc {
+  height: 2.31rem !important;
+  overflow: hidden !important;
+  -webkit-line-clamp: 2 !important;
+}
