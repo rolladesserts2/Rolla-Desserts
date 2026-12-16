@@ -1,5 +1,20 @@
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
-import { heartMarkup } from './favourites-ui.js';
+/* The heart's markup lives here rather than coming from favourites-ui.js on
+   purpose: importing that module made a second copy of it run on every page
+   that also loads it, and the two copies toggled a dish twice on one tap, so
+   the heart never moved. This module only draws markup; the page's own
+   favourites-ui.js owns the behaviour. */
+const HEART_SVG =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+  '<path d="M12 20.5 4.6 13.4a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.4.4.4-.4a4.9 4.9 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z" ' +
+  'fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
+function heartMarkup(id, label) {
+  return (
+    `<span class="dish-fav" role="button" tabindex="0" data-fav="${String(id)}"` +
+    ` aria-pressed="false" aria-label="${label}">${HEART_SVG}</span>`
+  );
+}
 import { isSoldOut } from '../core/available-products.js';
 import { photoCountLabel, productImageCount, resolveImageSrc } from '../core/product-gallery.js';
 import { bestsellerRanks } from '../core/bestsellers.js';
