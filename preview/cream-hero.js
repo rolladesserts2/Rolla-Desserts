@@ -347,6 +347,7 @@ function translateHeader() {
   const labels = {
     'index.html': 'Home', 'menu.html': 'Menu', 'available.html': 'Available now',
     'photos.html': 'Customer photos', 'order.html': 'Contact', 'cart.html': 'Cart', 'account.html': 'Account',
+    'chef.html': "Chef's Work",
     'box.html': 'Your box', 'custom.html': 'Custom order',
   };
   document.querySelectorAll('.site-header .nav-link, .mobile-nav .nav-link').forEach((a) => {
