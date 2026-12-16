@@ -4172,3 +4172,17 @@ main .rounded-3xl.border {
   color: var(--color-ink) !important;
   letter-spacing: 0;
 }
+
+/* the chef's-work page with nothing published yet */
+.chef-work-empty {
+  max-width: 34rem;
+  margin: 1rem auto;
+  padding: 2.2rem 1.4rem;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink-muted) !important;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.9;
+}
