@@ -2,6 +2,7 @@ import { featuredBadgeText } from './core/featured-products.js';
 import { bestProductOffer, offerDiscount } from './core/offers.js';
 import { photoCountLabel, productGallery, productImageCount, resolveImageSrc } from './core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
+import { starsMarkup } from './core/rating.js';
 
 /* ==========================================================================
    ROLLA DESSERTS — homepage behaviour (EN + AR)
@@ -486,6 +487,27 @@ import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
     });
   }
 
+  /* The stars under the dish name. A dish the owner has rated shows the
+     rating and how many reviews it stands on; a dish with no rating says so
+     instead of drawing five stars that mean nothing. */
+  function paintModalRating(dish) {
+    if (!modal || !modalTitle) return;
+    var row = $(".modal__rating", modal);
+    if (!row) {
+      row = document.createElement("p");
+      row.className = "modal__rating";
+      modalTitle.insertAdjacentElement("afterend", row);
+    }
+    var stars = dish ? starsMarkup(dish, lang) : "";
+    if (stars) {
+      row.classList.remove("modal__rating--empty");
+      row.innerHTML = stars;
+    } else {
+      row.classList.add("modal__rating--empty");
+      row.textContent = lang === "ar" ? "لسه مفيش تقييمات — كن أول من يقيّم" : "No ratings yet — be the first to rate";
+    }
+  }
+
   function openDish(id) {
     var dish = dishById(id);
     if (!dish || !modal) return;
@@ -502,6 +524,7 @@ import { renderModalThumbs, stepPhotoIndex } from './ui/modal-thumbs.js';
     }
 
     if (modalTitle) modalTitle.textContent = dish.name[lang];
+    paintModalRating(dish);
     if (waBtn) {
       var waText = lang === "ar"
         ? "مرحبًا رولا ديزرتس، عايز أسأل عن «" + dish.name[lang] + "»"
