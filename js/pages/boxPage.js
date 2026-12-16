@@ -235,7 +235,10 @@ function pickerElement() {
     }
     const choice = event.target.closest('[data-pick-id]');
     if (!choice) return;
-    box = replaceBoxItem(box, pickerIndex, choice.dataset.pickId, products);
+    box =
+      pickerMode === 'add'
+        ? addPieceToBox(choice.dataset.pickId)
+        : replaceBoxItem(box, pickerIndex, choice.dataset.pickId, products);
     closePicker();
     render();
   });
