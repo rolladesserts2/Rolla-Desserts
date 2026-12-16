@@ -3370,3 +3370,13 @@ body.cart-page .cart-confirm input:checked,
   color: var(--color-ink) !important;
   font-weight: 700;
 }
+
+/* the box lid strip read as a clipped edge at the top of the tray */
+.bx-box::before {
+  display: none !important;
+}
+
+.bx-box {
+  padding-top: 0.9rem !important;
+  border-radius: 12px !important;
+}
