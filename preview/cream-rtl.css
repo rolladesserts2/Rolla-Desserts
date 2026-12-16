@@ -3380,3 +3380,250 @@ body.cart-page .cart-confirm input:checked,
   padding-top: 0.9rem !important;
   border-radius: 12px !important;
 }
+
+/* ==========================================================================
+   Hero slider
+   --------------------------------------------------------------------------
+   The hero is a large product photo with the chef's pick badge, the dish
+   name, one line about it and the price, and arrows plus dots to move
+   between dishes. Real product photos only.
+   ========================================================================== */
+.hero-slider {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #2b211c;
+  box-shadow: 0 30px 60px -45px rgba(43, 33, 28, 0.85);
+  aspect-ratio: 4 / 3.4;
+  min-height: 22rem;
+}
+
+.hero-slider__track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hero-slide > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-slide__caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 3.5rem 1.6rem 1.5rem;
+  background: linear-gradient(180deg, rgba(43, 33, 28, 0) 0%, rgba(43, 33, 28, 0.82) 62%);
+  color: #fffdf9;
+  display: grid;
+  gap: 0.35rem;
+  text-align: start;
+}
+
+.hero-slide__badge {
+  justify-self: end;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: #c85a32;
+  color: #fffdf9;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.hero-slide__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.hero-slide__desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: rgba(255, 253, 249, 0.85);
+}
+
+.hero-slide__price {
+  justify-self: end;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fffdf9;
+}
+
+.hero-slide__price span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgba(255, 253, 249, 0.8);
+}
+
+.hero-slider__controls {
+  position: absolute;
+  inset-inline-start: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 2;
+}
+
+.hero-arrow {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 253, 249, 0.5);
+  background: rgba(43, 33, 28, 0.35);
+  color: #fffdf9;
+  cursor: pointer;
+}
+
+.hero-arrow svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.hero-arrow:hover {
+  background: rgba(43, 33, 28, 0.6);
+}
+
+.hero-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-inline-start: 0.4rem;
+}
+
+.hero-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.45);
+  cursor: pointer;
+}
+
+.hero-dot.is-active {
+  width: 1.35rem;
+  background: #c85a32;
+}
+
+@media (max-width: 1023px) {
+  .hero-slider {
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    border-radius: 20px;
+  }
+
+  .hero-slide__name { font-size: 1.35rem; }
+  .hero-slide__caption { padding: 3rem 1.1rem 1.1rem; }
+}
+
+/* ==========================================================================
+   Chef's selection: square tiles in two columns
+   --------------------------------------------------------------------------
+   Each tile is a square photo with the dish name, a short description, the
+   price and an order button underneath, the way the old site laid them out.
+   ========================================================================== */
+#featuredGrid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1rem !important;
+}
+
+#featuredGrid .dish-card {
+  display: grid !important;
+  grid-template-rows: auto auto auto auto auto;
+  align-content: start;
+  padding: 0.6rem 0.6rem 0.9rem !important;
+  border-radius: 18px !important;
+  background: #fffdf9 !important;
+  border: 1px solid var(--color-line) !important;
+}
+
+#featuredGrid .dish-card__media,
+#featuredGrid .dish-card figure,
+#featuredGrid .dish-card__img {
+  width: 100% !important;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+
+#featuredGrid .dish-card img {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: 1 / 1;
+  object-fit: cover !important;
+}
+
+#featuredGrid .dish-card__name,
+#featuredGrid .dish-card h3 {
+  display: block !important;
+  margin: 0.6rem 0.2rem 0 !important;
+  font-size: 1rem !important;
+  font-weight: 800 !important;
+  color: var(--color-ink) !important;
+  text-align: start;
+}
+
+#featuredGrid .dish-card__desc,
+#featuredGrid .dish-card p {
+  display: block !important;
+  margin: 0.25rem 0.2rem 0 !important;
+  font-size: 0.78rem !important;
+  line-height: 1.55 !important;
+  color: var(--color-ink-muted) !important;
+  text-align: start;
+}
+
+#featuredGrid .dish-card__price {
+  display: block !important;
+  margin: 0.45rem 0.2rem 0 !important;
+  font-size: 0.95rem !important;
+  font-weight: 800 !important;
+  color: var(--color-ink) !important;
+  text-align: start;
+}
+
+#featuredGrid .dish-card .btn,
+#featuredGrid .dish-card__cta,
+#featuredGrid .dish-card button {
+  display: inline-flex !important;
+  margin: 0.6rem 0.2rem 0 !important;
+  width: calc(100% - 0.4rem);
+  justify-content: center;
+  border-radius: 999px !important;
+  background: #c85a32 !important;
+  color: #fffdf9 !important;
+  border: 0 !important;
+  font-weight: 700;
+  font-size: 0.85rem !important;
+  padding: 0.55rem 0.8rem !important;
+}
+
+@media (max-width: 640px) {
+  #featuredGrid { gap: 0.7rem !important; }
+  #featuredGrid .dish-card__name { font-size: 0.9rem !important; }
+  #featuredGrid .dish-card__desc { font-size: 0.72rem !important; }
+}

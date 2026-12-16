@@ -56,7 +56,7 @@
     />
     <link rel="stylesheet" href="../css/tailwind.css" />
     <link rel="stylesheet" href="../css/rolla.css" />
-    <link rel="stylesheet" href="cream-rtl.css?v=theme50" />
+    <link rel="stylesheet" href="cream-rtl.css?v=theme51" />
 </head>
 
   <body class="home-page bg-ink font-sans text-zinc-50 antialiased">
@@ -234,8 +234,45 @@
                 </a>
               </div>
             </div>
-            <div class="hero-split__media reveal">
-              <img src="../assets/images/rolla/hero-chef-pick.jpg" alt="رولز رولا المصنوعة يدويًا" />
+            <div class="hero-slider reveal" id="heroSlider">
+              <div class="hero-slider__track">
+                <figure class="hero-slide is-active" data-slide="0">
+                  <img src="../assets/images/products/2OSE1ypncVoS5vExV6NV.jpg" alt="سويسرول مانجا" loading="eager" />
+                  <figcaption class="hero-slide__caption">
+                    <span class="hero-slide__badge">اختيار الشيف</span>
+                    <h2 class="hero-slide__name">سويسرول مانجا</h2>
+                    <p class="hero-slide__desc">سويسرول مانجا بطبقات طرية، من أنواع السويسرول اللي بنقدّمها.</p>
+                    <span class="hero-slide__price">300 <span>ج.م</span></span>
+                  </figcaption>
+                </figure>
+                <figure class="hero-slide" data-slide="1">
+                  <img src="../assets/images/products/N457gSKql50sz4HglQph.jpg" alt="سويسرول شوكولاتة" loading="lazy" />
+                  <figcaption class="hero-slide__caption">
+                    <span class="hero-slide__badge">اختيار الشيف</span>
+                    <h2 class="hero-slide__name">سويسرول شوكولاتة</h2>
+                    <p class="hero-slide__desc">سويسرول شوكولاتة بطبقة داكنة وخطوط شوكولاتة على الوجه.</p>
+                    <span class="hero-slide__price">280 <span>ج.م</span></span>
+                  </figcaption>
+                </figure>
+                <figure class="hero-slide" data-slide="2">
+                  <img src="../assets/images/products/0eMDVPi6DI6xuxU3YjLa.jpg" alt="سويسرول فراولة" loading="lazy" />
+                  <figcaption class="hero-slide__caption">
+                    <span class="hero-slide__badge">اختيار الشيف</span>
+                    <h2 class="hero-slide__name">سويسرول فراولة</h2>
+                    <p class="hero-slide__desc">سويسرول طري ملفوف بالكريمة البيضاء ومزيّن بقطع الفراولة.</p>
+                    <span class="hero-slide__price">250 <span>ج.م</span></span>
+                  </figcaption>
+                </figure>
+              </div>
+              <div class="hero-slider__controls">
+                <button type="button" class="hero-arrow" data-dir="next" aria-label="التالي">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="hero-arrow" data-dir="prev" aria-label="السابق">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="hero-dots"><button type="button" class="hero-dot is-active" data-dot="0" aria-label="الشريحة 1"></button><button type="button" class="hero-dot" data-dot="1" aria-label="الشريحة 2"></button><button type="button" class="hero-dot" data-dot="2" aria-label="الشريحة 3"></button></div>
+              </div>
             </div>
           </div>
         </div>
@@ -687,9 +724,9 @@
     </div>
 
     <script src="../js/rolla-data.js"></script>
-    <script type="module" src="../js/rolla.js?v=theme50"></script>
+    <script type="module" src="../js/rolla.js?v=theme51"></script>
     <script type="module" src="../js/store/dashboard-link.js"></script>
-    <script type="module" src="../js/ui/pwa.js?v=theme50"></script>
+    <script type="module" src="../js/ui/pwa.js?v=theme51"></script>
     <script type="module" src="../js/ui/public-feedback.js"></script>
     <script type="module" src="../js/ui/chef-work.js"></script>
     <script type="module" src="../js/ui/homepage-catalog.js"></script>
@@ -697,7 +734,7 @@
     <script type="module" src="../js/ui/manager-notes.js"></script>
     <script type="module" src="../js/ui/site-settings.js"></script>
     <script type="module" src="../js/ui/experience.js"></script>
-    <script type="module" src="../js/ui/favourites-ui.js?v=theme50"></script>
-    <script src="cream-hero.js?v=theme50" defer></script>
+    <script type="module" src="../js/ui/favourites-ui.js?v=theme51"></script>
+    <script src="cream-hero.js?v=theme51" defer></script>
 </body>
 </html>

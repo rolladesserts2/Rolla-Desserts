@@ -331,3 +331,25 @@ function translateHeader() {
   const cart = document.querySelector('#cartPill span');
   if (cart && cart.textContent.trim()) cart.textContent = 'Cart';
 }
+
+/* The hero slider: arrows and dots move between the dishes on show. */
+function heroSlider() {
+  const root = document.getElementById('heroSlider');
+  if (!root || root.dataset.ready === '1') return;
+  root.dataset.ready = '1';
+  const slides = [...root.querySelectorAll('.hero-slide')];
+  const dots = [...root.querySelectorAll('.hero-dot')];
+  if (slides.length < 2) return;
+  let at = 0;
+  const show = (next) => {
+    at = (next + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('is-active', i === at));
+    dots.forEach((d, i) => d.classList.toggle('is-active', i === at));
+  };
+  root.querySelectorAll('.hero-arrow').forEach((btn) => {
+    btn.addEventListener('click', () => show(btn.dataset.dir === 'next' ? at + 1 : at - 1));
+  });
+  dots.forEach((dot) => dot.addEventListener('click', () => show(Number(dot.dataset.dot))));
+}
+heroSlider();
+setTimeout(heroSlider, 800);
