@@ -24,7 +24,8 @@ import { photoCountLabel, productGallery, productImageCount, resolveImageSrc } f
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { createProductReviews } from '../ui/product-reviews.js';
 
-const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
+const FALLBACK_IMAGE =
+  (/\/preview\//.test(window.location.pathname) ? '../' : '') + 'assets/images/rolla/og-rolla.webp';
 
 let productReviews = null;
 
