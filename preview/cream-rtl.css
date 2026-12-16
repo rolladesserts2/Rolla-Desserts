@@ -4677,3 +4677,54 @@ body .site-header {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* Custom order: his mockup puts the form beside a side card */
+.custom-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  margin-top: 2rem;
+}
+
+.custom-layout .custom-form {
+  margin-top: 0 !important;
+}
+
+.custom-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.custom-aside__photo {
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.custom-aside__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.custom-aside__note {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.custom-aside .store-card {
+  margin-top: 0 !important;
+}
+
+@media (max-width: 900px) {
+  .custom-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
