@@ -3830,3 +3830,13 @@ body.cart-page .cart-confirm input:checked,
   #availableGrid .dish-name { font-size: 0.88rem !important; }
   #availableGrid .dish-cta { font-size: 0.76rem !important; padding: 0.5rem 0.6rem !important; }
 }
+
+/* the shop name stays in the phone header, as his mockups show */
+@media (max-width: 1023px) {
+  #siteHeader a > span.leading-none {
+    display: block !important;
+  }
+  #siteHeader a > span.leading-none > span:first-child {
+    font-size: 0.95rem !important;
+  }
+}
