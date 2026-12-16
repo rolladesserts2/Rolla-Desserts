@@ -4567,3 +4567,11 @@ html.motion-on .hero-slide.is-active > img {
   -webkit-line-clamp: none !important;
   line-clamp: none !important;
 }
+
+/* the shared sheet leaves a min-height on the description; drop it so one line
+   of text is one line of box */
+#menuBody .dish-desc {
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+}
