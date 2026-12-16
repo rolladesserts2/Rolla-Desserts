@@ -4335,3 +4335,20 @@ html.motion-on .hero-slide.is-active > img {
 .chef-work-grid > .chef-work-empty {
   grid-column: 1 / -1;
 }
+
+/* every piece fills its tile: square tile, square photo, no band underneath */
+.bx-box .box-item {
+  aspect-ratio: 1 / 1;
+  display: block !important;
+}
+
+.bx-box .box-item__img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  object-fit: cover !important;
+  border-radius: 0 !important;
+}
