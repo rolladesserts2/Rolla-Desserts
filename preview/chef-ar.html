@@ -348,15 +348,30 @@
     <script src="../js/rolla-data.js"></script>
     <script type="module" src="../js/ui/public-header.js"></script>
     <script type="module" src="../js/ui/pwa.js?v=theme77"></script>
-    <script type="module">
-      import { initCustomerPhotosPage } from '../js/ui/customer-photos.js';
-      document.addEventListener('DOMContentLoaded', initCustomerPhotosPage);
-    </script>
     <script type="module" src="../js/ui/site-settings.js"></script>
     <script type="module" src="../js/store/dashboard-link.js"></script>
     <script type="module" src="../js/ui/experience.js"></script>
     <script type="module" src="../js/ui/favourites-ui.js?v=theme77"></script>
     <script type="module" src="../js/ui/chef-work.js?v=theme77"></script>
     <script src="cream-hero.js?v=theme77" defer></script>
+    <script type="module">
+      /* the gallery hides its own section while it has nothing to show; on this
+         page that would leave a blank screen, so an empty state takes its place */
+      const grid = document.querySelector('[data-chef-work-grid]');
+      const section = document.querySelector('#chefs-work');
+      let tries = 0;
+      const tick = setInterval(() => {
+        tries += 1;
+        if (grid && grid.querySelector('[data-chef-work-id]')) {
+          clearInterval(tick);
+          return;
+        }
+        if (section) section.hidden = false;
+        if (grid && !grid.querySelector('.chef-work-empty')) {
+          grid.innerHTML = '<p class="chef-work-empty">لسه مفيش أعمال منشورة من الشيف. أول ما يرفع شغله هيظهر هنا.</p>';
+        }
+        if (tries > 20) clearInterval(tick);
+      }, 500);
+    </script>
 </body>
 </html>
