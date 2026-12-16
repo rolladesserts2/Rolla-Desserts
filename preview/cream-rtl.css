@@ -3550,6 +3550,8 @@ body.cart-page .cart-confirm input:checked,
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 1.1rem !important;
   width: 100% !important;
+  max-width: 860px;
+  margin-inline: auto;
 }
 
 #featuredGrid .dish-card {
@@ -3581,6 +3583,7 @@ body.cart-page .cart-confirm input:checked,
   height: 100% !important;
   object-fit: cover !important;
   border-radius: 0 !important;
+  transform: none !important;
 }
 
 #featuredGrid .dish-badge { display: none !important; }
