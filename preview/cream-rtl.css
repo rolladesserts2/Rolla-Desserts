@@ -4477,3 +4477,71 @@ html.motion-on .hero-slide.is-active > img {
   display: inline-flex !important;
   align-items: center;
 }
+
+/* The box promo strip above the menu grid: title, one line of words, caramel pill */
+.box-promo {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.9rem auto 1.4rem;
+  padding: 0.85rem 1.1rem !important;
+  border: 1px solid var(--color-line) !important;
+  border-radius: 16px !important;
+  background: var(--color-surface) !important;
+  text-decoration: none !important;
+  box-shadow: 0 24px 44px -40px rgba(44, 30, 22, 0.7);
+}
+
+.box-promo__body {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.box-promo__title {
+  display: block !important;
+  color: var(--color-ink) !important;
+  font-size: 0.95rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0;
+}
+
+.box-promo__text {
+  display: block !important;
+  color: var(--color-ink-muted) !important;
+  font-size: 0.8rem !important;
+  line-height: 1.6;
+}
+
+.box-promo__cta {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  padding: 0.5rem 1.05rem !important;
+  border-radius: 999px !important;
+  background: var(--color-accent) !important;
+  color: #fff !important;
+  font-size: 0.8rem !important;
+  font-weight: 800 !important;
+  white-space: nowrap;
+}
+
+.box-promo:hover .box-promo__cta {
+  background: var(--color-accent-hover) !important;
+}
+
+@media (max-width: 640px) {
+  .box-promo {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: start;
+  }
+
+  .box-promo__cta {
+    justify-content: center;
+  }
+}
