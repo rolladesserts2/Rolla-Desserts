@@ -10,10 +10,9 @@ import { addToCart } from '../store/cart.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
 import { coverImage, resolveImageSrc } from '../core/product-gallery.js';
 import {
-  addBoxItem,
-  addCandidates,
   buildBox,
   boxCartItems,
+  boxTotal,
   removeBoxItem,
   replaceBoxItem,
   swapAllowance,
@@ -165,7 +164,7 @@ function render() {
   if (countEl) countEl.textContent = `${box.pieces} ${box.pieces === 1 ? text.piece : text.pieces}`;
   if (addPieceBtn) {
     /* the button stays on the page for as long as the budget still buys a piece */
-    const affordable = addCandidates(box, products).length > 0;
+    const affordable = addableProducts().length > 0;
     addPieceBtn.hidden = !affordable;
     addPieceBtn.disabled = !affordable;
   }
@@ -289,6 +288,32 @@ function openPicker(index) {
   panel.querySelector('[data-pick-id], [data-pick-remove]')?.focus();
 }
 
+/* Adding one more piece, kept here rather than in the shared box module so the
+   page carries its own version of the rule: the box never goes over budget. */
+function addableProducts() {
+  const remaining = Math.max(0, Number(box?.remaining) || 0);
+  return products
+    .filter((product) => product && product.visible !== false && Number(product.price) > 0)
+    .filter((product) => Number(product.price) <= remaining)
+    .slice()
+    .sort((a, b) => Number(a.price) - Number(b.price));
+}
+
+function addPieceToBox(productId) {
+  const product = products.find((entry) => String(entry.id) === String(productId));
+  const price = Number(product?.price) || 0;
+  if (!product || !price || !box) return box;
+  const items = box.items.map((item) => ({ ...item }));
+  const budget = Number(box.budget) || 0;
+  if (boxTotal(items, products) + price > budget) return box;
+  const existing = items.find((item) => String(item.id) === String(productId));
+  if (existing) existing.quantity = (Number(existing.quantity) || 1) + 1;
+  else items.push({ id: String(productId), quantity: 1 });
+  const total = boxTotal(items, products);
+  const pieces = items.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+  return { ...box, items, total, remaining: budget - total, pieces, empty: items.length === 0 };
+}
+
 /* "Add a product": the same picker, offering what is left of the budget, and
    it puts one more piece in the box instead of replacing a slot. */
 function openAddPicker() {
@@ -296,7 +321,7 @@ function openAddPicker() {
   pickerMode = 'add';
   pickerIndex = -1;
   const remaining = Math.max(0, Number(box.remaining) || 0);
-  const candidates = addCandidates(box, products);
+  const candidates = addableProducts();
   const panel = pickerElement().querySelector('.box-picker__panel');
   const rows = candidates
     .map((product) => {
