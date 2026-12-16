@@ -4653,3 +4653,16 @@ html.motion-on .hero-slide.is-active > img {
 #menu {
   padding-top: 0.5rem !important;
 }
+
+/* the floating pill leaves a 12px sliver above it; a solid strip there keeps
+   scrolled content from showing through above the header */
+body::before {
+  content: "";
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 12px;
+  background: var(--color-page, #f5efe2);
+  z-index: 49;
+  pointer-events: none;
+}
