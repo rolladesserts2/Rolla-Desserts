@@ -3547,10 +3547,10 @@ body.cart-page .cart-confirm input:checked,
    ========================================================================== */
 #featuredGrid {
   display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 1.1rem !important;
   width: 100% !important;
-  max-width: 860px;
+  max-width: 1040px;
   margin-inline: auto;
 }
 
@@ -3644,8 +3644,12 @@ body.cart-page .cart-confirm input:checked,
   white-space: nowrap;
 }
 
+@media (max-width: 1024px) {
+  #featuredGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 720px; }
+}
+
 @media (max-width: 640px) {
-  #featuredGrid { gap: 0.7rem !important; }
+  #featuredGrid { gap: 0.7rem !important; max-width: none; }
   #featuredGrid .dish-name { font-size: 0.9rem !important; }
   #featuredGrid .dish-desc { font-size: 0.72rem !important; }
 }
