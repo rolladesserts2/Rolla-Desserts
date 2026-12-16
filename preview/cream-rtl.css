@@ -5046,3 +5046,13 @@ main > .store-eyebrow:first-child {
     align-items: start !important;
   }
 }
+
+/* the empty avatar is a cream disc with a caramel person, not a dark circle */
+.store-body .profile-photo__fallback {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-line-strong) !important;
+  color: var(--color-accent) !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
