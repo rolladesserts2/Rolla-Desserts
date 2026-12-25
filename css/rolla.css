@@ -2684,6 +2684,13 @@ body.nav-open {
   display: none !important;
 }
 
+/* Same reason in the navigation: .mobile-nav__list .nav-link sets display, so an
+   entry the scripts hide (Available Now with nothing in stock, Chef's Work with an
+   empty gallery, the owner Dashboard) would otherwise stay on screen. */
+.nav-link[hidden] {
+  display: none !important;
+}
+
 /* The same badge, inline in the product window instead of over a photo. */
 .dish-new--inline {
   position: static;
