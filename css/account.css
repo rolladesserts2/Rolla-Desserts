@@ -1,0 +1,1283 @@
+/* ==========================================================================
+   ROLLA DESSERTS — Store chrome, account and auth pages
+   --------------------------------------------------------------------------
+   Loaded after chrome.css. The account area used to run its own light "rp"
+   theme; the palette below maps that theme onto the site tokens so the account,
+   sign-in and sign-up pages belong to the same identity as the storefront.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Store shell + top bar
+   -------------------------------------------------------------------------- */
+
+.store-body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(70rem 36rem at 12% -12%, rgba(100, 21, 45, 0.32), transparent 62%),
+    radial-gradient(50rem 30rem at 100% 0%, rgba(214, 183, 122, 0.08), transparent 58%),
+    var(--surface-canvas);
+  color: var(--text-primary);
+}
+
+.store-shell {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: 0 var(--gutter) clamp(3rem, 6vw, 5rem);
+}
+
+.store-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: clamp(1.75rem, 4vw, 3rem);
+  padding-block: 0.85rem;
+  border-block-end: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0.96), rgba(9, 9, 11, 0.86));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.store-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.store-brand__mark {
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 2px;
+  border-radius: 12px;
+  background: var(--ivory-100);
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--line-accent), var(--sh-2);
+  transition: transform var(--dur-3) var(--ease-out), box-shadow var(--dur-3) var(--ease-out);
+}
+
+.store-brand:hover .store-brand__mark {
+  transform: rotate(-2deg);
+  box-shadow: 0 0 0 1px var(--accent), var(--glow-champagne);
+}
+
+.store-brand__name {
+  display: block;
+  font-family: var(--font-display-active);
+  font-size: 1.15rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  line-height: 1;
+}
+
+.store-brand__sub {
+  display: block;
+  margin-block-start: 0.3rem;
+  color: var(--accent);
+  font-size: 0.46rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-caps);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.store-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  flex-wrap: wrap;
+}
+
+.store-nav a,
+.store-nav button {
+  position: relative;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-family: var(--font-ui-active);
+  font-size: 0.72rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+html[dir="ltr"] .store-nav a,
+html[dir="ltr"] .store-nav button {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+[dir="rtl"] .store-nav a,
+[dir="rtl"] .store-nav button {
+  letter-spacing: 0;
+  font-size: 0.8rem;
+}
+
+.store-nav a::after,
+.store-nav button::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.35rem;
+  inset-block-end: -0.15rem;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  transform: scaleX(0);
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.store-nav a:hover,
+.store-nav button:hover {
+  color: var(--text-primary);
+  background: none;
+}
+
+.store-nav a:hover::after,
+.store-nav button:hover::after,
+.store-nav .is-active::after {
+  transform: scaleX(1);
+}
+
+.store-nav .is-active {
+  color: var(--text-primary);
+  background: none;
+  border-color: transparent;
+}
+
+.store-nav-toggle {
+  display: none;
+}
+
+@media (max-width: 48em) {
+  .store-topbar {
+    flex-wrap: nowrap;
+  }
+
+  .store-nav-toggle {
+    display: grid;
+    order: 3;
+  }
+
+  .store-topbar:has(.store-nav-toggle) .store-nav {
+    order: 4;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    padding-block-start: 0.5rem;
+    border-block-start: 1px solid var(--line);
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height var(--dur-3) var(--ease-cinema), opacity var(--dur-2) var(--ease-out);
+  }
+
+  .store-topbar:has(.store-nav-toggle) .store-nav.is-open {
+    max-height: 14rem;
+    opacity: 1;
+    padding-block-end: 0.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Account page — dark "rp" mapping
+   -------------------------------------------------------------------------- */
+
+body.account-page {
+  --rp-bg: transparent;
+  --rp-surface: var(--ink-850);
+  --rp-line: var(--line);
+  --rp-line-strong: var(--line-strong);
+  --rp-navy: var(--ivory-100);
+  --rp-navy-soft: var(--ivory-300);
+  --rp-primary: var(--burgundy-600);
+  --rp-primary-dark: var(--burgundy-700);
+  --rp-primary-soft: rgba(100, 21, 45, 0.28);
+  --rp-success: var(--green-500);
+  --rp-success-soft: rgba(95, 158, 122, 0.14);
+  --rp-muted: var(--ivory-400);
+  --rp-shadow: var(--sh-2);
+  --rp-radius: var(--r-md);
+}
+
+body.account-page .store-shell {
+  padding-block-end: clamp(3rem, 6vw, 5rem);
+}
+
+/* Page head */
+body.account-page .account-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-block-end: clamp(1.25rem, 3vw, 2rem);
+  padding-block-end: clamp(1.25rem, 3vw, 1.75rem);
+  border-block-end: 1px solid var(--line);
+}
+
+body.account-page .account-head .store-title {
+  margin-block-start: 0.85rem;
+}
+
+body.account-page .store-title {
+  font-family: var(--font-display-active);
+  font-size: clamp(1.85rem, 1.4rem + 1.9vw, 2.6rem);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+  color: var(--text-primary);
+}
+
+body.account-page .store-sub {
+  max-width: 40rem;
+  margin-block-start: 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: var(--lh-relaxed);
+}
+
+/* Signed-out card reads as an invitation, not a form */
+body.account-page #signedOut {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(100, 21, 45, 0.55), transparent 62%),
+    linear-gradient(160deg, rgba(25, 25, 32, 0.95), rgba(12, 12, 16, 0.98));
+  border-color: var(--line-accent);
+}
+
+body.account-page #signedOut .store-card__title {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
+}
+
+body.account-page #signedOut .store-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block-start: 0.25rem;
+}
+
+/* Grid */
+body.account-page .account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.4rem);
+  align-items: start;
+}
+
+@media (min-width: 64em) {
+  body.account-page .account-grid {
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  }
+
+  body.account-page .account-col--side {
+    position: sticky;
+    top: calc(var(--header-h) * 0.5 + 1.5rem);
+  }
+}
+
+body.account-page .account-col {
+  display: grid;
+  gap: clamp(0.9rem, 2vw, 1.25rem);
+  align-content: start;
+}
+
+/* Cards */
+body.account-page .store-card,
+body.account-page #signedOut {
+  position: relative;
+  padding: clamp(1.15rem, 2.2vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: linear-gradient(160deg, rgba(25, 25, 32, 0.86), rgba(12, 12, 16, 0.94));
+  box-shadow: var(--sh-inset), var(--sh-2);
+  color: var(--text-secondary);
+  overflow: hidden;
+}
+
+body.account-page .store-card--accent {
+  border-color: var(--line-accent);
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(100, 21, 45, 0.42), transparent 58%),
+    linear-gradient(160deg, rgba(25, 25, 32, 0.92), rgba(12, 12, 16, 0.96));
+}
+
+body.account-page .store-card--accent::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.7;
+}
+
+body.account-page .store-card--danger {
+  border-color: var(--line-brand);
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(78, 16, 36, 0.55), transparent 60%),
+    linear-gradient(160deg, rgba(24, 16, 20, 0.95), rgba(12, 12, 16, 0.96));
+}
+
+body.account-page .store-card__title {
+  margin: 0;
+  font-family: var(--font-display-active);
+  font-size: 1.18rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+  color: var(--text-primary);
+}
+
+body.account-page .store-card__sub {
+  margin-block-start: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.83rem;
+  line-height: var(--lh-relaxed);
+}
+
+body.account-page .store-card > * + * {
+  margin-block-start: 0.9rem;
+}
+
+/* Profile */
+body.account-page .profile-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  margin-block: 1.1rem 0.5rem;
+}
+
+body.account-page .profile-photo__img,
+body.account-page .profile-photo__fallback {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+}
+
+body.account-page .profile-photo__img {
+  object-fit: cover;
+  padding: 3px;
+  background: linear-gradient(150deg, var(--champagne-300), var(--burgundy-600));
+  box-shadow: 0 0 0 1px var(--line-accent), var(--sh-2);
+}
+
+body.account-page .profile-photo__fallback {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, rgba(100, 21, 45, 0.85), rgba(25, 25, 32, 0.9));
+  border: 1px solid var(--line-accent);
+  font-size: 1.9rem;
+}
+
+body.account-page .profile-photo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+body.account-page .profile-photo__remove {
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+body.account-page .profile-photo__remove:hover {
+  color: var(--state-error);
+}
+
+/* Notifications switch */
+body.account-page .profile-switch {
+  margin-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 0.9rem;
+}
+
+body.account-page .profile-switch__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+}
+
+body.account-page .profile-switch__title {
+  display: block;
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: var(--fw-semibold);
+}
+
+body.account-page .profile-switch__sub {
+  display: block;
+  margin-block-start: 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+body.account-page .profile-switch input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 2.5rem;
+  height: 1.4rem;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: rgba(9, 9, 11, 0.7);
+  cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+  position: relative;
+}
+
+body.account-page .profile-switch input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-start: 0.15rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--ivory-300);
+  transition: transform var(--dur-3) var(--ease-spring), background-color var(--dur-2) var(--ease-out);
+}
+
+body.account-page .profile-switch input[type="checkbox"]:checked {
+  background: var(--burgundy-600);
+  border-color: var(--line-accent);
+}
+
+body.account-page .profile-switch input[type="checkbox"]:checked::after {
+  transform: translateX(1.05rem);
+  background: var(--champagne-300);
+}
+
+[dir="rtl"] body.account-page .profile-switch input[type="checkbox"]:checked::after {
+  transform: translateX(-1.05rem);
+}
+
+/* Points */
+body.account-page .points-balance {
+  margin-block-start: 0.85rem;
+  font-family: var(--font-display-active);
+  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3rem);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  background: linear-gradient(100deg, var(--champagne-300), var(--champagne-500) 60%, var(--ivory-200));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Empty states */
+body.account-page .owner-empty {
+  padding: 1.15rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  background: rgba(9, 9, 11, 0.35);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+body.account-page .owner-empty .btn {
+  margin-block-start: 0.9rem;
+}
+
+/* Favourites */
+body.account-page .fav-list,
+body.account-page .order-list,
+body.account-page .addr-list {
+  display: grid;
+  gap: 0.6rem;
+  margin-block-start: 0.9rem;
+}
+
+body.account-page .fav-card {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: rgba(9, 9, 11, 0.45);
+}
+
+body.account-page .fav-card__img {
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+}
+
+body.account-page .fav-card__name {
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: var(--fw-semibold);
+}
+
+body.account-page .fav-card__price {
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
+body.account-page .fav-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+body.account-page .fav-card__remove {
+  border: 0;
+  background: none;
+  color: var(--text-faint);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.account-page .fav-card__remove:hover {
+  color: var(--state-error);
+}
+
+/* Orders */
+body.account-page .order-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: rgba(9, 9, 11, 0.45);
+}
+
+body.account-page .order-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+}
+
+body.account-page .order-card__ref {
+  color: var(--text-primary);
+  font-family: var(--font-ui-active);
+  font-size: 0.78rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+}
+
+body.account-page .order-card__date {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+
+body.account-page .order-card__items {
+  margin-block-start: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+body.account-page .order-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-block-start: 0.7rem;
+  padding-block-start: 0.6rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+
+body.account-page .order-card__total {
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: var(--fw-semibold);
+}
+
+/* Addresses */
+body.account-page .addr-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: rgba(9, 9, 11, 0.45);
+}
+
+body.account-page .addr-row__line {
+  color: var(--text-primary);
+  font-size: 0.84rem;
+}
+
+body.account-page .addr-row__landmark {
+  margin-block-start: 0.15rem;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+body.account-page .addr-row__remove {
+  border: 0;
+  background: none;
+  color: var(--text-faint);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.account-page .addr-row__remove:hover {
+  color: var(--state-error);
+}
+
+body.account-page .addr-form {
+  display: grid;
+  gap: 0.7rem;
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+
+body.account-page .addr-form .btn {
+  justify-self: start;
+}
+
+body.account-page .addr-delete {
+  margin-block-start: 0.9rem;
+  padding: 1rem;
+  border: 1px solid var(--line-brand);
+  border-radius: var(--r-md);
+  background: rgba(78, 16, 36, 0.22);
+}
+
+/* Forms and feedback */
+body.account-page .store-form {
+  display: grid;
+  gap: 0.8rem;
+}
+
+body.account-page .store-hint {
+  color: var(--text-faint);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+body.account-page .store-error {
+  color: var(--state-error);
+  font-size: 0.78rem;
+}
+
+body.account-page .store-success {
+  color: var(--state-success);
+  font-size: 0.78rem;
+}
+
+body.account-page .store-loading {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+body.account-page .store-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block-start: 0.85rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+body.account-page .store-link-row a {
+  color: var(--accent);
+  text-decoration: none;
+  border-block-end: 1px solid transparent;
+  transition: border-color var(--dur-2) var(--ease-out);
+}
+
+body.account-page .store-link-row a:hover {
+  border-block-end-color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   3. Auth pages (sign in, sign up, password recovery)
+   -------------------------------------------------------------------------- */
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+@media (min-width: 64em) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  }
+}
+
+.auth-aside {
+  position: relative;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(2rem, 4vw, 3.5rem);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(147, 38, 74, 0.5), transparent 58%),
+    radial-gradient(90% 80% at 100% 100%, rgba(100, 21, 45, 0.55), transparent 60%),
+    linear-gradient(170deg, var(--ink-900), var(--ink-950));
+  border-inline-end: 1px solid var(--line);
+}
+
+@media (min-width: 64em) {
+  .auth-aside {
+    display: flex;
+  }
+}
+
+.auth-aside::after {
+  content: "Rolla";
+  position: absolute;
+  inset-block-end: -0.16em;
+  inset-inline-start: -0.04em;
+  font-family: var(--font-display-active);
+  font-size: clamp(9rem, 16vw, 15rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(214, 183, 122, 0.16);
+  pointer-events: none;
+  user-select: none;
+}
+
+.auth-aside__brand {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.auth-aside__brand img {
+  width: 2.8rem;
+  height: 2.8rem;
+  padding: 2px;
+  border-radius: 14px;
+  background: var(--ivory-100);
+  box-shadow: 0 0 0 1px var(--line-accent), var(--sh-2);
+}
+
+.auth-aside__brand span span:first-child {
+  display: block;
+  font-family: var(--font-display-active);
+  font-size: 1.35rem;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+}
+
+.auth-aside__brand span span:last-child {
+  display: block;
+  margin-block-start: 0.3rem;
+  color: var(--accent);
+  font-size: 0.46rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+}
+
+.auth-aside__note {
+  position: relative;
+  z-index: 1;
+  max-width: 22rem;
+  color: var(--text-secondary);
+  font-family: var(--font-display-active);
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+[dir="rtl"] .auth-aside__note {
+  font-style: normal;
+}
+
+.auth-aside__meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text-faint);
+  font-size: 0.6rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-widest);
+  text-transform: uppercase;
+}
+
+[dir="rtl"] .auth-aside__meta {
+  letter-spacing: 0;
+  font-size: 0.74rem;
+}
+
+.auth-aside__meta::before {
+  content: "";
+  inline-size: 1.75rem;
+  block-size: 1px;
+  background: var(--line-accent);
+}
+
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.auth-main .store-topbar {
+  position: relative;
+  padding-inline: var(--gutter);
+  margin-block-end: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.auth-main__inner {
+  width: 100%;
+  max-width: 27rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 3.5rem) var(--gutter) clamp(2.5rem, 6vw, 4rem);
+}
+
+.auth-page .store-title {
+  margin-block-start: 0.9rem;
+  font-family: var(--font-display-active);
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.7rem);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+  color: var(--text-primary);
+}
+
+.auth-page .store-sub {
+  margin-block-start: 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: var(--lh-relaxed);
+}
+
+.auth-page .store-card {
+  position: relative;
+  padding: clamp(1.25rem, 3vw, 1.7rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(100, 21, 45, 0.34), transparent 58%),
+    linear-gradient(160deg, rgba(25, 25, 32, 0.92), rgba(12, 12, 16, 0.96));
+  box-shadow: var(--sh-inset), var(--sh-3);
+  color: var(--text-secondary);
+}
+
+.auth-page .store-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.7;
+}
+
+.auth-page .store-card > .store-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.auth-page .store-card > * + * {
+  margin-block-start: 0.9rem;
+}
+
+.auth-page .field > span {
+  color: var(--text-muted);
+}
+
+.auth-page .store-hint {
+  color: var(--text-faint);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.auth-page .store-error {
+  color: var(--state-error);
+  font-size: 0.78rem;
+}
+
+.auth-page .store-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block-start: 0.85rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.auth-page .store-link-row a {
+  color: var(--accent);
+  text-decoration: none;
+  border-block-end: 1px solid transparent;
+  transition: border-color var(--dur-2) var(--ease-out);
+}
+
+.auth-page .store-link-row a:hover {
+  border-block-end-color: var(--accent);
+}
+
+.auth-page .store-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.auth-page .text-sm {
+  font-size: 0.85rem;
+  line-height: var(--lh-relaxed);
+  color: var(--text-secondary);
+}
+
+/* The recovery page carries a paragraph, not a form */
+.auth-page .store-card p[data-i18n="forgot.body"] {
+  margin-block-start: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-brand:hover .store-brand__mark {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Account page top bar — the old light bar, re-skinned to match the header
+   -------------------------------------------------------------------------- */
+
+body.account-page .store-topbar {
+  z-index: var(--z-header);
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0.97), rgba(9, 9, 11, 0.88));
+  border-block-end: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+body.account-page .store-brand,
+body.account-page .store-brand__name {
+  color: var(--text-primary);
+  font-family: var(--font-display-active);
+}
+
+body.account-page .store-brand__mark {
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 2px;
+  border-radius: 12px;
+  background: var(--ivory-100);
+  box-shadow: 0 0 0 1px var(--line-accent), var(--sh-2);
+}
+
+body.account-page .store-brand__sub {
+  color: var(--accent);
+  letter-spacing: var(--ls-caps);
+}
+
+[dir="rtl"] body.account-page .store-brand__sub {
+  letter-spacing: var(--ls-caps);
+}
+
+body.account-page .store-nav a,
+body.account-page .store-nav button {
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+body.account-page .store-nav a:hover,
+body.account-page .store-nav button:hover {
+  color: var(--text-primary);
+  background: none;
+}
+
+body.account-page .store-nav .is-active {
+  color: var(--text-primary);
+  background: none;
+  border-color: transparent;
+}
+
+body.account-page .store-nav-toggle {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+body.account-page .cart-pill {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+body.account-page .cart-pill:hover {
+  border-color: var(--line-accent);
+  color: var(--text-primary);
+}
+
+body.account-page .store-cart-badge {
+  background: var(--burgundy-700);
+  color: var(--ivory-100);
+}
+
+/* Buttons on the account page: the light theme set white ghosts and a flat
+   orange primary; both are replaced with the shared button system. */
+body.account-page .btn {
+  border-radius: var(--r-pill);
+  font-family: var(--font-ui-active);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-wide);
+}
+
+[dir="rtl"] body.account-page .btn {
+  letter-spacing: 0;
+}
+
+body.account-page .btn-primary {
+  color: var(--ivory-100);
+  background: linear-gradient(150deg, var(--burgundy-600) 0%, var(--burgundy-700) 48%, var(--burgundy-900) 100%);
+  border-color: rgba(214, 183, 122, 0.34);
+  box-shadow: var(--sh-inset), var(--glow-brand);
+}
+
+body.account-page .btn-primary:hover {
+  background: linear-gradient(150deg, var(--burgundy-500) 0%, var(--burgundy-600) 48%, var(--burgundy-800) 100%);
+  border-color: rgba(214, 183, 122, 0.55);
+  box-shadow: var(--sh-inset), 0 26px 60px -30px rgba(147, 38, 74, 0.85);
+}
+
+body.account-page .btn-ghost {
+  color: var(--ivory-200);
+  background: rgba(244, 239, 231, 0.02);
+  border-color: var(--line-strong);
+}
+
+body.account-page .btn-ghost:hover {
+  color: var(--ivory-100);
+  background: rgba(244, 239, 231, 0.06);
+  border-color: var(--line-accent);
+}
+
+body.account-page .mini-btn {
+  background: rgba(9, 9, 11, 0.5);
+  border-color: var(--line-strong);
+  color: var(--ivory-200);
+}
+
+body.account-page .mini-btn:hover {
+  color: var(--ivory-100);
+  border-color: var(--line-accent);
+}
+
+/* The signed-out invitation fills the column like a section, not a card */
+body.account-page #signedOut {
+  width: 100%;
+  max-width: none;
+}
+
+@media (min-width: 48em) {
+  body.account-page #signedOut {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 2rem;
+  }
+
+  body.account-page #signedOut .store-card__title,
+  body.account-page #signedOut .store-card__sub {
+    grid-column: 1;
+  }
+
+  body.account-page #signedOut .store-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-block-start: 0;
+    justify-content: flex-end;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. One header everywhere — account and auth pages now carry the public
+   header markup, so they only need room beneath it.
+   -------------------------------------------------------------------------- */
+
+body.account-page .store-shell {
+  padding-block-start: calc(var(--header-h-sm) + 1rem);
+}
+
+@media (min-width: 64em) {
+  body.account-page .store-shell {
+    padding-block-start: calc(var(--header-h) + 1.5rem);
+  }
+}
+
+.auth-page .auth-aside {
+  padding-block-start: calc(var(--header-h-sm) + 2rem);
+}
+
+.auth-page .auth-main__inner {
+  padding-block-start: calc(var(--header-h-sm) + 1.75rem);
+}
+
+@media (min-width: 64em) {
+  .auth-page .auth-aside {
+    padding-block-start: calc(var(--header-h) + 2rem);
+  }
+
+  .auth-page .auth-main__inner {
+    padding-block-start: calc(var(--header-h) + 2.25rem);
+  }
+}
+
+/* Quick links inside the account side column */
+body.account-page .account-quicknav__list {
+  display: grid;
+  gap: 0.15rem;
+  margin-block-start: 0.7rem;
+  padding: 0;
+  list-style: none;
+}
+
+body.account-page .account-quicknav__list a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.55rem;
+  border-radius: var(--r-sm);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  text-decoration: none;
+  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+
+body.account-page .account-quicknav__list a:hover {
+  color: var(--text-primary);
+  background: rgba(244, 239, 231, 0.05);
+}
+
+body.account-page .account-quicknav__list svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+/* Two columns, explicitly, so the side stack and the main stack never collapse
+   into one column once both states are present. */
+@media (min-width: 64em) {
+  body.account-page .account-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1rem, 2vw, 1.4rem);
+  }
+}
+
+/* Signed out there is no account data to link to, so the side stack (quick
+   links, points) is not shown: the page is one column of real content
+   (favourites on this device, then the sign-in panel). */
+body.account-page .account-grid:has(#signedIn[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.account-page .account-grid:has(#signedIn[hidden]) .account-col--side {
+  display: none;
+}
+
+/* Fields on the dark account ground: ivory text on ink, champagne hairline.
+   The legacy store sheet leaves inputs white, which cuts holes in the page. */
+body.account-page .field input,
+body.account-page .field select,
+body.account-page .field textarea,
+body.account-page input[type="text"],
+body.account-page input[type="password"],
+body.account-page input[type="tel"],
+body.account-page input[type="email"],
+body.account-page input[type="number"],
+body.account-page select,
+body.account-page textarea {
+  background-color: color-mix(in srgb, #ffffff 4%, transparent);
+  border: 1px solid var(--line, rgba(214, 183, 122, 0.28));
+  color: var(--ink-text, #f4efe7);
+  border-radius: var(--radius-md, 12px);
+}
+body.account-page .field input:focus,
+body.account-page .field select:focus,
+body.account-page .field textarea:focus {
+  border-color: var(--champagne, #d6b77a);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #d6b77a 18%, transparent);
+}
+body.account-page input::placeholder,
+body.account-page textarea::placeholder {
+  color: color-mix(in srgb, #f4efe7 45%, transparent);
+}
+body.account-page .input,
+body.account-page .field .input {
+  background-color: color-mix(in srgb, #ffffff 4%, transparent);
+  border: 1px solid var(--line, rgba(214, 183, 122, 0.28));
+  color: var(--ink-text, #f4efe7);
+}
+body.account-page .btn-ghost,
+body.account-page label.btn-ghost {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, #d6b77a 34%, transparent);
+  color: #f4efe7;
+}
+body.account-page .btn-ghost:hover,
+body.account-page label.btn-ghost:hover {
+  border-color: #d6b77a;
+  color: #fff;
+}
+/* The legacy sheets set input backgrounds with their own weight; keep the
+   dark field surface authoritative on the account and auth pages. */
+body.account-page input.input,
+body.account-page .field input,
+body.account-page .field select,
+body.account-page .field textarea,
+body.account-page .input {
+  background-color: color-mix(in srgb, #ffffff 4%, transparent) !important;
+  color: #f4efe7 !important;
+  border-color: color-mix(in srgb, #d6b77a 30%, transparent) !important;
+}
+body.account-page #signOutBtn {
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, #d6b77a 38%, transparent) !important;
+  color: #f4efe7 !important;
+}
+body.account-page #signOutBtn:hover {
+  border-color: #d6b77a !important;
+  background: color-mix(in srgb, #d6b77a 12%, transparent) !important;
+}
+

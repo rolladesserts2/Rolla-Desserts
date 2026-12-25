@@ -739,6 +739,11 @@ deleteStart?.addEventListener('click', () => {
 deleteCancelBtn?.addEventListener('click', () => {
   if (deleteConfirmBox) deleteConfirmBox.hidden = true;
   if (deleteStart) deleteStart.hidden = false;
+  // Back to the start: the password step closes and the first button is usable again.
+  if (deleteReauthBox) deleteReauthBox.hidden = true;
+  if (deletePasswordInput) deletePasswordInput.value = '';
+  if (deletePasswordConfirm) deletePasswordConfirm.disabled = false;
+  if (deleteConfirmBtn) deleteConfirmBtn.disabled = false;
 });
 
 const deleteReauthBox = document.getElementById('deleteReauth');
@@ -761,8 +766,29 @@ function needsFreshLogin(error) {
 async function finishDeletion({ password = '' } = {}) {
   if (deleteMsg) deleteMsg.hidden = true;
   if (deletePartial) deletePartial.hidden = true;
+
+  // The password comes first and nothing is touched without it: a deletion that
+  // only asks afterwards has already removed the profile by the time it finds out
+  // the person at the keyboard cannot prove they own the account.
+  if (!password) {
+    if (deleteReauthBox) deleteReauthBox.hidden = false;
+    // The first confirm has done its job once the password step opens.
+    if (deleteConfirmBtn) deleteConfirmBtn.disabled = true;
+    deletePasswordInput?.focus();
+    return;
+  }
+
   deleteConfirmBtn.disabled = true;
   if (deletePasswordConfirm) deletePasswordConfirm.disabled = true;
+
+  try {
+    await reauthenticateWithPassword(password);
+  } catch {
+    showDeleteMessage(deletePartial, 'account.deleteWrongPassword');
+    deleteConfirmBtn.disabled = false;
+    if (deletePasswordConfirm) deletePasswordConfirm.disabled = false;
+    return;
+  }
 
   // The profile first: once the sign-in account is gone this browser can no longer write.
   try {
@@ -775,17 +801,10 @@ async function finishDeletion({ password = '' } = {}) {
   }
 
   try {
-    if (password) await reauthenticateWithPassword(password);
-    else await deleteAuthUser();
+    await deleteAuthUser();
   } catch (error) {
-    if (needsFreshLogin(error) && !password) {
-      if (deleteReauthBox) deleteReauthBox.hidden = false;
-      deletePasswordInput?.focus();
-      deleteConfirmBtn.disabled = false;
-      return;
-    }
     // The data is gone; the sign-in record is not. Say so, do not pretend.
-    showDeleteMessage(deletePartial, password ? 'account.deleteWrongPassword' : 'account.deleteProfileOnly');
+    showDeleteMessage(deletePartial, 'account.deleteProfileOnly');
     deleteConfirmBtn.disabled = false;
     if (deletePasswordConfirm) deletePasswordConfirm.disabled = false;
     return;

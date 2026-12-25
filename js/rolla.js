@@ -18,7 +18,7 @@ import { starsMarkup } from './core/rating.js';
   var lang = (root.getAttribute("lang") || "en").toLowerCase().indexOf("ar") === 0 ? "ar" : "en";
   var ui = data.ui[lang];
   var currency = lang === "ar" ? "ج.م" : "EGP";
-  var FALLBACK = "assets/images/rolla/og-rolla.webp";
+  var FALLBACK = "assets/brand/rolla-icon-512.jpeg";
   var activeOffers = [];
 
   var $ = function (sel, scope) { return (scope || document).querySelector(sel); };

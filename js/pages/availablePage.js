@@ -20,9 +20,10 @@ import { setCartCatalog, setCartOffers, addToCart as addCartItem } from '../stor
 import { bestProductOffer, offerDiscount } from '../core/offers.js';
 import { formatAvailableNowBadge } from '../core/available-products.js';
 import { initI18n, t, getLang } from '../store/i18n.js';
-import { photoCountLabel, productGallery, productImageCount, resolveImageSrc } from '../core/product-gallery.js';
+import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { createProductReviews } from '../ui/product-reviews.js';
+import { renderMenuCards, revealCards, initSurfaceChrome } from '../ui/menu-cards.js';
 
 const FALLBACK_IMAGE =
   (/\/preview\//.test(window.location.pathname) ? '../' : '') + 'assets/images/rolla/og-rolla.webp';
@@ -105,8 +106,20 @@ function renderProductGrid() {
     return;
   }
 
-  grid.innerHTML = filtered.map((dish, i) => dishCard(dish, i)).join('');
-  $$('img', grid).forEach(guardImage);
+  renderMenuCards(filtered, grid, {
+    lang: state.lang,
+    currency: state.lang === 'ar' ? 'ج.م' : 'EGP',
+    categories: state.categories.length ? state.categories : getCategories(),
+    offers: state.offers,
+    ui: state.ui,
+    ctaLabel: state.ui.addToCart || (state.lang === 'ar' ? 'أضف للسلة' : 'Add to cart'),
+    availableBadge: (dish) =>
+      formatAvailableNowBadge(
+        state.ui.availableBadge || t('common.availableNow', state.lang),
+        dish.availableQuantity,
+        state.lang,
+      ),
+  });
 
   $$('.dish-card', grid).forEach((card) => {
     card.addEventListener('click', function () {
@@ -124,69 +137,7 @@ function renderProductGrid() {
     });
   });
 
-  observeReveals();
-}
-
-function dishCard(dish, index) {
-  const category = getCategory(dish.category);
-  const availableBadge = formatAvailableNowBadge(
-    state.ui.availableBadge || t('common.availableNow', state.lang),
-    dish.availableQuantity,
-    state.lang,
-  );
-  const offer = bestProductOffer(dish, state.offers);
-  const discountedPrice = offer
-    ? Math.max(0, Number(dish.price) - offerDiscount(dish.price, offer))
-    : Number(dish.price);
-  const currency = state.lang === 'ar' ? 'ج.م' : 'EGP';
-  const price = offer
-    ? '<span class="dish-price dish-price--offer"><del>' + esc(money(dish.price, currency)) +
-      '</del><strong>' + esc(money(discountedPrice, currency)) + '</strong></span>'
-    : '<span class="dish-price">' + esc(money(dish.price, currency)) + '</span>';
-  const offerName = offer?.title?.[state.lang] || offer?.title?.en || '';
-  const photoCount = productImageCount(dish);
-  const photoMeta = photoCount ? photoCountLabel(photoCount, state.lang) : '';
-  return (
-    '<button type="button" class="dish-card reveal" style="--d:' + (index % 3) * 70 + 'ms" ' +
-      'data-dish-id="' + esc(dish.id) + '" aria-label="' + esc(dish.name[state.lang] + ' — ' + availableBadge) + '">' +
-      '<span class="dish-media">' +
-        '<img src="' + esc(resolveImageSrc(dish.img)) + '" alt="' + esc(dish.name[state.lang]) + '" loading="lazy" width="400" height="300" decoding="async" />' +
-        '<span class="dish-badge" aria-hidden="true">' + esc(category ? category.emoji : '🍰') + '</span>' +
-        '<span class="available-badge">' + esc(availableBadge) + '</span>' +
-      '</span>' +
-      '<span class="dish-body">' +
-        '<span class="dish-name">' + esc(dish.name[state.lang]) + '</span>' +
-        price +
-        (offerName ? '<span class="dish-offer-label">' + esc(offerName) + '</span>' : '') +
-        '<span class="dish-desc">' + esc(dish.desc[state.lang]) + '</span>' +
-        '<span class="dish-foot">' +
-          (photoMeta ? '<span class="dish-meta">' + esc(photoMeta) + '</span>' : '<span class="dish-meta"></span>') +
-          '<span class="dish-cta">' + esc(state.ui.addToCart || (state.lang === 'ar' ? 'أضف للسلة' : 'Add to cart')) + '</span>' +
-        '</span>' +
-      '</span>' +
-    '</button>'
-  );
-}
-
-function observeReveals() {
-  if (!('IntersectionObserver' in window)) {
-    $$('.reveal').forEach((el) => el.classList.add('is-visible'));
-    return;
-  }
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-  );
-  $$('.reveal').forEach((item) => {
-    if (!item.classList.contains('is-visible')) observer.observe(item);
-  });
+  revealCards(grid);
 }
 
 function openDish(id) {
@@ -216,9 +167,7 @@ function openDish(id) {
   const currency = state.lang === 'ar' ? 'ج.م' : 'EGP';
 
   if (modalCat) {
-    modalCat.innerHTML =
-      '<span aria-hidden="true">' + esc(category ? category.emoji : '🍰') + '</span> ' +
-      esc(category ? category.name[state.lang] : '');
+    modalCat.textContent = category ? category.name[state.lang] : '';
   }
   if (modalTitle) modalTitle.textContent = dish.name[state.lang];
   if (modalWhatsapp) modalWhatsapp.href = productWhatsAppLink(dish.name[state.lang], state.lang);
@@ -419,6 +368,7 @@ export function initAvailablePage() {
   initSearch();
   initSort();
   renderProductGrid();
+  initSurfaceChrome(document.getElementById('availableGrid'));
 
   const modal = $('#dishModal');
   if (modal) {

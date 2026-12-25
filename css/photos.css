@@ -1,0 +1,1098 @@
+/* ==========================================================================
+   ROLLA DESSERTS — Customer Photos
+   --------------------------------------------------------------------------
+   The wall: one large photograph, then the grid, then the upload panel.
+   Built only on css/tokens.css + css/chrome.css. Loaded last, after the
+   legacy stylesheets, so nothing here fights the old rose theme.
+
+   Everything is namespaced .cp-* so it can never leak into another page.
+   ========================================================================== */
+
+.cp {
+  display: block;
+  background: var(--surface-canvas);
+}
+
+.cp-shell {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.cp [hidden] {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. Hero — the title carries the page, not a box around it
+   -------------------------------------------------------------------------- */
+
+.cp-hero {
+  position: relative;
+  padding-block: calc(var(--header-h-sm) + 1.6rem) clamp(2rem, 5vw, 3.25rem);
+  border-block-end: 1px solid var(--line-soft);
+  overflow: hidden;
+}
+
+.cp-hero::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -55%;
+  inset-inline-end: -18%;
+  inline-size: 34rem;
+  block-size: 34rem;
+  background: radial-gradient(circle, rgba(214, 183, 122, 0.08), transparent 64%);
+  pointer-events: none;
+}
+
+@media (min-width: 64em) {
+  .cp-hero {
+    padding-block: calc(var(--header-h) + 3.25rem) clamp(2.75rem, 4vw, 4rem);
+  }
+
+  .cp-hero::before {
+    inline-size: 46rem;
+    block-size: 46rem;
+  }
+}
+
+.cp-hero__title {
+  position: relative;
+  margin-block-start: 0.85rem;
+  margin-block-end: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display-active);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tighter);
+  line-height: var(--lh-tight);
+}
+
+.cp-hero__row {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  margin-block-start: clamp(0.9rem, 2.4vw, 1.6rem);
+  align-items: end;
+}
+
+@media (min-width: 64em) {
+  .cp-hero__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3rem;
+  }
+}
+
+.cp-hero__lede {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-base);
+  line-height: var(--lh-relaxed);
+}
+
+.cp-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.4rem;
+}
+
+.cp-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text-faint);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[dir="rtl"] .cp-count {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+}
+
+.cp-count::before {
+  content: "";
+  inline-size: 0.38rem;
+  block-size: 0.38rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(214, 183, 122, 0.12);
+  flex: none;
+}
+
+/* --------------------------------------------------------------------------
+   2. The wall — section head
+   -------------------------------------------------------------------------- */
+
+.cp-wall {
+  padding-block: clamp(1.75rem, 4vw, 2.75rem) 0;
+}
+
+.cp-wall__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block-end: 0.85rem;
+  border-block-end: 1px solid var(--line);
+  margin-block-end: clamp(1.1rem, 2.6vw, 1.9rem);
+}
+
+.cp-wall__label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display-active);
+  font-size: var(--fs-lg);
+  font-style: italic;
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-tight);
+}
+
+[dir="rtl"] .cp-wall__label {
+  font-style: normal;
+}
+
+.cp-wall__num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-style: normal;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.cp-wall__meta {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[dir="rtl"] .cp-wall__meta {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. The wall — grid of photographs
+   -------------------------------------------------------------------------- */
+
+.cp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.85rem, 2.4vw, 1.6rem);
+  align-items: start;
+}
+
+@media (min-width: 48em) {
+  .cp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.cp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.cp-card__media {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--ink-850);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.cp-card__media img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-5) var(--ease-cinema);
+}
+
+.cp-card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow var(--dur-3) var(--ease-out);
+  pointer-events: none;
+}
+
+.cp-card__media:hover img,
+.cp-card__media:focus-visible img {
+  transform: scale(1.045);
+}
+
+.cp-card__media:hover::after,
+.cp-card__media:focus-visible::after {
+  box-shadow: inset 0 0 0 1px rgba(214, 183, 122, 0.45);
+}
+
+.cp-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.cp-card__rule {
+  inline-size: 1.35rem;
+  block-size: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+[dir="rtl"] .cp-card__rule {
+  background: linear-gradient(270deg, var(--accent), transparent);
+}
+
+.cp-card__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+  overflow-wrap: anywhere;
+}
+
+.cp-card__name {
+  margin: 0;
+  color: var(--accent-soft);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+[dir="rtl"] .cp-card__name {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The newest photo gets the large frame: one photograph, not many effects */
+.cp-card--feature {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: clamp(0.9rem, 2.4vw, 1.6rem);
+}
+
+.cp-card--feature .cp-card__media {
+  aspect-ratio: 4 / 3;
+  border-color: var(--line-strong);
+}
+
+.cp-card--feature .cp-card__body {
+  gap: 0.85rem;
+}
+
+.cp-card--feature .cp-card__text {
+  -webkit-line-clamp: 6;
+  color: var(--ivory-200);
+  font-family: var(--font-display-active);
+  font-size: var(--fs-lg);
+  line-height: 1.62;
+}
+
+.cp-card--feature .cp-card__name {
+  font-size: var(--fs-xs);
+}
+
+@media (min-width: 64em) {
+  .cp-card--feature {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 3.4vw, 3rem);
+  }
+
+  .cp-card--feature .cp-card__media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .cp-card--feature .cp-card__text {
+    font-size: var(--fs-xl);
+    -webkit-line-clamp: 8;
+  }
+}
+
+/* The add tile closes the wall */
+.cp-tile {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: clamp(0.95rem, 2.6vw, 1.35rem) clamp(1rem, 2.6vw, 1.5rem);
+  border: 1px dashed var(--line-accent);
+  border-radius: var(--r-md);
+  background: rgba(214, 183, 122, 0.035);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+.cp-tile:hover {
+  border-color: var(--accent);
+  background: rgba(214, 183, 122, 0.08);
+  color: var(--text-primary);
+}
+
+.cp-tile__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 1px solid var(--line-accent);
+  border-radius: 50%;
+  color: var(--accent);
+  flex: none;
+}
+
+.cp-tile__icon svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+.cp-tile__copy {
+  min-width: 0;
+}
+
+.cp-tile__label {
+  display: block;
+  color: var(--text-primary);
+  font-family: var(--font-display-active);
+  font-size: var(--fs-md);
+  line-height: 1.25;
+}
+
+.cp-tile__sub {
+  display: block;
+  margin-block-start: 0.2rem;
+  color: var(--text-faint);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--ls-wide);
+}
+
+[dir="rtl"] .cp-tile__sub {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+}
+
+.cp-tile__arrow {
+  display: grid;
+  place-items: center;
+  margin-inline-start: auto;
+  color: var(--accent);
+  flex: none;
+}
+
+.cp-tile__arrow svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+[dir="rtl"] .cp-tile__arrow svg {
+  transform: scaleX(-1);
+}
+
+/* --------------------------------------------------------------------------
+   4. Loading, empty and error states
+   -------------------------------------------------------------------------- */
+
+.cp-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.cp-skel__media {
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: linear-gradient(
+    100deg,
+    var(--ink-850) 25%,
+    var(--ink-750) 45%,
+    var(--ink-850) 65%
+  );
+  background-size: 260% 100%;
+  animation: cp-shimmer 1.8s var(--ease-in-out) infinite;
+}
+
+/* The first tile is the large one, so the skeleton does not jump when it lands */
+.cp-skel--feature {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: clamp(0.9rem, 2.4vw, 1.6rem);
+}
+
+.cp-skel--feature .cp-skel__media {
+  aspect-ratio: 4 / 3;
+}
+
+.cp-skel__lines {
+  display: grid;
+  gap: 0.7rem;
+  align-content: center;
+}
+
+@media (min-width: 64em) {
+  .cp-skel--feature {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 3.4vw, 3rem);
+  }
+
+  .cp-skel--feature .cp-skel__line {
+    inline-size: 92%;
+  }
+
+  .cp-skel--feature .cp-skel__line--short {
+    inline-size: 46%;
+  }
+}
+
+.cp-skel__line {
+  block-size: 0.5rem;
+  border-radius: 999px;
+  background: var(--ink-800);
+  inline-size: 72%;
+}
+
+.cp-skel__line--short {
+  inline-size: 38%;
+}
+
+@keyframes cp-shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+/* The empty and failed states own the whole wall, not one column of it */
+.cp-grid > .cp-state {
+  grid-column: 1 / -1;
+}
+
+.cp-state {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.9rem, 2.4vw, 1.35rem);
+  padding: clamp(2rem, 6vw, 4rem) clamp(1.1rem, 5vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: radial-gradient(52rem 26rem at 50% -30%, rgba(100, 21, 45, 0.34), transparent 72%),
+    linear-gradient(180deg, var(--ink-900), var(--ink-950));
+  text-align: center;
+}
+
+.cp-state__frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: clamp(5.5rem, 16vw, 8rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--line-accent);
+  border-radius: 50%;
+  color: var(--accent);
+}
+
+.cp-state__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0.55rem;
+  border: 1px dashed rgba(214, 183, 122, 0.22);
+  border-radius: 50%;
+}
+
+.cp-state__frame svg {
+  inline-size: 42%;
+  block-size: 42%;
+}
+
+.cp-state__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display-active);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+}
+
+.cp-state__lede {
+  max-width: 42ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-base);
+  line-height: var(--lh-relaxed);
+}
+
+.cp-state__note {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--ls-wide);
+}
+
+[dir="rtl"] .cp-state__note {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+}
+
+.cp-state--error .cp-state__frame {
+  border-color: rgba(200, 84, 107, 0.4);
+  color: var(--red-500);
+}
+
+.cp-state--error .cp-state__frame::after {
+  border-color: rgba(200, 84, 107, 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   5. Add your photo — the numbered panel
+   -------------------------------------------------------------------------- */
+
+.cp-add {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+  scroll-margin-block-start: var(--header-h-sm);
+}
+
+@media (min-width: 64em) {
+  .cp-add {
+    scroll-margin-block-start: var(--header-h);
+  }
+}
+
+.cp-panel {
+  position: relative;
+  padding: clamp(1.15rem, 4vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: linear-gradient(180deg, rgba(20, 20, 26, 0.92), var(--ink-950));
+  box-shadow: var(--sh-3);
+}
+
+.cp-panel::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline: clamp(1.15rem, 4vw, 2.75rem);
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, rgba(214, 183, 122, 0.55), transparent);
+}
+
+.cp-panel__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(0.8rem, 2vw, 1.4rem);
+  align-items: baseline;
+  padding-block-end: clamp(1rem, 2.6vw, 1.6rem);
+  border-block-end: 1px solid var(--line-soft);
+  margin-block-end: clamp(1.15rem, 3vw, 1.9rem);
+}
+
+.cp-panel__num {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.2em;
+}
+
+.cp-panel__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display-active);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+}
+
+.cp-panel__lede {
+  max-width: 54ch;
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+}
+
+.cp-form {
+  display: grid;
+  gap: clamp(1rem, 2.6vw, 1.6rem);
+}
+
+@media (min-width: 64em) {
+  .cp-form {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: start;
+    gap: clamp(1.5rem, 3vw, 2.4rem);
+  }
+}
+
+.cp-form__media {
+  min-width: 0;
+}
+
+.cp-drop {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.55rem;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 1rem;
+  border: 1px dashed var(--line-accent);
+  border-radius: var(--r-md);
+  background: rgba(244, 239, 231, 0.015);
+  color: var(--text-secondary);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+.cp-drop:hover {
+  border-color: var(--accent);
+  background: rgba(214, 183, 122, 0.06);
+  color: var(--text-primary);
+}
+
+.cp-drop__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.9rem;
+  block-size: 2.9rem;
+  border: 1px solid var(--line-accent);
+  border-radius: 50%;
+  color: var(--accent);
+}
+
+.cp-drop__icon svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.cp-drop__label {
+  color: var(--text-primary);
+  font-family: var(--font-display-active);
+  font-size: var(--fs-md);
+}
+
+.cp-drop__hint {
+  color: var(--text-faint);
+  font-size: var(--fs-2xs);
+  letter-spacing: var(--ls-wide);
+}
+
+[dir="rtl"] .cp-drop__hint {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+}
+
+.cp-preview {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--ink-900);
+  overflow: hidden;
+}
+
+.cp-preview img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--ink-850);
+}
+
+.cp-preview__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+
+.cp-preview__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: var(--fs-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cp-preview__remove {
+  margin-inline-start: auto;
+  padding: 0.3rem 0.4rem;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+  cursor: pointer;
+  flex: none;
+}
+
+[dir="rtl"] .cp-preview__remove {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+}
+
+.cp-preview__remove:hover {
+  text-decoration: underline;
+}
+
+.cp-fields {
+  display: grid;
+  gap: clamp(0.85rem, 2vw, 1.1rem);
+  min-width: 0;
+}
+
+.cp-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.cp-field > span {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+}
+
+[dir="rtl"] .cp-field > span {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cp-input,
+.cp-textarea {
+  inline-size: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: rgba(9, 9, 11, 0.55);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out);
+}
+
+.cp-textarea {
+  min-block-size: 6.5rem;
+  line-height: var(--lh-relaxed);
+  resize: vertical;
+}
+
+.cp-input::placeholder,
+.cp-textarea::placeholder {
+  color: var(--text-faint);
+}
+
+.cp-input:hover,
+.cp-textarea:hover {
+  border-color: var(--line-accent);
+}
+
+.cp-input:focus,
+.cp-textarea:focus {
+  border-color: var(--line-accent);
+  background: rgba(9, 9, 11, 0.8);
+  box-shadow: var(--sh-focus);
+  outline: none;
+}
+
+.cp-counter {
+  justify-self: end;
+  direction: ltr;
+  color: var(--text-faint);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-submit {
+  inline-size: 100%;
+  margin-block-start: 0.15rem;
+}
+
+.cp-hint {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--fs-2xs);
+  line-height: 1.7;
+}
+
+[dir="rtl"] .cp-hint {
+  font-size: var(--fs-xs);
+}
+
+.cp-hint a {
+  color: var(--accent);
+  text-decoration: none;
+  border-block-end: 1px solid rgba(214, 183, 122, 0.35);
+}
+
+.cp-hint a:hover {
+  border-block-end-color: var(--accent);
+}
+
+.cp-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.cp-identity strong {
+  color: var(--text-primary);
+  font-weight: var(--fw-semibold);
+}
+
+.cp-identity button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.cp-feedback {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.cp-feedback[data-tone="error"] {
+  border: 1px solid rgba(200, 84, 107, 0.4);
+  background: rgba(200, 84, 107, 0.08);
+  color: #f0b6c2;
+}
+
+.cp-feedback[data-tone="success"] {
+  border: 1px solid rgba(95, 158, 122, 0.45);
+  background: rgba(95, 158, 122, 0.1);
+  color: #bfe3cf;
+}
+
+/* The sign-in gate, painted inside the panel in the page's own language */
+.cp-form .signin-gate {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line-accent);
+  border-radius: var(--r-sm);
+  background: rgba(214, 183, 122, 0.06);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+.cp-form .signin-gate__link {
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  border-block-end: 1px solid rgba(214, 183, 122, 0.4);
+}
+
+.cp-form .signin-gate__link:hover {
+  border-block-end-color: var(--accent);
+}
+
+/* What the customer sees once the photo is sent */
+.cp-done {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  padding-block: 0.5rem;
+}
+
+.cp-done__mark {
+  display: grid;
+  place-items: center;
+  inline-size: 2.6rem;
+  block-size: 2.6rem;
+  border: 1px solid rgba(95, 158, 122, 0.45);
+  border-radius: 50%;
+  color: var(--state-success);
+}
+
+.cp-done__mark svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+.cp-done__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display-active);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+}
+
+.cp-done__lede {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+}
+
+.cp-done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block-start: 0.35rem;
+}
+
+/* --------------------------------------------------------------------------
+   6. The photograph, full size
+   -------------------------------------------------------------------------- */
+
+.cp-lightbox {
+  position: relative;
+  inline-size: min(62rem, 94vw);
+  max-inline-size: 94vw;
+  max-block-size: 92dvh;
+  padding: 0;
+  border: 1px solid var(--line-accent);
+  border-radius: var(--r-lg);
+  background: var(--ink-900);
+  color: var(--text-primary);
+  box-shadow: var(--sh-3);
+  overflow: auto;
+}
+
+.cp-lightbox::backdrop {
+  background: rgba(9, 9, 11, 0.86);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.cp-lightbox__img {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 68dvh;
+  object-fit: contain;
+  background: var(--ink-950);
+}
+
+.cp-lightbox__body {
+  display: grid;
+  gap: 0.55rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem) clamp(1.1rem, 3vw, 1.75rem) clamp(1.1rem, 3vw, 1.75rem);
+}
+
+.cp-lightbox__name {
+  margin: 0;
+  color: var(--accent-soft);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+}
+
+[dir="rtl"] .cp-lightbox__name {
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cp-lightbox__text {
+  margin: 0;
+  color: var(--ivory-200);
+  font-family: var(--font-display-active);
+  font-size: var(--fs-lg);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.cp-lightbox__close {
+  position: absolute;
+  inset-block-start: 0.7rem;
+  inset-inline-end: 0.7rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: rgba(9, 9, 11, 0.72);
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.cp-lightbox__close:hover {
+  border-color: var(--line-accent);
+  color: var(--accent);
+}
+
+.cp-lightbox__close svg {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   7. Motion preferences
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-skel__media {
+    animation: none;
+  }
+
+  .cp-card__media img {
+    transition: none;
+  }
+
+  .cp-card__media:hover img,
+  .cp-card__media:focus-visible img {
+    transform: none;
+  }
+}

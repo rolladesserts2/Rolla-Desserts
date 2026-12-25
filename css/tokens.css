@@ -1,110 +1,274 @@
 /* ==========================================================================
    ROLLA DESSERTS — Design tokens
    --------------------------------------------------------------------------
-   PROVISIONAL VALUES
-   Every colour, font, spacing, radius, shadow and motion value in this file
-   is a neutral placeholder. They are NOT the final ROLLA brand identity.
-   Replace them only when the approved logo, palette and typography are
-   supplied. Search for "PROVISIONAL" before any production hand-off.
+   Single source of truth for the whole site: colour, type, spacing, shape,
+   elevation, motion and layers. Every page and component should read from
+   these variables instead of hard-coding values.
+
+   Direction: cinematic, editorial, premium. Deep Ink ground, Burgundy brand,
+   Champagne light, Warm Ivory type. Arabic-first (logical properties).
    ========================================================================== */
 
 :root {
   color-scheme: dark;
 
-  --color-canvas: #0b080c;
-  --color-surface: #17141b;
-  --color-surface-muted: #2a2230;
-  --color-ink: #ffffff;
-  --color-ink-muted: #a9a3ae;
-  --color-ink-subtle: #7a7480;
-  --color-line: #2a2230;
-  --color-line-strong: #3a3240;
-  --color-accent: #f10c3c;
-  --color-accent-2: #ff4d6d;
-  --color-accent-orange: #ff9e2c;
-  --color-accent-orange-2: #f5860a;
-  --color-gold: #d4af37;
-  --color-focus: #ff4d6d;
+  /* ---------------------------------------------------------------------
+     1. Brand palette
+     --------------------------------------------------------------------- */
+  --ink-950: #09090b; /* canvas */
+  --ink-900: #0b0b0e;
+  --ink-850: #101014;
+  --ink-800: #14141a; /* raised surface */
+  --ink-750: #191920;
+  --ink-700: #1f1f27;
+  --ink-600: #2a2a33; /* strong line */
 
-  --color-primary: #f10c3c;
-  --color-primary-dark: #c41e3b;
-  --color-secondary: #ff9e2c;
-  --color-accent-red: #f10c3c;
-  --color-error: #ff4d6d;
-  --color-success: #2e7d32;
-  --color-warning: #d4af37;
+  --burgundy-900: #3b0c1a;
+  --burgundy-800: #4e1024;
+  --burgundy-700: #64152d; /* brand */
+  --burgundy-600: #7a1b37;
+  --burgundy-500: #93264a;
+  --burgundy-400: #b03a60;
 
-  --font-display: "Playfair Display", "Amiri", serif;
-  --font-arabic-display: "Amiri", serif;
-  --font-body: "Cairo", "Tajawal", "Inter", sans-serif;
-  --font-latin: "Inter", sans-serif;
-  --font-arabic: "Cairo", "Tajawal", sans-serif;
+  --champagne-600: #bfa069;
+  --champagne-500: #d6b77a; /* accent */
+  --champagne-400: #e2c995;
+  --champagne-300: #efddb6;
 
-  --text-2xs: 0.6875rem;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
-  --text-xl: clamp(1.25rem, 1.12rem + 0.55vw, 1.5rem);
-  --text-2xl: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
-  --text-display: clamp(3.25rem, 12vw, 9rem);
+  --ivory-100: #f4efe7; /* primary type on ink */
+  --ivory-200: #e7dfd3;
+  --ivory-300: #cdc4b6;
+  --ivory-400: #a49c8f;
+  --ivory-500: #7c7568;
+  --ivory-600: #5a544b;
 
-  --leading-tight: 1.15;
-  --leading-normal: 1.6;
-  --leading-relaxed: 1.75;
+  --green-500: #5f9e7a;
+  --red-500: #c8546b;
 
   /* ---------------------------------------------------------------------
-     Spacing scale (4px base)
+     2. Semantic colour
      --------------------------------------------------------------------- */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 6rem;
-  --space-10: 8rem;
+  --surface-canvas: var(--ink-950);
+  --surface-1: var(--ink-850);
+  --surface-2: var(--ink-800);
+  --surface-3: var(--ink-750);
+  --surface-glass: rgba(20, 20, 26, 0.72);
 
-  --container-max: 76rem;
-  --container-gutter: clamp(1rem, 4vw, 3rem);
-  --section-space: clamp(4rem, 9vw, 8rem);
-  --header-height: 4.5rem;
+  --text-primary: var(--ivory-100);
+  --text-secondary: var(--ivory-300);
+  --text-muted: var(--ivory-400);
+  --text-faint: var(--ivory-500);
+  --text-on-accent: var(--ink-950);
+
+  --accent: var(--champagne-500);
+  --accent-soft: var(--champagne-300);
+  --accent-ink: var(--ink-950);
+  --brand: var(--burgundy-700);
+  --brand-deep: var(--burgundy-800);
+  --brand-bright: var(--burgundy-500);
+
+  --line: rgba(244, 239, 231, 0.1);
+  --line-soft: rgba(244, 239, 231, 0.06);
+  --line-strong: rgba(244, 239, 231, 0.18);
+  --line-accent: rgba(214, 183, 122, 0.38);
+  --line-brand: rgba(147, 38, 74, 0.45);
+
+  --focus-ring: var(--champagne-400);
+  --selection-bg: rgba(100, 21, 45, 0.55);
+  --selection-ink: var(--ivory-100);
+
+  --state-success: var(--green-500);
+  --state-error: var(--red-500);
 
   /* ---------------------------------------------------------------------
-     Shape and depth — PROVISIONAL
+     3. Typography
      --------------------------------------------------------------------- */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1.25rem;
-  --radius-pill: 999px;
+  --font-display: "Playfair Display", "Amiri", Georgia, serif;
+  --font-display-ar: "Amiri", "Playfair Display", Georgia, serif;
+  --font-ui: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui-ar: "Tajawal", "Cairo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Menlo", monospace;
 
-  --shadow-sm: 0 1px 2px rgb(32 27 23 / 0.06);
-  --shadow-md: 0 12px 32px -20px rgb(32 27 23 / 0.35);
+  --fs-2xs: 0.6875rem; /* 11 */
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-base: 0.9375rem; /* 15 */
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: clamp(1.9rem, 1.45rem + 1.9vw, 2.75rem);
+  --fs-4xl: clamp(2.25rem, 1.55rem + 3vw, 3.75rem);
+  --fs-display: clamp(2.75rem, 1.6rem + 5.2vw, 5.5rem);
+  --fs-display-xl: clamp(3.25rem, 1.4rem + 8.5vw, 8.5rem);
+
+  --lh-tight: 1.02;
+  --lh-snug: 1.18;
+  --lh-normal: 1.6;
+  --lh-relaxed: 1.75;
+
+  --ls-tighter: -0.03em;
+  --ls-tight: -0.015em;
+  --ls-normal: 0;
+  --ls-wide: 0.06em;
+  --ls-wider: 0.14em;
+  --ls-widest: 0.26em;
+  --ls-caps: 0.34em;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-black: 800;
 
   /* ---------------------------------------------------------------------
-     Motion
+     4. Spacing (4px base) and layout
      --------------------------------------------------------------------- */
-  --duration-fast: 150ms;
-  --duration-medium: 320ms;
-  --duration-slow: 600ms;
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-7: 2rem;
+  --sp-8: 2.5rem;
+  --sp-9: 3rem;
+  --sp-10: 4rem;
+  --sp-11: 5rem;
+  --sp-12: 6rem;
+
+  --gutter: clamp(1.15rem, 4vw, 2.75rem);
+  --container: 78rem;
+  --container-narrow: 44rem;
+  --section-space: clamp(3.75rem, 7vw, 7rem);
+
+  --header-h: 4.75rem;
+  --header-h-sm: 3.75rem;
+
+  /* ---------------------------------------------------------------------
+     5. Shape and elevation
+     --------------------------------------------------------------------- */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-card: 18px;
+  --r-pill: 999px;
+
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --sh-2: 0 18px 40px -32px rgba(0, 0, 0, 0.95);
+  --sh-3: 0 32px 80px -56px rgba(0, 0, 0, 1);
+  --sh-inset: inset 0 1px 0 rgba(244, 239, 231, 0.05);
+  --sh-focus: 0 0 0 3px rgba(214, 183, 122, 0.16);
+  --glow-brand: 0 22px 60px -34px rgba(100, 21, 45, 0.9);
+  --glow-champagne: 0 18px 50px -34px rgba(214, 183, 122, 0.55);
+
+  /* ---------------------------------------------------------------------
+     6. Motion
+     --------------------------------------------------------------------- */
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 380ms;
+  --dur-4: 620ms;
+  --dur-5: 1100ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-cinema: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --stagger: 45ms;
 
   /* ---------------------------------------------------------------------
-     Layers
+     7. Layers
      --------------------------------------------------------------------- */
   --z-base: 0;
-  --z-header: 100;
-  --z-skip-link: 200;
+  --z-raised: 10;
+  --z-sticky: 40;
+  --z-header: 80;
+  --z-drawer: 90;
+  --z-overlay: 95;
+  --z-toast: 100;
+  --z-splash: 120;
+  --z-skip: 200;
+
+  /* ---------------------------------------------------------------------
+     8. Arabic-first adjustments
+     Arabic display type needs a touch more line height and no negative
+     tracking; caps tracking is neutralised for script that has no case.
+     --------------------------------------------------------------------- */
+  --font-display-active: var(--font-display);
+  --font-ui-active: var(--font-ui);
 }
 
-/*
-  Breakpoints are used directly in media queries because CSS custom properties
-  cannot be used inside media conditions:
-    small   30em  (480px)
-    medium  48em  (768px) — primary navigation breakpoint
-    large   64em  (1024px)
-    wide    80em  (1280px)
-*/
+html[lang="ar"] {
+  --font-display-active: var(--font-display-ar);
+  --font-ui-active: var(--font-ui-ar);
+  --lh-tight: 1.18;
+  --lh-snug: 1.32;
+  --ls-tighter: 0;
+  --ls-tight: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Legacy aliases
+   Older stylesheets (rolla.css, store.css, cart-account.css, box-custom.css)
+   read these names. Pointing them at the palette above keeps every page that
+   has not been rebuilt yet on the same identity instead of the old rose theme.
+   -------------------------------------------------------------------------- */
+:root {
+  --crimson: var(--burgundy-800);
+  --amber: var(--champagne-500);
+  --dark: var(--ink-950);
+  --card: var(--ink-800);
+  --muted: var(--ivory-400);
+  --soft: var(--ivory-300);
+
+  --color-canvas: var(--ink-950);
+  --color-surface: var(--ink-800);
+  --color-surface-muted: var(--ink-750);
+  --color-ink: var(--ivory-100);
+  --color-ink-muted: var(--ivory-300);
+  --color-ink-subtle: var(--ivory-400);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--champagne-500);
+  --color-accent-2: var(--champagne-400);
+  --color-gold: var(--champagne-500);
+  --color-focus: var(--champagne-400);
+  --color-primary: var(--burgundy-700);
+  --color-primary-dark: var(--burgundy-800);
+  --color-secondary: var(--champagne-500);
+  --color-error: var(--red-500);
+  --color-success: var(--green-500);
+  --color-warning: var(--champagne-500);
+
+  --font-body: var(--font-ui);
+  --font-latin: var(--font-ui);
+  --font-arabic: var(--font-ui-ar);
+  --font-arabic-display: var(--font-display-ar);
+
+  --text-2xs: var(--fs-2xs);
+  --text-xs: var(--fs-xs);
+  --text-sm: var(--fs-sm);
+  --text-md: var(--fs-md);
+  --text-lg: var(--fs-lg);
+  --text-xl: var(--fs-xl);
+  --text-2xl: var(--fs-2xl);
+  --text-display: var(--fs-display);
+
+  --radius-sm: var(--r-xs);
+  --radius-md: var(--r-sm);
+  --radius-lg: var(--r-lg);
+  --radius-pill: var(--r-pill);
+  --shadow-sm: var(--sh-1);
+  --shadow-md: var(--sh-2);
+
+  --duration-fast: var(--dur-1);
+  --duration-medium: var(--dur-3);
+  --duration-slow: var(--dur-4);
+  --ease-standard: var(--ease-in-out);
+  --z-skip-link: var(--z-skip);
+}
+
+/* Breakpoints (media queries cannot read custom properties):
+   sm 30em · md 48em · lg 64em · xl 80em · 2xl 96em */

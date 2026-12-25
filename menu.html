@@ -26,7 +26,7 @@
     <meta property="og:url" content="https://rolladesserts2.github.io/Rolla-Desserts/menu.html" />
     <meta property="og:title" content="Rolla Desserts Menu — Rolls, Pancakes, Crepes &amp; Waffles" />
     <meta property="og:description" content="Explore the full Rolla Desserts menu — hand-rolled desserts, mini pancakes, crepes, waffles, and shakes. Order online for delivery in Alexandria, Egypt." />
-    <meta property="og:image" content="https://rolladesserts2.github.io/Rolla-Desserts/assets/images/og/rolla-share.jpg" />
+    <meta property="og:image" content="https://rolladesserts2.github.io/Rolla-Desserts/assets/images/og/rolla-share-brand.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -34,7 +34,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Rolla Desserts Menu — Rolls, Pancakes, Crepes &amp; Waffles" />
     <meta name="twitter:description" content="Explore the full Rolla Desserts menu — hand-rolled desserts, mini pancakes, crepes, waffles, and shakes. Order online for delivery in Alexandria, Egypt." />
-    <meta name="twitter:image" content="https://rolladesserts2.github.io/Rolla-Desserts/assets/images/og/rolla-share.jpg" />
+    <meta name="twitter:image" content="https://rolladesserts2.github.io/Rolla-Desserts/assets/images/og/rolla-share-brand.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -43,6 +43,10 @@
     />
     <link rel="stylesheet" href="css/tailwind.css" />
     <link rel="stylesheet" href="css/rolla.css" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/chrome.css" />
+    <link rel="stylesheet" href="css/account.css" />
+    <link rel="stylesheet" href="css/menu-v2.css" />
   </head>
 
   <body class="bg-ink font-sans text-zinc-50 antialiased">
@@ -112,11 +116,6 @@
         </div>
       </div>
 
-      
-    
-
-      </header>
-
       <div id="mobileNav" class="mobile-nav hidden lg:hidden">
         <div class="mobile-nav__head">
           <span class="mobile-nav__title">Menu</span>
@@ -139,29 +138,28 @@
           <a href="menu-ar.html" class="btn btn-ghost btn-sm" hreflang="ar" lang="ar">العربية</a>
         </div>
       </div>
+    </header>
 
     <main>
       <!-- ==================================================================
            Page Hero
            ================================================================== -->
-      <section id="pageHero" class="relative border-b border-line/70 py-16 sm:py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="max-w-2xl">
-            <span class="eyebrow">Prepared to order</span>
-            <h1 class="section-title font-display mt-4">Our Full Menu</h1>
-            <p class="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
-              Five categories to satisfy every craving. Search, filter, and sort to find your perfect dessert.
-            </p>
+            <section class="menu-hero">
+        <div class="menu-hero__atmos" aria-hidden="true">
+          <span class="menu-hero__sweep"></span>
+          <span class="menu-hero__grain"></span>
+        </div>
+        <div class="shell menu-hero__inner">
+          <p class="label-caps menu-hero__kicker">Prepared to order</p>
+          <h1 class="menu-hero__title">Our Full Menu</h1>
+          <p class="menu-hero__lede">Five categories to satisfy every craving. Search, filter, and sort to find your perfect dessert.</p>
+          <div class="menu-hero__foot">
+            <a href="#menu" class="btn btn-ghost btn-sm menu-offers-btn" data-offers-cta hidden> <span aria-hidden="true">%</span> Discover offers </a>
           </div>
-                    <div class="mt-6">
-              <a href="#menu" class="btn btn-ghost btn-sm menu-offers-btn" data-offers-cta hidden>
-                <span aria-hidden="true">%</span> Discover offers
-              </a>
-            </div>
-          </div>
+        </div>
       </section>
-        <div class="menu-tabs-wrap">
-          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="menu-tabs-wrap">
+          <div class="shell">
             <div class="menu-tabs" id="menuTabs" role="tablist" aria-label="Menu categories"></div>
           </div>
         </div>
@@ -169,33 +167,25 @@
       <!-- ==================================================================
            Search & Controls
            ================================================================== -->
-      <section id="menuControls" class="border-b border-line/70 py-6">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex-1 max-w-md">
-              <label for="menuSearch" class="sr-only">Search menu</label>
-              <input
-                type="search"
-                id="menuSearch"
-                placeholder="Search dishes..."
-                class="input w-full"
-                aria-label="Search menu"
-              />
+            <section id="menuControls" class="menu-tools">
+        <div class="shell">
+          <div class="menu-tools__row">
+            <div class="menu-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.6 4.6" stroke-linecap="round" /></svg>
+              <input type="search" id="menuSearch" placeholder="Search dishes..." class="input w-full" aria-label="Search menu" />
             </div>
-            <div class="flex items-center gap-3">
-              <label for="menuSort" class="sr-only">Sort by</label>
+            <div class="menu-tools__selects">
               <select id="menuSort" class="input" aria-label="Sort products">
-                <option value="name">Sort by Name</option>
-                <option value="priceAsc">Price: Low to High</option>
-                <option value="priceDesc">Price: High to Low</option>
+              <option value="name">Sort by Name</option>
+              <option value="priceAsc">Price: Low to High</option>
+              <option value="priceDesc">Price: High to Low</option>
               </select>
-              <label for="menuPrice" class="sr-only">Filter by price</label>
               <select id="menuPrice" class="input" aria-label="Filter by price">
-                  <option value="all">All prices</option>
-                  <option value="under50">Under 50</option>
-                  <option value="from50to100">50 to 100</option>
-                  <option value="from100to200">100 to 200</option>
-                  <option value="over200">Over 200</option>
+              <option value="all">All prices</option>
+              <option value="under50">Under 50</option>
+              <option value="from50to100">50 to 100</option>
+              <option value="from100to200">100 to 200</option>
+              <option value="over200">Over 200</option>
               </select>
             </div>
           </div>
@@ -205,16 +195,16 @@
       <!-- ==================================================================
            Menu Content
            ================================================================== -->
-      <section id="menu" class="relative py-12 sm:py-16">
-
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" id="menuBody"></div>
-        <div class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+            <section id="menu" class="menu-body">
+        <div class="shell" id="menuBody"></div>
+        <div class="shell">
           <a class="box-promo" href="box.html">
-            <span class="box-promo__body">
-              <span class="box-promo__title">Build your box</span>
-              <span class="box-promo__text">A budget and a head count, and we build a box from the menu. Swap any piece.</span>
-            </span>
-            <span class="box-promo__cta">Open your box →</span>
+          <span class="box-promo__media" aria-hidden="true"><img data-box-promo-photo alt="" loading="lazy" width="900" height="900" /></span>
+          <span class="box-promo__body">
+          <span class="box-promo__title">Build your box</span>
+          <span class="box-promo__text">A budget and a head count, and we build a box from the menu. Swap any piece.</span>
+          </span>
+          <span class="box-promo__cta">Open your box →</span>
           </a>
         </div>
       </section>
@@ -359,9 +349,9 @@
         <button type="button" class="modal__close" data-close-modal aria-label="Close dialog">✕</button>
         <span class="dish-fav modal__fav" role="button" tabindex="0" id="modalFav" data-fav="" aria-pressed="false" aria-label="أضف للمفضلة"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5 4.6 13.4a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.4.4.4-.4a4.9 4.9 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
 
-        <div class="grid md:grid-cols-2">
+        <div class="modal__layout">
           <div class="modal__media">
-            <img id="modalImg" src="assets/images/rolla/og-rolla.jpg" alt="" />
+            <img id="modalImg" alt="" />
             <span class="modal__cat" id="modalCat"></span>
             <div class="modal__thumbs" hidden></div>
           </div>

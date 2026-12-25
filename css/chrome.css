@@ -1,0 +1,1183 @@
+/* ==========================================================================
+   ROLLA DESSERTS — Shared chrome
+   --------------------------------------------------------------------------
+   Header, primary navigation, mobile drawer, footer and the shared component
+   layer (buttons, pills, fields, labels). Built only on css/tokens.css.
+
+   Load order: tokens.css → (page styles) → chrome.css → account.css
+   Nothing here depends on JavaScript: every state the old site toggled with a
+   class (is-scrolled, is-active, hidden, aria-expanded) is styled directly.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Surface + reading defaults for the shared areas
+   -------------------------------------------------------------------------- */
+
+body {
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui-active);
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+[dir="rtl"] body {
+  font-family: var(--font-ui-ar);
+}
+
+.font-display,
+.display {
+  font-family: var(--font-display-active);
+  letter-spacing: var(--ls-tight);
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--r-xs);
+}
+
+/* --------------------------------------------------------------------------
+   1. Shared component layer
+   Every page reads these: they are the buttons, pills, labels and fields.
+   -------------------------------------------------------------------------- */
+
+.btn {
+  --btn-bg: transparent;
+  --btn-ink: var(--ivory-100);
+  --btn-line: var(--line-strong);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-pill);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-wide);
+  line-height: 1.1;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-3) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+[dir="rtl"] .btn {
+  letter-spacing: 0;
+  font-size: 0.82rem;
+}
+
+/* A single champagne sweep on hover, instead of a lift-and-glow on every card */
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(244, 239, 231, 0.16) 45%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform var(--dur-4) var(--ease-cinema);
+  pointer-events: none;
+}
+
+[dir="rtl"] .btn::after {
+  transform: translateX(120%);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:hover::after {
+  transform: translateX(120%);
+}
+
+[dir="rtl"] .btn:hover::after {
+  transform: translateX(-120%);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  --btn-ink: var(--ivory-100);
+  --btn-line: rgba(214, 183, 122, 0.34);
+  background: linear-gradient(150deg, var(--burgundy-600) 0%, var(--burgundy-700) 48%, var(--burgundy-900) 100%);
+  box-shadow: var(--sh-inset), var(--glow-brand);
+}
+
+.btn-primary:hover {
+  --btn-line: rgba(214, 183, 122, 0.6);
+  box-shadow: var(--sh-inset), 0 26px 60px -30px rgba(147, 38, 74, 0.85);
+}
+
+.btn-ghost {
+  --btn-ink: var(--ivory-200);
+  --btn-line: var(--line-strong);
+  background: rgba(244, 239, 231, 0.02);
+}
+
+.btn-ghost:hover {
+  --btn-ink: var(--ivory-100);
+  --btn-line: var(--line-accent);
+  background: rgba(244, 239, 231, 0.05);
+}
+
+.btn-amber {
+  --btn-ink: var(--accent-ink);
+  --btn-line: rgba(214, 183, 122, 0.5);
+  background: linear-gradient(140deg, var(--champagne-300), var(--champagne-500) 70%, var(--champagne-600));
+  box-shadow: var(--glow-champagne);
+}
+
+.btn-sm {
+  min-height: 2.3rem;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.68rem;
+}
+
+[dir="rtl"] .btn-sm {
+  font-size: 0.76rem;
+}
+
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.4;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Editorial label — replaces the old filled pill */
+.eyebrow,
+.store-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: var(--font-ui-active);
+  font-size: 0.64rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-widest);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.eyebrow::before,
+.store-eyebrow::before {
+  content: "";
+  inline-size: 1.6rem;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent));
+  flex: none;
+}
+
+[dir="rtl"] .eyebrow,
+[dir="rtl"] .store-eyebrow {
+  letter-spacing: 0;
+  font-size: 0.72rem;
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, var(--ivory-100) 0%, var(--champagne-300) 45%, var(--champagne-500) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-amber-gradient {
+  background: linear-gradient(100deg, var(--champagne-300) 0%, var(--champagne-500) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Fields */
+.field > span {
+  color: var(--text-muted);
+  font-size: 0.6rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wider);
+}
+
+[dir="rtl"] .field > span {
+  letter-spacing: 0;
+  font-size: 0.72rem;
+}
+
+.input {
+  min-height: 2.95rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: rgba(9, 9, 11, 0.55);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out);
+}
+
+.input::placeholder {
+  color: var(--text-faint);
+}
+
+.input:hover {
+  border-color: var(--line-accent);
+}
+
+.input:focus {
+  border-color: var(--line-accent);
+  background: rgba(9, 9, 11, 0.8);
+  box-shadow: var(--sh-focus);
+  outline: none;
+}
+
+.input:disabled {
+  color: var(--text-muted);
+  border-color: var(--line-soft);
+  background: rgba(9, 9, 11, 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   2. Header
+   The blur is deliberately removed: a solid ink bar reads more cinematic and
+   — importantly — a filtered ancestor turns the drawer's fixed positioning
+   into a box measured against the header, which is what collapsed the menu.
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-header);
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 11, 0.92) 0%,
+    rgba(9, 9, 11, 0.72) 62%,
+    rgba(9, 9, 11, 0) 100%
+  );
+  border-block-end: 1px solid transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  filter: none;
+  transform: none;
+  transition: background-color var(--dur-3) var(--ease-out),
+    border-color var(--dur-3) var(--ease-out), box-shadow var(--dur-3) var(--ease-out);
+}
+
+/* Hairline that only appears once the page moves */
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(214, 183, 122, 0.45) 22%,
+    rgba(244, 239, 231, 0.28) 50%,
+    rgba(214, 183, 122, 0.45) 78%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-3) var(--ease-out);
+  pointer-events: none;
+}
+
+.site-header.is-scrolled {
+  background: rgba(9, 9, 11, 0.94);
+  box-shadow: 0 24px 60px -46px #000;
+}
+
+.site-header.is-scrolled::after {
+  opacity: 1;
+}
+
+.site-header > div:first-child {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.5rem, 1.6vw, 1.5rem);
+  height: var(--header-h-sm);
+  max-width: var(--container);
+  padding-inline: var(--gutter);
+  margin-inline: auto;
+}
+
+@media (min-width: 64em) {
+  .site-header > div:first-child {
+    height: var(--header-h);
+  }
+}
+
+/* Brand lockup */
+.site-header > div:first-child > a:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.site-header > div:first-child > a:first-child img {
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 2px;
+  border-radius: 12px;
+  background: var(--ivory-100);
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--line-accent), var(--sh-2);
+  transition: box-shadow var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+}
+
+.site-header > div:first-child > a:first-child:hover img {
+  transform: rotate(-2deg);
+  box-shadow: 0 0 0 1px var(--accent), var(--glow-champagne);
+}
+
+.site-header > div:first-child > a:first-child > span {
+  display: block;
+  min-width: 0;
+}
+
+.site-header > div:first-child > a:first-child > span > span:first-child {
+  display: block;
+  font-family: var(--font-display-active);
+  font-size: 1.15rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.site-header > div:first-child > a:first-child > span > span:last-child {
+  display: block;
+  margin-block-start: 0.32rem;
+  color: var(--accent) !important;
+  font-size: 0.46rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-caps);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Desktop navigation */
+.site-header > div:first-child > nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.02rem, 0.3vw, 0.3rem);
+  min-width: 0;
+}
+
+.site-header > div:first-child > nav .nav-link {
+  position: relative;
+  padding: 0.5rem clamp(0.22rem, 0.45vw, 0.5rem);
+  border-radius: 0;
+  color: var(--text-secondary);
+  font-size: 0.58rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  background: none;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+html[dir="ltr"] .site-header > div:first-child > nav .nav-link {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+[dir="rtl"] .site-header > div:first-child > nav .nav-link {
+  letter-spacing: 0;
+  font-size: 0.74rem;
+}
+
+.site-header > div:first-child > nav .nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.35rem;
+  inset-block-end: 0.05rem;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.site-header > div:first-child > nav .nav-link:hover {
+  color: var(--text-primary);
+  background: none;
+}
+
+.site-header > div:first-child > nav .nav-link:hover::after,
+.site-header > div:first-child > nav .nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.site-header > div:first-child > nav .nav-link.is-active {
+  color: var(--text-primary);
+  background: none;
+}
+
+/* Action cluster */
+.site-header > div:first-child > div:last-child {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lang-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 2.3rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.62rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wider);
+  text-decoration: none;
+  transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+[dir="rtl"] .lang-pill {
+  letter-spacing: 0;
+  font-size: 0.72rem;
+}
+
+.lang-pill:hover {
+  border-color: var(--line-accent);
+  color: var(--accent);
+}
+
+.cart-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.3rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-wide);
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+[dir="rtl"] .cart-pill {
+  letter-spacing: 0;
+  font-size: 0.76rem;
+}
+
+.cart-pill:hover {
+  border-color: var(--line-accent);
+  color: var(--text-primary);
+}
+
+.cart-badge,
+.store-cart-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.28rem;
+  border-radius: var(--r-pill);
+  background: var(--burgundy-700);
+  color: var(--ivory-100);
+  font-size: 0.6rem;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(214, 183, 122, 0.4);
+}
+
+/* Menu trigger: two hairlines that become a cross */
+.site-header #navToggle,
+.store-nav-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease-out);
+}
+
+.site-header #navToggle:hover,
+.store-nav-toggle:hover {
+  border-color: var(--line-accent);
+}
+
+.site-header #navToggle svg,
+.store-nav-toggle svg,
+.store-nav-toggle > span {
+  display: none;
+}
+
+.site-header #navToggle::before,
+.site-header #navToggle::after,
+.store-nav-toggle::before,
+.store-nav-toggle::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.62rem;
+  block-size: 1px;
+  background: currentColor;
+  transition: transform var(--dur-3) var(--ease-cinema), inset var(--dur-3) var(--ease-cinema),
+    opacity var(--dur-2) var(--ease-out);
+}
+
+.site-header #navToggle::before,
+.store-nav-toggle::before {
+  transform: translateY(-3px);
+}
+
+.site-header #navToggle::after,
+.store-nav-toggle::after {
+  transform: translateY(3px);
+}
+
+.site-header #navToggle[aria-expanded="true"]::before,
+.store-nav-toggle[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+}
+
+.site-header #navToggle[aria-expanded="true"]::after,
+.store-nav-toggle[aria-expanded="true"]::after {
+  transform: rotate(-45deg);
+}
+
+@media (min-width: 64em) {
+  .site-header #navToggle {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Mobile drawer — full screen, editorial, staggered
+   -------------------------------------------------------------------------- */
+
+.mobile-nav {
+  position: fixed;
+  inset: 0;
+  inset-block-start: 0;
+  height: 100vh !important;
+  max-height: 100vh;
+  z-index: var(--z-drawer);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.15rem var(--gutter) 2rem;
+  background:
+    radial-gradient(120% 80% at 80% -10%, rgba(100, 21, 45, 0.55), transparent 62%),
+    radial-gradient(90% 60% at 0% 110%, rgba(100, 21, 45, 0.28), transparent 60%),
+    var(--ink-950);
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-nav::before {
+  content: "Rolla";
+  position: absolute;
+  inset-block-end: 4%;
+  inset-inline-end: -0.06em;
+  font-family: var(--font-display-active);
+  font-size: 42vw;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(214, 183, 122, 0.09);
+  opacity: 0.9;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mobile-nav.hidden {
+  display: none;
+}
+
+.mobile-nav:not(.hidden) {
+  animation: rolla-drawer-in var(--dur-3) var(--ease-cinema) both;
+}
+
+.mobile-nav__head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0 1rem;
+  border-block-end: 1px solid var(--line);
+  margin-block-end: 0.5rem;
+}
+
+.mobile-nav__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--accent);
+  font-size: 0.6rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-widest);
+  text-transform: uppercase;
+}
+
+.mobile-nav__title::before {
+  content: "";
+  inline-size: 1.4rem;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent));
+}
+
+[dir="rtl"] .mobile-nav__title {
+  letter-spacing: 0;
+  font-size: 0.74rem;
+}
+
+.mobile-nav__close {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.mobile-nav__close::before,
+.mobile-nav__close::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.7rem;
+  block-size: 1px;
+  background: currentColor;
+}
+
+.mobile-nav__close::before {
+  transform: rotate(45deg);
+}
+
+.mobile-nav__close::after {
+  transform: rotate(-45deg);
+}
+
+.mobile-nav__close:hover {
+  border-color: var(--line-accent);
+}
+
+.mobile-nav__list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  counter-reset: drawer;
+}
+
+.mobile-nav__list .nav-link {
+  counter-increment: drawer;
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  min-height: 0;
+  padding: 0.72rem 0;
+  border: 0;
+  border-block-end: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-display-active);
+  font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.75rem);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  line-height: 1.15;
+  text-decoration: none;
+  transition: color var(--dur-2) var(--ease-out), padding-inline-start var(--dur-3) var(--ease-cinema);
+}
+
+.mobile-nav__list .nav-link::before {
+  content: counter(drawer, decimal-leading-zero);
+  flex: none;
+  width: 1.6rem;
+  color: var(--champagne-500);
+  font-family: var(--font-ui-active);
+  font-size: 0.58rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.16em;
+  opacity: 0.75;
+  transform: translateY(-0.35em);
+}
+
+.mobile-nav__list .nav-link:hover,
+.mobile-nav__list .nav-link:focus-visible {
+  color: var(--champagne-300);
+  padding-inline-start: 0.35rem;
+}
+
+.mobile-nav__list .nav-link.is-active {
+  background: none;
+  color: var(--champagne-300);
+}
+
+.mobile-nav__list .nav-link.is-active::before {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.mobile-nav__list .nav-link:last-child {
+  border-block-end: 0;
+}
+
+/* The scripts hide entries that have nothing behind them (Available Now with no
+   stock, Chef's Work with an empty gallery, the owner Dashboard). display:flex
+   above would otherwise beat the [hidden] attribute and leave them on screen. */
+.mobile-nav__list .nav-link[hidden],
+.mobile-nav__list li[hidden] {
+  display: none !important;
+}
+
+/* Staggered entrance for the links */
+.mobile-nav:not(.hidden) .mobile-nav__list > * {
+  animation: rolla-drawer-item var(--dur-4) var(--ease-cinema) both;
+}
+
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(1) { animation-delay: calc(var(--stagger) * 1); }
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(2) { animation-delay: calc(var(--stagger) * 2); }
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(3) { animation-delay: calc(var(--stagger) * 3); }
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(4) { animation-delay: calc(var(--stagger) * 4); }
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(5) { animation-delay: calc(var(--stagger) * 5); }
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(6) { animation-delay: calc(var(--stagger) * 6); }
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(7) { animation-delay: calc(var(--stagger) * 7); }
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(8) { animation-delay: calc(var(--stagger) * 8); }
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(9) { animation-delay: calc(var(--stagger) * 9); }
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(10) { animation-delay: calc(var(--stagger) * 10); }
+.mobile-nav:not(.hidden) .mobile-nav__list > *:nth-child(n + 11) { animation-delay: calc(var(--stagger) * 11); }
+
+.mobile-nav__actions {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem;
+  margin-block-start: auto;
+  padding-block-start: 1.5rem;
+}
+
+.mobile-nav__actions .btn {
+  width: 100%;
+}
+
+@media (min-width: 64em) {
+  .mobile-nav {
+    display: none;
+  }
+}
+
+/* Keep the page still while the drawer is open (no JS needed) */
+body:has(#mobileNav:not(.hidden)) {
+  overflow: hidden;
+}
+
+@keyframes rolla-drawer-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes rolla-drawer-item {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Footer
+   -------------------------------------------------------------------------- */
+
+body > footer {
+  position: relative;
+  overflow: hidden;
+  margin-block-start: var(--section-space);
+  padding-block: clamp(2.75rem, 6vw, 4.5rem) 1.5rem;
+  background:
+    radial-gradient(80% 120% at 12% 0%, rgba(100, 21, 45, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--ink-900) 0%, var(--ink-950) 100%);
+  border-block-start: 1px solid var(--line);
+  color: var(--text-secondary);
+}
+
+body > footer::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(214, 183, 122, 0.5) 30%,
+    rgba(244, 239, 231, 0.3) 50%,
+    rgba(214, 183, 122, 0.5) 70%,
+    transparent 100%
+  );
+}
+
+body > footer > div {
+  position: relative;
+  z-index: 1;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+body > footer > div > div:first-child {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 40em) {
+  body > footer > div > div:first-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64em) {
+  body > footer > div > div:first-child {
+    grid-template-columns: 1.5fr 0.85fr 0.85fr 0.85fr;
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+}
+
+/* Brand block */
+body > footer > div > div:first-child > div:first-child > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+}
+
+body > footer > div > div:first-child > div:first-child > a > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 2px;
+  border-radius: 14px;
+  background: var(--ivory-100);
+  box-shadow: 0 0 0 1px var(--line-accent);
+}
+
+body > footer > div > div:first-child > div:first-child > a img {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+body > footer > div > div:first-child > div:first-child > a > span:last-child > span:first-child {
+  display: block;
+  font-family: var(--font-display-active);
+  font-size: 1.2rem;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+body > footer > div > div:first-child > div:first-child > a > span:last-child > span:last-child {
+  display: block;
+  margin-block-start: 0.3rem;
+  color: var(--accent) !important;
+  font-size: 0.46rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-caps);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+body > footer > div > div:first-child > div:first-child p {
+  margin-block-start: 1rem;
+  max-width: 26rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: var(--lh-relaxed);
+}
+
+body > footer > div > div:first-child > div:first-child p + p {
+  margin-block-start: 0.4rem;
+  color: var(--text-secondary);
+  font-family: var(--font-display-active);
+  font-style: italic;
+  font-size: 0.92rem;
+}
+
+[dir="rtl"] body > footer > div > div:first-child > div:first-child p + p {
+  font-style: normal;
+}
+
+body > footer .social-btn {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  color: var(--text-secondary);
+  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out),
+    transform var(--dur-3) var(--ease-out);
+}
+
+body > footer .social-btn:hover {
+  color: var(--accent);
+  border-color: var(--line-accent);
+  transform: translateY(-2px);
+}
+
+/* Link columns */
+body > footer > div > div:first-child > div:not(:first-child) h2 {
+  display: block;
+  margin-block-end: 1.15rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--line);
+  color: var(--accent);
+  font-family: var(--font-ui-active);
+  font-size: 0.6rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-widest);
+  text-transform: uppercase;
+}
+
+[dir="rtl"] body > footer > div > div:first-child > div:not(:first-child) h2 {
+  letter-spacing: 0;
+  font-size: 0.74rem;
+}
+
+body > footer > div > div:first-child > div:not(:first-child) a {
+  display: block;
+  padding-block: 0.32rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  text-decoration: none;
+  transition: color var(--dur-2) var(--ease-out), padding-inline-start var(--dur-2) var(--ease-out);
+}
+
+body > footer > div > div:first-child > div:not(:first-child) a:hover {
+  color: var(--text-primary);
+  padding-inline-start: 0.25rem;
+}
+
+body > footer > div > div:first-child > div:not(:first-child) p {
+  padding-block: 0.32rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: var(--lh-normal);
+}
+
+/* Bottom bar */
+body > footer > div > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-block-start: clamp(2rem, 4vw, 3rem);
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--line);
+}
+
+body > footer > div > div:last-child > * {
+  color: var(--text-faint);
+  font-size: 0.7rem;
+  letter-spacing: var(--ls-wide);
+}
+
+body > footer > div > div:last-child a {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+body > footer > div > div:last-child a:hover {
+  color: var(--accent);
+}
+
+body > footer > div > div:last-child > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. Motion preferences
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav:not(.hidden),
+  .mobile-nav:not(.hidden) .mobile-nav__list > * {
+    animation: none;
+  }
+
+  .btn::after {
+    display: none;
+  }
+
+  .btn:hover,
+  body > footer .social-btn:hover,
+  .site-header > div:first-child > a:first-child:hover img {
+    transform: none;
+  }
+}
+
+/* The install-app pill floats above the page; it must not sit on the drawer. */
+body:has(#mobileNav:not(.hidden)) .pwa-install-button,
+body:has(#mobileNav:not(.hidden)) .pwa-install-hint {
+  display: none !important;
+}
+
+/* The English navigation carries ten links; below 80em the header keeps every
+   link and drops only the duplicated "Order Now" CTA (it sits in the hero and
+   the drawer) plus the cart's word label, so nothing overlaps. */
+/* Wide screens have room for the larger type, the cart label and the header
+   CTA. Below that the header keeps every link and drops only the duplicated
+   "Order Now" (it sits in the hero and the drawer) and the cart word. */
+.site-header > div:first-child > div:last-child > a.btn {
+  display: none;
+}
+
+.site-header .cart-pill > span:not(.cart-badge) {
+  display: none;
+}
+
+@media (min-width: 100em) {
+  .site-header > div:first-child > nav .nav-link {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    padding-inline: 0.5rem;
+  }
+
+  .site-header > div:first-child > div:last-child > a.btn {
+    display: inline-flex;
+  }
+
+  .site-header .cart-pill > span:not(.cart-badge) {
+    display: inline;
+  }
+}
+
+/* The install pill never floats over an open overlay: drawer, splash, or any
+   dialog/modal the page opens. Per-page patches are not needed. */
+body.nav-open .pwa-install-button,
+body.nav-open .pwa-install-hint,
+body:has(#splash:not([aria-hidden="true"])) .pwa-install-button,
+body:has(#splash:not([aria-hidden="true"])) .pwa-install-hint,
+body:has(dialog[open]) .pwa-install-button,
+body:has(dialog[open]) .pwa-install-hint,
+body:has([role="dialog"][aria-modal="true"]) .pwa-install-button,
+body:has([role="dialog"][aria-modal="true"]) .pwa-install-hint {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Below the large breakpoint the bar keeps only the brand, the language pill
+   and the menu trigger: the drawer owns navigation, so the link row must not
+   keep its desktop display and sit on top of the lockup.
+   -------------------------------------------------------------------------- */
+@media (max-width: 63.99em) {
+  /* The bar's link row only. The drawer's own list is a <nav> inside the same
+     header, so it must be excluded or the drawer opens empty. */
+  #siteHeader nav[aria-label]:not(.mobile-nav__list):not(.mobile-nav),
+  #siteHeader .site-nav {
+    display: none !important;
+  }
+  #mobileNav:not(.hidden) .mobile-nav__list {
+    display: flex !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Install prompt: a strip at the end of the page, in normal flow.
+   As a fixed pill it floated over whatever the viewport happened to be showing
+   (the chef's-special card on the Arabic mobile hero, product cards on menu),
+   and no amount of bottom padding fixes a fixed element mid-scroll. In flow it
+   reserves its own space and can never cover text.
+   -------------------------------------------------------------------------- */
+.pwa-install-button,
+.pwa-install-hint {
+  position: static !important;
+  inset-inline: auto !important;
+  bottom: auto !important;
+  width: auto !important;
+  max-width: min(34rem, calc(100% - 2rem)) !important;
+  margin: 1.25rem auto 2.25rem !important;
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+body.is-past-hero .pwa-install-button,
+body.is-past-hero .pwa-install-hint {
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+@media (max-width: 40em) {
+  .pwa-install-button,
+  .pwa-install-hint {
+    margin: 1rem 1rem 1.75rem !important;
+    max-width: calc(100% - 2rem) !important;
+  }
+}

@@ -19,7 +19,7 @@ import { subscribeToCart, addToCart } from '../store/cart.js';
 import { askSignIn } from '../ui/sign-in-gate.js';
 import { setCartCatalog, setCartOffers } from '../store/cart.js';
 import { subscribePublicCatalog } from '../store/catalog.js';
-import { renderDishCards } from '../ui/render.js';
+import { renderMenuCards, revealCards, initSurfaceChrome } from '../ui/menu-cards.js';
 import { productGallery, resolveImageSrc } from '../core/product-gallery.js';
 import { renderModalThumbs, stepPhotoIndex } from '../ui/modal-thumbs.js';
 import { starsMarkup } from '../core/rating.js';
@@ -174,19 +174,30 @@ function categoryLabel(categoryId) {
   return entry?.name?.[lang] || state.ui[fallbackKey] || id;
 }
 
+/** Two digits, so the index reads as a printed menu: 01, 02, 03… */
+function tabNumber(index) {
+  return String(index + 1).padStart(2, '0');
+}
+
+function categoryCount(categoryId) {
+  if (categoryId === 'all') return products.length;
+  return products.filter((product) => product.category === categoryId).length;
+}
+
+function tabMarkup(label, categoryId, index) {
+  return (
+    '<span class="menu-tab__num" aria-hidden="true">' + tabNumber(index) + '</span>' +
+    '<span class="menu-tab__label">' + esc(label) + '</span>' +
+    '<span class="menu-tab__count" aria-hidden="true">' + categoryCount(categoryId) + '</span>'
+  );
+}
+
 function buildCategoryTabs() {
   const tabsWrap = $('#menuTabs');
   if (!tabsWrap) return;
 
+  const previous = state.category;
   tabsWrap.innerHTML = '';
-
-  const allTab = document.createElement('button');
-  allTab.type = 'button';
-  allTab.className = 'menu-tab is-active';
-  allTab.setAttribute('role', 'tab');
-  allTab.setAttribute('aria-selected', 'true');
-  allTab.setAttribute('data-category', 'all');
-  allTab.innerHTML = '<span>' + esc(state.ui.menuAll || 'All') + '</span>';
 
   const productCategories = products
     .map((p) => p.category)
@@ -200,29 +211,55 @@ function buildCategoryTabs() {
     ? [...configuredCategories, ...productCategories.filter((categoryId) => !configuredCategories.includes(categoryId))]
     : productCategories.sort((a, b) => orderedCategories.indexOf(a) - orderedCategories.indexOf(b));
 
-  categories.forEach((cat) => {
+  const entries = [{ id: 'all', label: state.ui.menuAll || 'All' }].concat(
+    categories.map((cat) => ({ id: cat, label: categoryLabel(cat) })),
+  );
+
+  entries.forEach((entry, index) => {
     const tab = document.createElement('button');
+    const active = entry.id === previous;
     tab.type = 'button';
-    tab.className = 'menu-tab';
+    tab.className = 'menu-tab' + (active ? ' is-active' : '');
     tab.setAttribute('role', 'tab');
-    tab.setAttribute('aria-selected', 'false');
-    tab.setAttribute('data-category', cat);
-    const label = categoryLabel(cat);
-    tab.innerHTML = '<span>' + esc(label) + '</span>';
+    tab.setAttribute('aria-selected', String(active));
+    tab.setAttribute('data-category', entry.id);
+    tab.innerHTML = tabMarkup(entry.label, entry.id, index);
     tabsWrap.appendChild(tab);
   });
+}
 
-  tabsWrap.insertBefore(allTab, tabsWrap.firstChild);
+/** One listener for the rail: click, and arrow keys for keyboard readers. */
+function bindCategoryTabs() {
+  const tabsWrap = $('#menuTabs');
+  if (!tabsWrap || tabsWrap.dataset.bound) return;
+  tabsWrap.dataset.bound = '1';
 
-  tabsWrap.addEventListener('click', (e) => {
-    const tab = e.target.closest('[data-category]');
+  function select(tab) {
     if (!tab) return;
     $$('[data-category]', tabsWrap).forEach((t) => {
       t.classList.toggle('is-active', t === tab);
-      t.setAttribute('aria-selected', t === tab);
+      t.setAttribute('aria-selected', String(t === tab));
     });
     state.category = tab.dataset.category;
     renderGrid();
+  }
+
+  tabsWrap.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-category]');
+    if (tab) select(tab);
+  });
+
+  tabsWrap.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const tabs = $$('[data-category]', tabsWrap);
+    const current = tabs.indexOf(document.activeElement);
+    if (current < 0) return;
+    e.preventDefault();
+    const rtl = document.documentElement.dir === 'rtl';
+    const step = (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1);
+    const next = tabs[(current + step + tabs.length) % tabs.length];
+    next.focus();
+    select(next);
   });
 }
 
@@ -238,6 +275,16 @@ const PRICE_BANDS = {
 function inPriceBand(dish) {
   const band = PRICE_BANDS[state.priceRange] || PRICE_BANDS.all;
   return band(Number(dish.price) || 0);
+}
+
+/* The box banner carries a real product photograph from the catalogue - the
+   shop's own picture of what goes in a box - never a stock file. */
+function fillBoxPromoPhoto() {
+  const img = document.querySelector('[data-box-promo-photo]');
+  if (!img || img.getAttribute('src')) return;
+  const source = products.find((dish) => dish && dish.img && String(dish.img).trim());
+  if (!source) return;
+  img.src = resolveImageSrc(source.img);
 }
 
 function renderGrid() {
@@ -314,7 +361,7 @@ function renderGrid() {
     return;
   }
 
-  renderDishCards(filtered, grid, {
+  renderMenuCards(filtered, grid, {
     lang,
     currency,
     categories: getCategories(),
@@ -322,6 +369,7 @@ function renderGrid() {
     bestsellers: state.bestsellers,
     ui: state.ui,
   });
+  revealCards(grid);
 
   grid.addEventListener('click', (e) => {
     const card = e.target.closest('.dish-card');
@@ -477,7 +525,10 @@ function init() {
   }
 
   buildCategoryTabs();
+  bindCategoryTabs();
   renderGrid();
+  fillBoxPromoPhoto();
+  initSurfaceChrome(document.getElementById('menuBody'));
 
   searchInput?.addEventListener('input', handleSearch);
   sortSelect?.addEventListener('change', handleSort);
@@ -531,6 +582,7 @@ function init() {
       catalogLoaded = true;
       buildCategoryTabs();
       renderGrid();
+      fillBoxPromoPhoto();
     },
     () => {
       catalogLoaded = true;

@@ -1,0 +1,217 @@
+/* ==========================================================================
+   ROLLA — auth shell (sign in, sign up, password recovery)
+   One ground, one floating card, one lockup panel. No photography: the two
+   image slots read from custom properties so real ROLLA shots can replace the
+   wash later without touching markup.
+   ========================================================================== */
+
+body.auth-page {
+  --auth-card-max: 74rem;
+  --auth-ground: #09090b;
+  --auth-wash: #64152d;
+  --auth-accent: #d6b77a;
+  --auth-ivory: #f4efe7;
+  /* Drop a real photograph in by setting these to url(...). */
+  --auth-photo-page: none;
+  --auth-photo-panel: none;
+  background-color: var(--auth-ground);
+  color: var(--auth-ivory);
+}
+
+body.auth-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--auth-photo-page);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: var(--auth-ground);
+}
+
+/* The wash stands in for photography: burgundy bleeding out of one corner over
+   deep ink, with the faintest champagne grain at the top. */
+body.auth-page::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 12% 0%, color-mix(in srgb, var(--auth-wash) 55%, transparent) 0%, transparent 58%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--auth-wash) 32%, transparent) 0%, transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--auth-accent) 6%, transparent) 0%, transparent 22%);
+}
+
+body.auth-page main#main {
+  width: 100%;
+  max-width: var(--auth-card-max);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 4vw, 3.5rem) clamp(0.9rem, 2.4vw, 1.5rem) clamp(3rem, 7vw, 6rem);
+}
+
+body.auth-page .auth-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid color-mix(in srgb, var(--auth-accent) 34%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--auth-ground) 88%, transparent);
+  box-shadow: 0 50px 110px -60px #000, inset 0 1px 0 color-mix(in srgb, var(--auth-accent) 12%, transparent);
+  overflow: hidden;
+}
+
+/* Lockup panel: champagne frame, the mark, the tagline, the place. */
+body.auth-page .auth-panel {
+  display: grid;
+  align-content: end;
+  gap: 1rem;
+  padding: clamp(1rem, 2.4vw, 1.8rem);
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--auth-ground) 10%, transparent), color-mix(in srgb, var(--auth-ground) 88%, transparent)),
+    var(--auth-photo-panel);
+  background-size: cover;
+  background-position: center;
+  border-block-end: 1px solid color-mix(in srgb, var(--auth-accent) 20%, transparent);
+}
+
+body.auth-page .auth-lockup {
+  border: 1px solid color-mix(in srgb, var(--auth-accent) 46%, transparent);
+  border-radius: 4px;
+  padding: clamp(1.1rem, 2.4vw, 1.6rem);
+  text-align: center;
+  background: color-mix(in srgb, var(--auth-ground) 62%, transparent);
+  backdrop-filter: blur(2px);
+}
+body.auth-page .auth-lockup__mark {
+  width: 5.2rem;
+  height: auto;
+  margin: 0 auto 0.7rem;
+  border-radius: 4px;
+  display: block;
+}
+body.auth-page .auth-lockup__name {
+  font-family: var(--font-display, "Playfair Display", Georgia, serif);
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  color: var(--auth-ivory);
+  letter-spacing: 0.02em;
+}
+body.auth-page .auth-lockup__tagline {
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--auth-ivory) 74%, transparent);
+}
+body.auth-page .auth-lockup__place {
+  margin-top: 0.7rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--auth-accent) 76%, transparent);
+}
+
+/* Form panel */
+body.auth-page .auth-form {
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+}
+body.auth-page .auth-eyebrow {
+  justify-self: start;
+  font-size: 0.6rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--auth-accent) 84%, #fff);
+  border: 1px solid color-mix(in srgb, var(--auth-accent) 32%, transparent);
+  border-radius: 999px;
+  padding: 0.28rem 0.75rem;
+}
+body.auth-page .auth-title {
+  font-family: var(--font-display, "Playfair Display", Georgia, serif);
+  font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+  line-height: 1.08;
+  margin: 0.75rem 0 0.2rem;
+  color: var(--auth-ivory);
+}
+body.auth-page .auth-welcome {
+  font-size: 0.9rem;
+  color: color-mix(in srgb, var(--auth-ivory) 76%, transparent);
+}
+body.auth-page .auth-note {
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--auth-ivory) 52%, transparent);
+  margin-block: 0.25rem 1.1rem;
+}
+body.auth-page .auth-form form {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  display: grid;
+  gap: 0.85rem;
+}
+body.auth-page .auth-form .field > span {
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--auth-ivory) 60%, transparent);
+}
+body.auth-page .auth-form .input,
+body.auth-page .auth-form input.input {
+  width: 100%;
+  background-color: color-mix(in srgb, #ffffff 4%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--auth-accent) 26%, transparent) !important;
+  color: var(--auth-ivory) !important;
+  border-radius: 8px;
+  padding: 0.72rem 0.85rem;
+}
+body.auth-page .auth-form .input:focus {
+  border-color: var(--auth-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--auth-accent) 18%, transparent);
+  outline: none;
+}
+body.auth-page .auth-form .btn-primary {
+  background: linear-gradient(180deg, #e6cd96, var(--auth-accent));
+  color: #201a12;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding-block: 0.82rem;
+  width: 100%;
+}
+body.auth-page .auth-form .btn-primary:hover {
+  filter: brightness(1.05);
+}
+body.auth-page .auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: color-mix(in srgb, var(--auth-ivory) 60%, transparent);
+}
+body.auth-page .auth-links a {
+  color: var(--auth-accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--auth-accent) 40%, transparent);
+}
+body.auth-page .auth-links--split {
+  justify-content: space-between;
+}
+body.auth-page .auth-form .store-error {
+  margin: 0;
+}
+
+@media (min-width: 60em) {
+  body.auth-page .auth-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    min-height: 36rem;
+  }
+  body.auth-page .auth-panel {
+    border-block-end: 0;
+    border-inline-end: 1px solid color-mix(in srgb, var(--auth-accent) 20%, transparent);
+  }
+}

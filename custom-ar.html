@@ -7,136 +7,473 @@
     <link rel="icon" href="assets/brand/favicon.ico" />
     <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="theme-color" content="#FAF7F0" />
+    <meta name="theme-color" content="#09090B" />
     <title>طلب خاص — رولا ديزرتس</title>
-    <meta name="description" content="حدد ميزانيتك وعدد الأشخاص وإحنا نجهزلك بوكس حلويات." />
+    <meta
+      name="description"
+      content="قولنا المناسبة والتاريخ وعدد الأفراد والتفاصيل اللي في دماغك، وإحنا راجعينلك بالسعر على واتساب."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,800;0,900;1,400;1,700;1,800&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/tailwind.css" />
     <link rel="stylesheet" href="css/rolla.css" />
     <link rel="stylesheet" href="css/store.css" />
-    <link rel="stylesheet" href="css/box-custom.css" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/chrome.css" />
+    <link rel="stylesheet" href="css/account.css" />
+    <link rel="stylesheet" href="css/custom-request.css" />
   </head>
 
-  <body class="bx-page">
-    <header class="bx-topbar">
-      <div class="bx-topbar__inner">
-        <a href="ar.html" class="store-brand" aria-label="Rolla Desserts">
-          <img class="store-brand__mark" src="assets/brand/rolla-logo.jpg" alt="" aria-hidden="true" />
-          <span>
-            <span class="store-brand__name">Rolla</span>
-            <span class="store-brand__sub">Desserts</span>
+  <body class="cr-page">
+    <a class="cr-skip" href="#main">روح على الفورم</a>
+
+    <header
+      id="siteHeader"
+      class="site-header fixed inset-x-0 top-0 z-50 border-b border-line/60 backdrop-blur-xl"
+    >
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+        <a href="ar.html" class="flex shrink-0 items-center gap-2.5" aria-label="رولا ديزرتس — الرئيسية">
+          <img
+            class="h-9 w-9 rounded-xl object-cover shadow-[0_10px_24px_-12px_rgba(225,29,72,.9)]"
+            src="assets/brand/rolla-logo.jpg"
+            alt=""
+            aria-hidden="true"
+          />
+          <span class="leading-none">
+            <span class="block font-display text-base font-extrabold tracking-tight">رولا</span>
+            <span class="block text-[0.52rem] font-bold uppercase tracking-[0.32em] text-brand"
+              >ديزرتس</span
+            >
           </span>
         </a>
-        <button id="cartPill" type="button" class="cart-pill" aria-label="السلة">
-          <span>السلة</span>
-          <span id="cartBadge" class="store-cart-badge" hidden>0</span>
-        </button>
-        <button id="navToggle" class="store-nav-toggle" type="button" aria-controls="storeNav" aria-expanded="false" aria-label="Menu">
-          <span aria-hidden="true">☰</span>
-        </button>
-        <nav class="store-nav" id="storeNav" aria-label="Primary">
-          <a href="ar.html">الرئيسية</a>
-          <a href="menu-ar.html">القائمة</a>
-          <a href="custom-ar.html" class="is-active">طلب خاص</a>
-          <a href="box-ar.html">اعمل بوكسك</a>
-          <a href="cart.html">السلة</a>
-          <a href="account.html">حسابي</a>
-          <a href="custom.html" hreflang="English" lang="English">English</a>
+
+        <nav class="hidden items-center gap-0.5 lg:flex" aria-label="التنقل الرئيسي">
+          <a href="ar.html" class="nav-link" data-nav-link>الرئيسية</a>
+          <a href="menu-ar.html" class="nav-link" data-nav-link>القائمة</a>
+          <a href="available-ar.html" class="nav-link" data-nav-link>متاح الآن</a>
+          <a href="photos-ar.html" class="nav-link">صور العملاء</a>
+          <a href="box-ar.html" class="nav-link" data-nav-link>اعمل بوكسك</a>
+          <a href="custom-ar.html" class="nav-link is-active" data-nav-link>طلب خاص</a>
+          <a href="ar.html#order" class="nav-link" data-nav-link>تواصل</a>
+          <a href="account.html" class="nav-link">حسابي</a>
+          <a href="admin/index.html" class="nav-link" data-owner-dashboard hidden>لوحة الإدارة</a>
         </nav>
+
+        <div class="flex items-center gap-2">
+          <a href="custom.html" class="lang-pill" hreflang="en" lang="en" aria-label="Switch to English"
+            >English</a
+          >
+          <button id="cartPill" type="button" class="cart-pill" aria-label="افتح السلة">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M6 6h15l-1.5 9h-12z" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M6 6 5 3H2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="9" cy="20" r="1.4" />
+              <circle cx="18" cy="20" r="1.4" />
+            </svg>
+            <span class="hidden sm:inline">السلة</span>
+            <span id="cartBadge" class="cart-badge">0</span>
+          </button>
+          <a href="cart.html" class="btn btn-primary btn-sm hidden md:inline-flex">اطلب الآن</a>
+          <button
+            id="navToggle"
+            type="button"
+            class="grid h-10 w-10 place-items-center rounded-full border border-line bg-white/[0.03] text-zinc-200 lg:hidden"
+            aria-label="فتح القائمة"
+            aria-controls="mobileNav"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobileNav" class="mobile-nav hidden lg:hidden">
+        <div class="mobile-nav__head">
+          <span class="mobile-nav__title">القائمة</span>
+          <button type="button" class="mobile-nav__close" data-nav-close aria-label="إغلاق القائمة">✕</button>
+        </div>
+        <nav class="mobile-nav__list" aria-label="قائمة الجوال">
+          <a href="ar.html" class="nav-link">الرئيسية</a>
+          <a href="menu-ar.html" class="nav-link">القائمة</a>
+          <a href="available-ar.html" class="nav-link">متاح الآن</a>
+          <a href="photos-ar.html" class="nav-link">صور العملاء</a>
+          <a href="box-ar.html" class="nav-link">اعمل بوكسك</a>
+          <a href="custom-ar.html" class="nav-link is-active">طلب خاص</a>
+          <a href="ar.html#order" class="nav-link">تواصل</a>
+          <a href="cart.html" class="nav-link">السلة</a>
+          <a href="account.html" class="nav-link">حسابي</a>
+          <a href="admin/index.html" class="nav-link" data-owner-dashboard hidden>لوحة الإدارة</a>
+        </nav>
+        <div class="mobile-nav__actions">
+          <a href="cart.html" class="btn btn-primary btn-sm">اطلب الآن</a>
+          <a href="custom.html" class="btn btn-ghost btn-sm" hreflang="en" lang="en">English</a>
+        </div>
       </div>
     </header>
 
-    <main id="main" class="bx-main">
-      <div class="bx-shell">
-        <section class="bx-hero">
-          <span class="bx-badge">اطلب حاجة على مزاجك</span>
-          <h1 class="bx-h1">طلب خاص</h1>
-          <p class="bx-lead">قولنا المناسبة والتاريخ وعدد الأفراد وتفاصيل الشكل اللي في دماغك، وإحنا نرجعلك بالسعر والتأكيد.</p>
-        </section>
-
-        <div class="bx-grid bx-grid--custom">
-          <form class="bx-card bx-card--form" data-custom-request-form novalidate>
-            <div class="bx-form-row">
-              <label class="admin-field">
-                <span class="store-label">المناسبة</span>
-                <select class="input" name="occasion" required>
-                  <option value="">اختار المناسبة</option>
-                  <option value="birthday">عيد ميلاد</option>
-                  <option value="wedding">فرح</option>
-                  <option value="engagement">خطوبة</option>
-                  <option value="graduation">تخرج</option>
-                  <option value="corporate">مناسبة شركة</option>
-                  <option value="other">مناسبة تانية</option>
-                </select>
-              </label>
-            </div>
-
-            <div class="bx-form-row bx-form-row--two">
-              <label class="admin-field bx-date">
-                <span class="store-label">التاريخ المطلوب</span>
-                <input class="input" type="date" name="date" required />
-              </label>
-              <label class="admin-field">
-                <span class="store-label">عدد الأفراد</span>
-                <input class="input" type="number" name="people" min="1" max="500" step="1" inputmode="numeric" required />
-              </label>
-            </div>
-
-            <div class="bx-form-row">
-              <label class="admin-field">
-                <span class="store-label">الميزانية (اختياري)</span>
-                <input class="input" type="number" name="budget" min="0" step="1" inputmode="numeric" />
-              </label>
-            </div>
-
-            <label class="admin-field">
-              <span class="store-label">تفاصيل الطلب</span>
-              <textarea class="input" name="description" rows="5" maxlength="600" required
-                placeholder="مثال: تورتة طبقتين، فراولة وشوكولاتة، كتابة «كل سنة وأنت طيب يا مريم»"></textarea>
-            </label>
-
-            <div class="bx-form-row bx-form-row--two">
-              <label class="admin-field">
-                <span class="store-label">اسمك</span>
-                <input class="input" type="text" name="name" maxlength="80" autocomplete="name" required />
-              </label>
-              <label class="admin-field">
-                <span class="store-label">رقم الهاتف</span>
-                <input class="input" type="tel" name="phone" maxlength="25" autocomplete="tel" inputmode="tel" required />
-              </label>
-            </div>
-
-            <p class="form-error" data-custom-feedback role="alert" hidden></p>
-
-            <button class="btn btn-primary bx-submit" type="submit">ابعت الطلب</button>
-            <p class="store-hint">
-              السعر بيتأكد من المحل بعد ما نشوف التفاصيل، مش هيتخصم أي مبلغ دلوقتي.
-            </p>
-          </form>
-
-          <aside class="bx-card bx-aside">
-            <img class="bx-aside__photo" src="assets/images/rolla/rolls-nutella-crunch.jpg" alt="" loading="lazy" />
-            <div class="bx-aside__body" data-custom-success hidden>
-              <h2 class="bx-aside__title">
-                <svg class="bx-aside__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.5 12.2 2.4 2.4 4.6-5" /></svg>
-                وصلنا طلبك
-              </h2>
-              <p class="bx-ref-row">رقم طلبك: <strong class="bx-ref" dir="ltr" data-custom-reference>—</strong></p>
-              <p class="store-hint">لو عندك صورة مرجعية، ابعتها على واتساب واذكر رقم الطلب.</p>
-              <a class="bx-whatsapp" data-custom-whatsapp href="#" hidden>ابعت الصورة على واتساب</a>
-            </div>
-          </aside>
+    <main id="main" class="cr-main">
+      <!-- ==================================================================
+           الباند — صورة واحدة، العنوان، الوعد
+           ================================================================== -->
+      <section class="cr-band" aria-labelledby="crTitle">
+        <span class="cr-band__watermark" aria-hidden="true">رولا</span>
+        <div class="cr-band__inner">
+          <p class="cr-band__kicker">
+            <em>بيتعمل على طلبك</em>
+            <span class="cr-band__dot" aria-hidden="true"></span>
+            <span lang="en" dir="ltr">Made to order</span>
+          </p>
+          <h1 id="crTitle" class="cr-band__title">طلب خاص</h1>
+          <p class="cr-band__title-alt" lang="en" dir="ltr">A custom request</p>
+          <p class="cr-band__lead">
+            قولنا المناسبة والتاريخ وعدد الأفراد والتفاصيل اللي في دماغك، وإحنا راجعينلك بالسعر والتأكيد.
+          </p>
+          <p class="cr-band__lead cr-band__lead--alt" lang="en" dir="ltr">
+            Tell us the occasion, the date, how many people and what you have in mind. We will come
+            back to you with the price and confirmation.
+          </p>
         </div>
-      </div>
+      </section>
+
+      <!-- ==================================================================
+           الفورم + بانل التأكيد
+           ================================================================== -->
+      <section class="cr-body">
+        <div class="cr-wrap">
+          <div class="cr-grid">
+            <form class="cr-card cr-form" data-custom-request-form novalidate>
+              <header class="cr-form__head">
+                <h2 class="cr-form__title">نموذج الطلب الخاص</h2>
+                <span class="cr-form__index" aria-hidden="true">٠١</span>
+              </header>
+
+              <div class="cr-fields">
+                <label class="field cr-field">
+                  <span>المناسبة</span>
+                  <span class="cr-select">
+                    <select class="input" name="occasion" required>
+                      <option value="" selected>اختر المناسبة</option>
+                      <option value="birthday">عيد ميلاد</option>
+                      <option value="wedding">فرح</option>
+                      <option value="engagement">خطوبة</option>
+                      <option value="graduation">تخرج</option>
+                      <option value="corporate">مناسبة شركة</option>
+                      <option value="other">مناسبة تانية</option>
+                    </select>
+                    <svg class="cr-select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                </label>
+
+                <div class="cr-row">
+                  <label class="field cr-field">
+                    <span>التاريخ المطلوب</span>
+                    <input class="input cr-date" type="date" name="date" required />
+                  </label>
+
+                  <div class="field cr-field">
+                    <span id="crPeopleLabel">عدد الأفراد</span>
+                    <div class="cr-stepper" role="group" aria-labelledby="crPeopleLabel">
+                      <button
+                        type="button"
+                        class="cr-stepper__btn"
+                        data-people-step="-1"
+                        aria-label="أقل بواحد"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                          <path d="M5 12h14" stroke-linecap="round" />
+                        </svg>
+                      </button>
+                      <input
+                        class="input cr-stepper__value"
+                        type="number"
+                        name="people"
+                        value="1"
+                        min="1"
+                        max="500"
+                        step="1"
+                        inputmode="numeric"
+                        aria-labelledby="crPeopleLabel"
+                        required
+                      />
+                      <button
+                        type="button"
+                        class="cr-stepper__btn"
+                        data-people-step="1"
+                        aria-label="أكتر بواحد"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                          <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <label class="field cr-field">
+                  <span>الميزانية (اختياري)</span>
+                  <span class="cr-suffix">
+                    <input
+                      class="input"
+                      type="number"
+                      name="budget"
+                      min="0"
+                      step="1"
+                      inputmode="numeric"
+                      placeholder="لو عندك ميزانية معينة"
+                    />
+                    <span class="cr-suffix__unit" aria-hidden="true">ج.م</span>
+                  </span>
+                </label>
+
+                <label class="field cr-field">
+                  <span>تفاصيل الطلب</span>
+                  <textarea
+                    class="input"
+                    name="description"
+                    rows="5"
+                    maxlength="600"
+                    required
+                    placeholder="احكيلنا الشكل، النكهات، الترتيب، أو أي ملاحظات خاصة…"
+                  ></textarea>
+                </label>
+
+                <div class="cr-row">
+                  <label class="field cr-field">
+                    <span>الاسم</span>
+                    <input class="input" type="text" name="name" maxlength="80" autocomplete="name" required />
+                  </label>
+
+                  <label class="field cr-field">
+                    <span>رقم الهاتف</span>
+                    <span class="cr-prefix">
+                      <span class="cr-prefix__cc" dir="ltr" aria-hidden="true">+20</span>
+                      <input
+                        class="input"
+                        type="tel"
+                        name="phone"
+                        maxlength="16"
+                        inputmode="tel"
+                        autocomplete="tel-national"
+                        placeholder="رقم الهاتف"
+                        required
+                      />
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <p class="cr-error" data-custom-feedback role="alert" hidden></p>
+
+              <button class="btn btn-amber cr-submit" type="submit">
+                <span>ابعت الطلب</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <path d="M21 3 3 10.5l7.5 3L14 21z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <p class="cr-note">
+                السعر بيتأكد من المحل بعد ما نقرأ التفاصيل، ومفيش أي مبلغ بيتحصّل دلوقتي.
+              </p>
+
+              <button class="cr-again" type="button" data-custom-again hidden>
+                ابعت طلب تاني
+              </button>
+            </form>
+
+            <aside class="cr-card cr-panel" data-custom-panel>
+              <!-- قبل الإرسال -->
+              <div class="cr-panel__state" data-custom-idle>
+                <div class="cr-panel__body">
+                  <span class="eyebrow">الخطوات</span>
+                  <h2 class="cr-panel__title">كل طلب بنقراه بنفسنا</h2>
+                  <ol class="cr-steps">
+                    <li><span>٠١</span> تبعتلنا التفاصيل هنا.</li>
+                    <li><span>٠٢</span> نرد عليك على واتساب بالسعر.</li>
+                    <li><span>٠٣</span> تأكد، وإحنا نبدأ.</li>
+                  </ol>
+                  <a class="cr-panel__link" data-custom-chat href="#" target="_blank" rel="noopener">
+                    أو كلمنا على واتساب
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </a>
+                </div>
+                <div class="cr-panel__plate">
+                  <span class="cr-panel__plate-mark">رولا</span>
+                  <span class="cr-panel__plate-line">الإسكندرية، مصر</span>
+                  <span class="cr-panel__plate-note">لأن كل احتفال يستحق شيئًا حلوًا</span>
+                </div>
+              </div>
+
+              <!-- بعد الإرسال -->
+              <div class="cr-panel__state" data-custom-success hidden>
+                <div class="cr-panel__body">
+                  <span class="cr-seal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="m7.5 12.4 3 3 6-6.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <h2 class="cr-panel__title cr-panel__title--center">وصلنا طلبك</h2>
+                  <p class="cr-panel__sub" lang="en" dir="ltr">We have your request</p>
+
+                  <p class="cr-ref">
+                    <span class="cr-ref__label">رقم طلبك</span>
+                    <strong class="cr-ref__code" dir="ltr" data-custom-reference>—</strong>
+                  </p>
+
+                  <p class="cr-panel__text">
+                    لو عندك صورة مرجعية، ابعتها على واتساب واذكر رقم الطلب.
+                  </p>
+
+                  <a class="btn btn-amber cr-panel__cta" data-custom-whatsapp href="#" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.7c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2a.4.4 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4 5.3 5.3 0 0 0 3.2.6 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z" />
+                    </svg>
+                    <span>ابعت الصورة على واتساب</span>
+                  </a>
+
+                  <a class="cr-panel__reopen" data-custom-reopen href="#" target="_blank" rel="noopener" hidden>
+                    الرسالة مفتحتش؟ ابعتها تاني على واتساب
+                  </a>
+                </div>
+                <div class="cr-panel__plate">
+                  <span class="cr-panel__plate-mark">رولا</span>
+                  <span class="cr-panel__plate-line">الإسكندرية، مصر</span>
+                  <span class="cr-panel__plate-note">لأن كل احتفال يستحق شيئًا حلوًا</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
     </main>
 
+    <footer class="border-t border-line/70 bg-[#0b0b0e]">
+      <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <a href="ar.html" class="flex items-center gap-2.5" aria-label="رولا ديزرتس — الرئيسية">
+              <span class="grid h-10 w-10 place-items-center overflow-hidden rounded-xl bg-white p-1.5">
+                <img class="h-full w-full rounded-lg object-contain" src="assets/brand/rolla-logo.jpg" alt="" />
+              </span>
+              <span class="leading-none">
+                <span class="block font-display text-base font-extrabold tracking-tight">رولا</span>
+                <span class="block text-[0.52rem] font-bold uppercase tracking-[0.32em] text-brand"
+                  >ديزرتس</span
+                >
+              </span>
+            </a>
+            <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-500">
+              رولات وحلويات محضّرة يدويًا، تُحضّر عند الطلب في الإسكندرية، مصر.
+            </p>
+            <p class="mt-2 max-w-xs text-sm leading-relaxed text-zinc-500">
+              لأن كل احتفال يستحق شيئًا حلوًا
+            </p>
+            <div class="mt-5 flex items-center gap-2">
+              <a
+                class="social-btn"
+                href="https://www.instagram.com/rolla.desserts"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="رولا ديزرتس على إنستغرام"
+              >
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+              <a
+                class="social-btn"
+                href="https://wa.me/201286273755"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="مجموعة واتساب رولا ديزرتس" data-shop-chat>
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.7c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2a.4.4 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4 5.3 5.3 0 0 0 3.2.6 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z" />
+                </svg>
+              </a>
+              <a class="social-btn" href="mailto:rolladesserts2@gmail.com" aria-label="راسل رولا ديزرتس">
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="3" />
+                  <path d="m4 7 8 6 8-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-[0.62rem] font-extrabold tracking-[0.12em] text-zinc-400">استكشف</h2>
+            <ul class="mt-4 space-y-2.5">
+              <li><a class="footer-link" href="ar.html">الرئيسية</a></li>
+              <li><a class="footer-link" href="menu-ar.html">القائمة</a></li>
+              <li><a class="footer-link" href="available-ar.html">متاح الآن</a></li>
+              <li><a class="footer-link" href="photos-ar.html">صور العملاء</a></li>
+              <li><a class="footer-link" href="cart.html">السلة</a></li>
+              <li><a class="footer-link" href="account.html">حسابي</a></li>
+              <li><a class="footer-link" href="ar.html#order">تواصل</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="text-[0.62rem] font-extrabold tracking-[0.12em] text-zinc-400">تواصل</h2>
+            <ul class="mt-4 space-y-2.5">
+              <li>
+                <a class="footer-link" href="tel:+201286273755"> المدير · 01286273755 </a>
+              </li>
+              <li>
+                <a class="footer-link" href="tel:+201272994191"> الشيف · 01272994191 </a>
+              </li>
+              <li>
+                <a
+                  class="footer-link"
+                  href="https://chat.whatsapp.com/IlEtHExEAHNA8lxsBhigMc"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >مجموعة واتساب</a
+                >
+              </li>
+              <li>
+                <a class="footer-link" href="mailto:rolladesserts2@gmail.com">rolladesserts2@gmail.com</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="text-[0.62rem] font-extrabold tracking-[0.12em] text-zinc-400">الطلب</h2>
+            <ul class="mt-4 space-y-2.5 text-sm text-zinc-500">
+              <li>الأسعار بالجنيه المصري.</li>
+              <li>يؤكد فريقنا موعد التوصيل.</li>
+              <li>لا يوجد دفع إلكتروني على الموقع.</li>
+              <li>الإسكندرية، مصر</li>
+            </ul>
+          </div>
+        </div>
+
+        <div
+          class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-line pt-6 text-xs text-zinc-600 sm:flex-row"
+        >
+          <p>© <span id="year">2026</span> رولا ديزرتس. جميع الحقوق محفوظة.</p>
+          <div class="flex items-center gap-5">
+            <a class="footer-link" href="menu-ar.html">القائمة</a>
+            <a class="footer-link" href="cart.html">السلة</a>
+            <a class="footer-link" href="account.html">حسابي</a>
+            <a class="footer-link" href="custom.html" hreflang="en" lang="en">English</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
     <script type="module" src="js/ui/public-header.js"></script>
-    <script type="module" src="js/pages/boxPage.js"></script>
+    <script type="module" src="js/ui/pwa.js"></script>
     <script type="module" src="js/ui/customRequest.js"></script>
   </body>
 </html>

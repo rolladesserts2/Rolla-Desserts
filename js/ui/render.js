@@ -21,7 +21,7 @@ import { bestsellerRanks } from '../core/bestsellers.js';
 import { isNewProduct, newBadgeLabel } from '../core/new-badge.js';
 import { starsMarkup } from '../core/rating.js';
 
-const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.webp';
+const FALLBACK_IMAGE = 'assets/brand/rolla-icon-512.jpeg';
 
 function escapeHtml(value) {
   return String(value == null ? '' : value)

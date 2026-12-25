@@ -26,7 +26,7 @@
     <meta property="og:url" content="https://rolladesserts2.github.io/Rolla-Desserts/available.html" />
     <meta property="og:title" content="Customer Photos — Rolla Desserts" />
     <meta property="og:description" content="Pictures of the food that reached our customers, each with their own opinion underneath." />
-    <meta property="og:image" content="https://rolladesserts2.github.io/Rolla-Desserts/assets/images/og/rolla-share.jpg" />
+    <meta property="og:image" content="https://rolladesserts2.github.io/Rolla-Desserts/assets/images/og/rolla-share-brand.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -34,7 +34,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Available Now — Rolla Desserts" />
     <meta name="twitter:description" content="See what's available now at Rolla Desserts — hand-rolled desserts, mini pancakes, crepes, waffles, and shakes ready for delivery in Alexandria, Egypt." />
-    <meta name="twitter:image" content="https://rolladesserts2.github.io/Rolla-Desserts/assets/images/og/rolla-share.jpg" />
+    <meta name="twitter:image" content="https://rolladesserts2.github.io/Rolla-Desserts/assets/images/og/rolla-share-brand.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -43,6 +43,10 @@
     />
     <link rel="stylesheet" href="css/tailwind.css" />
     <link rel="stylesheet" href="css/rolla.css" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/chrome.css" />
+    <link rel="stylesheet" href="css/account.css" />
+    <link rel="stylesheet" href="css/photos.css" />
   </head>
 
   <body class="bg-ink font-sans text-zinc-50 antialiased">
@@ -72,7 +76,7 @@
         <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
           <a href="index.html" class="nav-link" data-nav-link>Home</a>
           <a href="menu.html" class="nav-link" data-nav-link>Menu</a>
-          <a href="available.html" class="nav-link is-active" data-nav-link>Available Now</a>
+          <a href="available.html" class="nav-link" data-nav-link>Available Now</a>
           <a href="photos.html" class="nav-link is-active" data-nav-link>Customer Photos</a>
           <a href="box.html" class="nav-link" data-nav-link>Build your box</a>
           <a href="index.html#order" class="nav-link" data-nav-link>Contact</a>
@@ -110,11 +114,6 @@
         </div>
       </div>
 
-      
-    
-
-      </header>
-
       <div id="mobileNav" class="mobile-nav hidden lg:hidden">
         <div class="mobile-nav__head">
           <span class="mobile-nav__title">Menu</span>
@@ -123,7 +122,7 @@
         <nav class="mobile-nav__list" aria-label="Mobile">
           <a href="index.html" class="nav-link">Home</a>
           <a href="menu.html" class="nav-link">Menu</a>
-          <a href="available.html" class="nav-link is-active">Available Now</a>
+          <a href="available.html" class="nav-link">Available Now</a>
           <a href="photos.html" class="nav-link is-active">Customer Photos</a>
           <a href="index.html#order" class="nav-link">Contact</a>
           <a href="cart.html" class="nav-link">Cart</a>
@@ -135,62 +134,131 @@
           <a href="photos-ar.html" class="btn btn-ghost btn-sm" hreflang="ar" lang="ar">العربية</a>
         </div>
       </div>
+    </header>
 
-    <main>
-      <section id="pageHero" class="relative border-b border-line/70 py-16 sm:py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="max-w-2xl">
-            <span class="eyebrow">From our customers</span>
-            <h1 class="section-title font-display mt-4">Customer Photos</h1>
-            <p class="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
-              A photo of the food that reached you, with your opinion underneath. Add yours and it shows here for everyone.
+    <main class="cp">
+      <!-- 01 · Hero -->
+      <section class="cp-hero">
+        <div class="cp-shell">
+          <p class="eyebrow">From our customers</p>
+          <h1 class="cp-hero__title">Customer Photos</h1>
+          <div class="cp-hero__row">
+            <p class="cp-hero__lede">
+              A photo of the food that reached you, with your words underneath. Every plate here came out of the Rolla kitchen in Alexandria.
             </p>
+            <div class="cp-hero__actions">
+              <span class="cp-count" data-cp-count hidden></span>
+              <a class="btn btn-amber" href="#add-photo">Add your photo</a>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="border-b border-line/70 py-10 sm:py-12">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <form class="customer-photo-form form-card" data-customer-photo-form novalidate>
-            <h2 class="form-card__title">Add your photo</h2>
-            <div class="customer-photo-form__photo">
-              <input type="file" accept="image/*" data-customer-photo-input hidden />
-              <button type="button" class="customer-photo-form__pick" data-customer-photo-pick>
-                📷 Choose your food photo
-              </button>
-              <div class="customer-photo-form__preview" data-customer-photo-preview hidden>
-                <img alt="" data-customer-photo-preview-img />
-                <button type="button" class="customer-photo-form__remove" data-customer-photo-remove>
-                  Remove photo
-                </button>
-              </div>
-            </div>
-            <label class="customer-photo-form__field">
-              <span>Your opinion</span>
-              <textarea name="text" rows="3" maxlength="400" placeholder="How was the food?" required></textarea>
-            </label>
-            <div class="customer-photo-form__identity" data-name-identity hidden>
-              <span>Posting as <strong data-name-identity-name></strong></span>
-              <button type="button" class="customer-photo-form__change" data-name-change>Change</button>
-            </div>
-            <label class="customer-photo-form__field" data-name-field>
-              <span>Your name</span>
-              <input type="text" name="name" data-name-input maxlength="60" autocomplete="nickname" placeholder="Your name" />
-            </label>
-            <button type="submit" class="btn btn-primary" data-customer-photo-submit>Upload</button>
-            <p class="form-error" data-customer-photo-feedback role="status" hidden></p>
-          </form>
+      <!-- 02 · The wall -->
+      <section class="cp-wall" id="wall" aria-labelledby="cpWallTitle">
+        <div class="cp-shell">
+          <div class="cp-wall__head">
+            <h2 class="cp-wall__label" id="cpWallTitle"
+              ><span class="cp-wall__num" aria-hidden="true">01</span>The wall</h2
+            >
+            <p class="cp-wall__meta">Newest first</p>
+          </div>
+          <div class="cp-grid" data-customer-photo-grid aria-live="polite" aria-busy="true"></div>
         </div>
       </section>
 
-      <section id="customerPhotos" class="relative py-12 sm:py-16">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="customer-photo-grid" data-customer-photo-grid aria-live="polite">
-            <p class="customer-photo-state">Loading customer photos…</p>
+      <!-- 03 · Add your photo -->
+      <section class="cp-add" id="add-photo" aria-labelledby="cpAddTitle">
+        <div class="cp-shell">
+          <div class="cp-panel">
+            <div class="cp-panel__head">
+              <span class="cp-panel__num" aria-hidden="true">02</span>
+              <div>
+                <h2 class="cp-panel__title" id="cpAddTitle">Add your photo</h2>
+                <p class="cp-panel__lede">
+                  The photo you took of the food, one line about it, and the name you want under it. It goes up on the wall as soon as you send it.
+                </p>
+              </div>
+            </div>
+
+            <form class="cp-form" data-customer-photo-form novalidate>
+              <div class="cp-form__media">
+                <input type="file" accept="image/*" data-customer-photo-input hidden />
+                <button type="button" class="cp-drop" data-customer-photo-pick>
+                  <span class="cp-drop__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M4 8.5h2.6l1.2-2h8.4l1.2 2H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1Z" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4"/></svg></span>
+                  <span class="cp-drop__label">Choose your food photo</span>
+                  <span class="cp-drop__hint">One photo, straight from your phone</span>
+                </button>
+                <div class="cp-preview" data-customer-photo-preview hidden>
+                  <img alt="" data-customer-photo-preview-img />
+                  <div class="cp-preview__bar">
+                    <span class="cp-preview__name" data-cp-file></span>
+                    <button type="button" class="cp-preview__remove" data-customer-photo-remove
+                      >Remove photo</button
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div class="cp-fields">
+                <div class="cp-identity" data-name-identity hidden>
+                  <span>Posting as <strong data-name-identity-name></strong></span>
+                  <button type="button" data-name-change>Change</button>
+                </div>
+                <label class="cp-field" data-name-field>
+                  <span>Your name</span>
+                  <input
+                    class="cp-input"
+                    type="text"
+                    name="name"
+                    data-name-input
+                    maxlength="60"
+                    autocomplete="nickname"
+                    placeholder="Your name"
+                  />
+                </label>
+                <label class="cp-field">
+                  <span>Your words</span>
+                  <textarea
+                    class="cp-textarea"
+                    name="text"
+                    data-cp-text
+                    rows="4"
+                    maxlength="400"
+                    placeholder="How was the food?"
+                    required
+                  ></textarea>
+                  <span class="cp-counter" data-cp-counter>0 / 400</span>
+                </label>
+                <button type="submit" class="btn btn-amber cp-submit" data-customer-photo-submit
+                  >Upload photo</button
+                >
+                <p class="cp-hint" data-cp-signin-hint hidden
+                  >You need an account to post. <a href="account.html">Sign in or create one</a>.</p
+                >
+                <p class="cp-hint">Your photo and your name are public on this page.</p>
+                <p class="cp-feedback" data-customer-photo-feedback role="status" hidden></p>
+              </div>
+            </form>
+            <div data-cp-done-slot hidden></div>
           </div>
         </div>
       </section>
     </main>
+
+    <!-- ====================================================================
+         One photograph, full size
+         ==================================================================== -->
+    <dialog class="cp-lightbox" data-cp-lightbox aria-label="Customer photo">
+      <button type="button" class="cp-lightbox__close" data-cp-lightbox-close aria-label="Close"
+        ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg></button
+      >
+      <img class="cp-lightbox__img" data-cp-lightbox-img alt="" />
+      <div class="cp-lightbox__body">
+        <p class="cp-lightbox__name" data-cp-lightbox-name></p>
+        <p class="cp-lightbox__text" data-cp-lightbox-text dir="auto"></p>
+      </div>
+    </dialog>
 
     <!-- ====================================================================
          Footer
@@ -333,7 +401,7 @@
 
         <div class="grid md:grid-cols-2">
           <div class="modal__media">
-            <img id="modalImg" src="assets/images/rolla/og-rolla.jpg" alt="" />
+            <img id="modalImg" src="assets/brand/rolla-icon-512.jpeg" alt="" />
             <span class="modal__cat" id="modalCat"></span>
             <div class="modal__thumbs" hidden></div>
           </div>

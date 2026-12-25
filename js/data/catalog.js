@@ -8,7 +8,7 @@
 import { selectFeaturedProducts } from '../core/featured-products.js';
 import { selectAvailableNowProducts } from '../core/available-products.js';
 
-const FALLBACK_IMAGE = 'assets/images/rolla/og-rolla.jpg';
+const FALLBACK_IMAGE = 'assets/brand/rolla-icon-512.jpeg';
 
 let catalogData = null;
 let publishedContent = null;

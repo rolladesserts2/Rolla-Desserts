@@ -15,9 +15,56 @@ const isPreview = /\/preview\//.test(window.location.pathname);
 
 let installPrompt = null;
 
-function isArabic() {
-  return document.documentElement.lang.toLowerCase().startsWith('ar');
+/* The language a page is actually showing. A page opened with ?lang=en still
+   carries lang="ar" in its markup until the page script runs, so the query
+   string wins until the document language changes for real. */
+let explicitLang = '';
+const initialLang = (document.documentElement.lang || '').toLowerCase();
+
+function urlLang() {
+  try {
+    return (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase();
+  } catch (error) {
+    return '';
+  }
 }
+
+function resolveLang() {
+  if (explicitLang) return explicitLang;
+  return urlLang() || (document.documentElement.lang || 'ar').toLowerCase();
+}
+
+function isArabic() {
+  return resolveLang().startsWith('ar');
+}
+
+function refreshInstallLabels() {
+  const arabic = isArabic();
+  const button = document.getElementById('pwaInstallButton');
+  if (button) button.textContent = arabic ? 'تثبيت التطبيق' : 'Install app';
+  const hint = document.getElementById('pwaInstallHint');
+  if (hint) {
+    const text = hint.querySelector('.pwa-install-hint__text');
+    if (text) text.textContent = arabic ? 'مشاركة > إضافة إلى الشاشة الرئيسية' : 'Share > Add to Home Screen';
+    const close = hint.querySelector('.pwa-install-hint__close');
+    if (close) {
+      close.setAttribute('aria-label', arabic ? 'إغلاق' : 'Dismiss');
+      close.title = arabic ? 'إغلاق' : 'Dismiss';
+    }
+  }
+}
+
+/* Follow the displayed language: the i18n layer writes lang/dir on <html>. */
+if (typeof MutationObserver === 'function') {
+  new MutationObserver(() => {
+    const now = (document.documentElement.lang || '').toLowerCase();
+    if (now && now !== initialLang) {
+      explicitLang = now;
+      refreshInstallLabels();
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+}
+window.addEventListener('rolla:language', refreshInstallLabels);
 
 function wasDismissed() {
   try {
@@ -76,6 +123,7 @@ if (!isPreview && !standalone && !wasDismissed()) {
 
     hint.append(text, close);
     document.body.appendChild(hint);
+    refreshInstallLabels();
     window.requestAnimationFrame(() => reserveSpace(hint));
     window.addEventListener('resize', () => reserveSpace(hint));
     window.addEventListener('appinstalled', () => hideInstallUi(true));
@@ -95,6 +143,7 @@ if (!isPreview && !standalone && !wasDismissed()) {
       installPrompt = null;
     });
     document.body.appendChild(button);
+    refreshInstallLabels();
 
     window.addEventListener('beforeinstallprompt', (event) => {
       event.preventDefault();
