@@ -715,6 +715,7 @@ const ar = {
         all: 'كل التقييمات',
         pending: 'بانتظار الموافقة',
         approved: 'معتمدة',
+        rejected: 'مرفوضة',
         hidden: 'مخفية',
       },
       emptyPendingTitle: 'لا توجد تقييمات بانتظار الموافقة',

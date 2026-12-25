@@ -714,6 +714,7 @@ const en = {
         all: 'All reviews',
         pending: 'Awaiting approval',
         approved: 'Approved',
+        rejected: 'Rejected',
         hidden: 'Hidden',
       },
       emptyPendingTitle: 'No reviews awaiting approval',

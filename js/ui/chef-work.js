@@ -84,7 +84,15 @@ export function mountChefWork(section) {
           if (item) openMediaDialog(item, lang);
         });
       });
-      section.hidden = !items.some((item) => cardMarkup(item, lang));
+      const hasItems = items.some((item) => cardMarkup(item, lang));
+      section.hidden = !hasItems;
+      /* The nav entry is on every page, so it is only shown while there is
+         something to see: an empty "Chef's Work" link looked like a broken page. */
+      document.querySelectorAll('a[href="#chefs-work"]').forEach((link) => {
+        link.hidden = !hasItems;
+        if (hasItems) link.removeAttribute('aria-hidden');
+        else link.setAttribute('aria-hidden', 'true');
+      });
     },
     () => {
       grid.innerHTML = `<p class="chef-work-error" role="status">${lang === 'ar' ? 'تعذّر تحميل أعمال الشيف.' : "Chef's Work could not be loaded."}</p>`;

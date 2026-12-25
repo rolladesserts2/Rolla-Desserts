@@ -94,16 +94,25 @@ const pages = ['index.html', 'ar.html', 'menu.html', 'menu-ar.html', 'available.
   'preview/available.html', 'preview/available-ar.html', 'preview/photos.html', 'preview/photos-ar.html',
   'preview/order.html', 'preview/order-ar.html', 'preview/404.html', 'preview/forgot-password.html'];
 
-test('every public page links its WhatsApp buttons to the group', () => {
+test('every public page sends each WhatsApp button to the right place', () => {
   for (const page of pages) {
     const html = readFileSync(resolve(root, page), 'utf8');
-    const links = [...html.matchAll(/<a\b[^>]*href="(https:\/\/wa\.me\/[^"]*|https:\/\/chat\.whatsapp\.com\/[^"]*)"/g)];
+    /* The whole tag, so an attribute after href (data-shop-chat) is seen too. */
+    const links = [...html.matchAll(/<a\b[^>]*>/g)]
+      .map((match) => {
+        const tag = match[0];
+        const href = tag.match(/href="(https:\/\/wa\.me\/[^"]*|https:\/\/chat\.whatsapp\.com\/[^"]*)"/);
+        return href ? [tag, href[1]] : null;
+      })
+      .filter(Boolean);
     assert.ok(links.length > 0, `${page} has a WhatsApp link`);
     for (const [tag, href] of links) {
       if (tag.includes('modal__wa')) {
         assert.ok(href.startsWith(`https://wa.me/${MANAGER}`), `${page} keeps the per-dish button on the manager`);
+      } else if (tag.includes('data-shop-chat')) {
+        assert.equal(href, `https://wa.me/${MANAGER}`, `${page} sends "Chat with us" to the shop line, not the group`);
       } else {
-        assert.equal(href, GROUP, `${page} sends its WhatsApp button to the group`);
+        assert.equal(href, GROUP, `${page} sends its WhatsApp group button to the group`);
       }
     }
   }

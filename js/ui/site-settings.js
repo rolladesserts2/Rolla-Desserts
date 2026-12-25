@@ -69,6 +69,9 @@ function applySettings(settings) {
     document.querySelectorAll('a[href^="https://chat.whatsapp.com/"], a[href^="https://wa.me/"]').forEach((link) => {
       /* The per-dish question button always reaches a person, not the group. */
       if (link.classList.contains('modal__wa') || link.hasAttribute('data-wa-number')) return;
+      /* "Chat with us" links are marked data-shop-chat in the HTML: they always
+         open the shop's own chat, whatever the group setting says. */
+      if (link.hasAttribute('data-shop-chat')) return;
       if (target) link.href = target;
       else link.hidden = true;
     });

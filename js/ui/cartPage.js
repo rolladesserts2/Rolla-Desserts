@@ -666,6 +666,50 @@ function validate(details) {
   return '';
 }
 
+/**
+ * Marks the fields the customer still has to fill and puts the cursor in the
+ * first one. Before this, a single line at the bottom of the page was the only
+ * feedback, and the page stayed where it was.
+ */
+function flagInvalidFields(details) {
+  const missing = [];
+  if (!details.fullName) missing.push('fullName');
+  if (!details.phone) missing.push('phone');
+  if (!details.address) missing.push('address');
+  if (!details.requestedDate || !isValidOrderDate(details.requestedDate)) missing.push('requestedDate');
+  const fields = formEl ? Array.from(formEl.querySelectorAll('input, textarea, select')) : [];
+  fields.forEach((field) => {
+    const bad = missing.includes(field.name);
+    field.classList.toggle('is-invalid', bad);
+    if (bad) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+  });
+  const first = fields.find((field) => missing.includes(field.name));
+  if (first) {
+    first.focus({ preventScroll: true });
+    first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  return Boolean(first);
+}
+
+function clearInvalidFields() {
+  if (!formEl) return;
+  formEl.querySelectorAll('.is-invalid').forEach((field) => {
+    field.classList.remove('is-invalid');
+    field.removeAttribute('aria-invalid');
+  });
+}
+
+if (formEl) {
+  formEl.addEventListener('input', (event) => {
+    const field = event.target;
+    if (!field || !field.classList || !field.classList.contains('is-invalid')) return;
+    if (field.checkValidity && !field.checkValidity()) return;
+    field.classList.remove('is-invalid');
+    field.removeAttribute('aria-invalid');
+  });
+}
+
 function goToSignIn() {
   window.location.href = `sign-in.html?next=cart.html&lang=${lang}`;
 }
@@ -702,9 +746,10 @@ async function placeOrder() {
   if (invalid) {
     formError.textContent = invalid;
     formError.classList.add('is-visible');
-    formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!flagInvalidFields(details)) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
+  clearInvalidFields();
   formError.classList.remove('is-visible');
 
   if (!confirmCheck.checked) {
@@ -808,9 +853,10 @@ async function orderViaWhatsApp() {
   if (invalid) {
     formError.textContent = invalid;
     formError.classList.add('is-visible');
-    formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!flagInvalidFields(details)) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
+  clearInvalidFields();
   formError.classList.remove('is-visible');
 
   if (!confirmCheck.checked) {

@@ -5,7 +5,7 @@
  * detail modal with quantity selection and add-to-cart action.
  */
 
-import { initI18n, getLang } from '../store/i18n.js';
+import { initI18n, getLang, t } from '../store/i18n.js';
 import { loadBestsellers } from '../store/store-settings.js';
 import { getMenuEmptyState } from '../core/menu-empty-state.js';
 import {
@@ -64,6 +64,9 @@ const reviewsSection = modal ? modal.querySelector('[data-product-reviews]') : n
 const productReviews = createProductReviews(reviewsSection, { lang });
 
 let products = [];
+/* The grid paints before the catalogue arrives; until it does, the page shows a
+   loading line instead of the "no products" state, which read as an empty shop. */
+let catalogLoaded = false;
 let modalImages = [];
 let state = {
   category: 'all',
@@ -254,6 +257,17 @@ function renderGrid() {
   bodyWrap.appendChild(grid);
 
   if (!filtered.length) {
+    if (!catalogLoaded) {
+      const loading = document.createElement('div');
+      loading.className = 'available-empty';
+      loading.setAttribute('role', 'status');
+      const message = document.createElement('p');
+      message.textContent = t('common.loading', lang);
+      loading.appendChild(message);
+      grid.appendChild(loading);
+      return;
+    }
+
     const emptyState = getMenuEmptyState(
       state.query,
       searchInput?.value.trim() || state.query,
@@ -514,10 +528,12 @@ function init() {
       setCartCatalog(catalog.dishes);
       setCartOffers(state.offers);
       products = getAllProducts();
+      catalogLoaded = true;
       buildCategoryTabs();
       renderGrid();
     },
     () => {
+      catalogLoaded = true;
       bodyWrap.innerHTML = `<p role="status">${lang === 'ar' ? 'تعذّر تحميل قائمة المنتجات.' : 'The product catalogue could not be loaded.'}</p>`;
     },
   );

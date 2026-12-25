@@ -361,7 +361,25 @@ addBtn?.addEventListener('click', async () => {
   if (!(await askSignIn({ host: addBtn.parentElement || document.body }))) return;
   const items = boxCartItems(box, products);
   if (!items.length) return;
-  items.forEach(({ product, quantity }) => addToCart(product, quantity));
+  /* The box goes into the cart as one line, not as eight loose pieces: the
+     pieces are in the name so the shop still knows what to bake, and nobody can
+     bump a single piece out of the box from the cart. */
+  const namesFor = (key) => items
+    .map(({ product, quantity }) => `${product?.name?.[key] || product?.name?.en || product?.id} \u00d7${quantity}`)
+    .join(key === 'ar' ? '\u060c ' : ', ');
+  const pieces = items.reduce((sum, item) => sum + item.quantity, 0);
+  const total = items.reduce((sum, item) => sum + (Number(item.product?.price) || 0) * item.quantity, 0);
+  addToCart({
+    id: `box-${Date.now()}`,
+    name: {
+      en: `Build your box \u00b7 ${pieces} pieces (${namesFor('en')})`,
+      ar: `\u0628\u0648\u0643\u0633 \u0645\u0646 \u0627\u062e\u062a\u064a\u0627\u0631\u0643 \u00b7 ${pieces} \u0642\u0637\u0639\u0629 (${namesFor('ar')})`,
+    },
+    price: total,
+    /* The first piece's photo, so the cart line has a picture instead of a hole. */
+    image: items[0]?.product?.image || items[0]?.product?.img || null,
+    category: 'box',
+  }, 1);
   window.location.href = 'cart.html';
 });
 
